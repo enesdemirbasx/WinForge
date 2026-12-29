@@ -50,7 +50,8 @@ pub(crate) fn autoupdate_watch() -> Result<String, String> {
     if !internet_online() {
         return Ok("autoupdate watch: offline".into()); // the task only knows that some network is up
     }
-    if i18n::install::notify_only_enabled() {
+    // Notify-only and metered links never download on their own: they only tell about a newer release (M4).
+    if i18n::install::notify_only_enabled() || metered_connection() {
         if let Some(v) = probe_latest().inspect_err(|e| log(&format!("autoupdate watch: {e}")))? {
             remind(&v, Some(schedule::AGAIN));
         }

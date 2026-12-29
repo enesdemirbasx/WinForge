@@ -76,7 +76,7 @@ fn swaps_outdated_exe_installs_companion_and_records_version() {
         _ => vec![],
     };
 
-    let cfg = ReleaseConfig { base, work: &work, home: &home, running_own: None, key: &pubkey, approved: None };
+    let cfg = ReleaseConfig { base, work: &work, home: &home, running_own: None, key: &pubkey, approved: None, tag: None, only: None };
     let msg = check_release(&cfg, &transport, &resolve, &copy_place).unwrap();
     assert!(msg.contains("topbar.exe") && msg.contains("oxid-settings.exe"));
     assert!(!msg.contains("purge.exe"));
@@ -136,14 +136,14 @@ fn refuses_rollback_and_hash_mismatch_without_advancing_version_marker() {
     let base = "https://example.test/releases";
     let (old_transport, pubkey) = build_release(base, "v0.8.6", &[("topbar.exe", b"downgrade")]);
     let resolve = |name: &str| if name == "topbar.exe" { vec![bar.join(name)] } else { vec![] };
-    let cfg = ReleaseConfig { base, work: &work, home: &home, running_own: None, key: &pubkey, approved: None };
+    let cfg = ReleaseConfig { base, work: &work, home: &home, running_own: None, key: &pubkey, approved: None, tag: None, only: None };
     assert!(check_release(&cfg, &old_transport, &resolve, &copy_place).is_err());
     assert_eq!(fs::read(bar.join("topbar.exe")).unwrap(), b"current");
 
     // Tampered asset fails SHA-256 check and must not advance version.txt
     let (mut bad_transport, pubkey) = build_release(base, "v0.8.8", &[("topbar.exe", b"good")]);
     bad_transport.files.insert(format!("{base}/download/v0.8.8/topbar.exe"), b"tampered".to_vec());
-    let cfg = ReleaseConfig { base, work: &work, home: &home, running_own: None, key: &pubkey, approved: None };
+    let cfg = ReleaseConfig { base, work: &work, home: &home, running_own: None, key: &pubkey, approved: None, tag: None, only: None };
     assert!(check_release(&cfg, &bad_transport, &resolve, &copy_place).is_err());
     assert_eq!(fs::read(bar.join("topbar.exe")).unwrap(), b"current");
     assert_eq!(fs::read_to_string(home.join("version.txt")).unwrap(), "v0.8.7");
@@ -155,9 +155,9 @@ fn available_version_only_reports_strictly_newer_releases() {
     let root = temp_root("vercheck");
     let base = "https://example.test/releases";
     let (transport, pubkey) = build_release(base, "v0.8.8", &[]);
-    assert_eq!(available_version(base, &root, &pubkey, "v0.8.7", &transport).unwrap().as_deref(), Some("v0.8.8"));
-    assert_eq!(available_version(base, &root, &pubkey, "v0.8.8", &transport).unwrap(), None);
-    assert_eq!(available_version(base, &root, &pubkey, "v0.8.9", &transport).unwrap(), None);
+    assert_eq!(available_version(base, &root, &pubkey, None, "v0.8.7", &transport).unwrap().as_deref(), Some("v0.8.8"));
+    assert_eq!(available_version(base, &root, &pubkey, None, "v0.8.8", &transport).unwrap(), None);
+    assert_eq!(available_version(base, &root, &pubkey, None, "v0.8.9", &transport).unwrap(), None);
     let _ = fs::remove_dir_all(&root);
 }
 
@@ -176,7 +176,7 @@ fn unreadable_target_returns_error_and_does_not_advance_version_marker() {
     let base = "https://example.test/releases";
     let (transport, pubkey) = build_release(base, "v0.8.8", &[("topbar.exe", b"new")]);
     let resolve = |name: &str| if name == "topbar.exe" { vec![bar.join(name)] } else { vec![] };
-    let cfg = ReleaseConfig { base, work: &work, home: &home, running_own: None, key: &pubkey, approved: None };
+    let cfg = ReleaseConfig { base, work: &work, home: &home, running_own: None, key: &pubkey, approved: None, tag: None, only: None };
     assert!(check_release(&cfg, &transport, &resolve, &copy_place).is_err());
     assert_eq!(fs::read_to_string(home.join("version.txt")).unwrap(), "v0.8.7");
     let _ = fs::remove_dir_all(&root);
@@ -196,13 +196,13 @@ fn manual_check_requires_consent_and_pins_the_version() {
     let work = temp_root("manual");
     let base = "https://example.test/releases";
     let (transport, key) = build_release(base, "v0.8.8", &[]);
-    let check = |current| engine::available_version(base, &work, &key, current, &transport);
+    let check = |current| engine::available_version(base, &work, &key, None, current, &transport);
     let never = |_: &str| -> Result<String, String> { panic!("unexpected installation") };
     assert!(engine::manual_update(check("v0.8.7"), |_| false, never).unwrap().is_none());
     assert!(engine::manual_update(check("v0.8.8"), |_| panic!(), never).unwrap().is_none());
     assert!(engine::manual_update(Err("offline".into()), |_| panic!(), never).is_err());
     assert_eq!(engine::manual_update(check("v0.8.7"), |_| true, |v| Ok(v.into())).unwrap().as_deref(), Some("v0.8.8"));
-    let cfg = ReleaseConfig { base, work: &work, home: &work, running_own: None, key: &key, approved: Some("v0.8.9") };
+    let cfg = ReleaseConfig { base, work: &work, home: &work, running_own: None, key: &key, approved: Some("v0.8.9"), tag: None, only: None };
     assert!(check_release(&cfg, &transport, &|_| panic!(), &copy_place).is_err());
     assert!(!work.join("version.txt").exists());
     fs::remove_dir_all(work).unwrap();

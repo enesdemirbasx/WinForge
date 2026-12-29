@@ -32,24 +32,15 @@ pub(crate) fn running(i: usize) -> bool {
     daemon_exe(PLUGINS[i].name).is_some_and(|e| !winrust_common::proc::pids(e).is_empty())
 }
 
-fn is_daemon_row(i: usize) -> bool {
-    is_daemon(PLUGINS[i].name) && daemon_exe(PLUGINS[i].name).is_some()
-}
+fn is_daemon_row(i: usize) -> bool { is_daemon(PLUGINS[i].name) && daemon_exe(PLUGINS[i].name).is_some() }
 
 /// The word on an installed card: Disabled, Running / Stopped for a component with a process of its own, else the page's word.
 pub(crate) fn card_word(i: usize, here: &'static str) -> (&'static str, bool) {
-    if !enabled(i) {
-        (word("disabled"), false)
-    } else if is_daemon_row(i) {
-        (if running(i) { word("running") } else { word("stopped") }, false)
-    } else {
-        (here, false)
-    }
+    if !enabled(i) { return (word("disabled"), false); }
+    if is_daemon_row(i) { (if running(i) { word("running") } else { word("stopped") }, false) } else { (here, false) }
 }
 
-pub(crate) fn disabled_word() -> &'static str {
-    word("disabled")
-}
+pub(crate) fn disabled_word() -> &'static str { word("disabled") }
 
 fn row_word(i: usize) -> &'static str {
     if INSTALLED[i].load(Relaxed) {
@@ -139,6 +130,7 @@ fn retry_steps(k: usize) -> Vec<(usize, bool)> {
 pub(crate) unsafe fn open_manage(hwnd: HWND) {
     *HIST.lock().unwrap() = history::load(&history_path());
     MSG.lock().unwrap().0.clear();
+    UPD_OPEN.set(false);
     MANAGE_OPEN.set(true);
     HOVER.set(None);
     InvalidateRect(hwnd, null(), 0);
@@ -168,9 +160,7 @@ pub(crate) fn manage_box() -> Box4 {
     [PAD + 350.0, LINK_T, PAD + 440.0, LINK_T + LINK_H]
 }
 
-pub(crate) fn manage_boxes(w: f32) -> (Box4, Box4, Box4) {
-    panel_boxes(w, 440.0)
-}
+pub(crate) fn manage_boxes(w: f32) -> (Box4, Box4, Box4) { panel_boxes(w, 440.0) }
 
 fn row_box(w: f32, n: usize) -> Box4 {
     let d = manage_boxes(w).0;
@@ -183,9 +173,7 @@ fn toggle_box(w: f32, n: usize) -> Box4 {
     [b[2] - 84.0, b[1] + 1.0, b[2], b[3] - 1.0]
 }
 
-fn rec_y(w: f32, k: usize) -> f32 {
-    manage_boxes(w).0[1] + 92.0 + k as f32 * 66.0
-}
+fn rec_y(w: f32, k: usize) -> f32 { manage_boxes(w).0[1] + 92.0 + k as f32 * 66.0 }
 
 fn retry_box(w: f32, k: usize) -> Box4 {
     let d = manage_boxes(w).0;
@@ -197,6 +185,9 @@ pub(crate) fn hit_manage(w: f32, inside: impl Fn(Box4) -> bool) -> Option<usize>
     let (_, _, cancel) = manage_boxes(w);
     if inside(cancel) {
         return Some(ID_CANCEL);
+    }
+    if inside(updates_box(w)) {
+        return Some(ID_OPEN_UPDATES);
     }
     for (n, i) in rows().enumerate() {
         if !locked(i) && inside(toggle_box(w, n)) {
@@ -212,6 +203,9 @@ pub(crate) unsafe fn click_manage(hwnd: HWND, id: usize) {
     }
     if id == ID_CANCEL {
         return close_manage(hwnd);
+    }
+    if id == ID_OPEN_UPDATES {
+        return open_updates(hwnd);
     }
     if let Some(i) = id.checked_sub(ID_MG_TOGGLE).filter(|&i| i < PLUGINS.len()) {
         return toggle(hwnd, i);
@@ -229,7 +223,7 @@ pub(crate) unsafe fn click_manage(hwnd: HWND, id: usize) {
 
 // ---------- painting ----------
 
-unsafe fn chip(ui: &Ui, b: Box4, label: &str, hot: bool, on: bool, dim: bool) {
+pub(crate) unsafe fn chip(ui: &Ui, b: Box4, label: &str, hot: bool, on: bool, dim: bool) {
     let fill = if dim { rgb(44, 44, 46) } else if hot { lerp(rgb(56, 56, 58), ACCENT, 0.4) } else { rgb(56, 56, 58) };
     let line = if dim { rgb(44, 44, 46) } else if on { ACCENT } else { BORDER };
     ui.round(b, 3.0, fill, line);
@@ -289,5 +283,7 @@ pub(crate) unsafe fn paint_manage(ui: &Ui, w: f32, hover: Option<usize>) {
         }
     }
 
+    let upd = t!("Обновления…", "Updates…", ar: "التحديثات…", ja: "更新…", pt: "Atualizações…", zh: "更新…", es: "Actualizaciones…", de: "Updates…", fr: "Mises à jour…", tr: "Güncellemeler…", tw: "更新…", uk: "Оновлення…", pl: "Aktualizacje…");
+    chip(ui, updates_box(w), upd, hot(ID_OPEN_UPDATES), false, false);
     button(ui, cancel, t!("Готово", "Done", ar: "تم", ja: "完了", pt: "Concluído", zh: "完成", es: "Listo", de: "Fertig", fr: "Terminé", tr: "Tamamlandı", tw: "完成", uk: "Готово", pl: "Gotowe"), 0, hot(ID_CANCEL));
 }

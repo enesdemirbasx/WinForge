@@ -30,7 +30,10 @@ pub(super) fn probe() -> Result<Option<String>, String> {
     let work = env::temp_dir().join(format!("winrust-vercheck-{}-{nonce}", std::process::id()));
     fs::create_dir(&work).map_err(|e| e.to_string())?;
     let base_ver = tracked_version();
-    let r = available_version(BASE, &work, KEY, &base_ver, &CurlTransport);
+    let r = (|| {
+        let tag = if update_channel() == "developer" { developer_tag(&work, &CurlTransport)? } else { None };
+        available_version(BASE, &work, KEY, tag.as_deref(), &base_ver, &CurlTransport)
+    })();
     let _ = fs::remove_dir_all(&work);
     r
 }
@@ -44,7 +47,7 @@ pub(crate) fn manual_check(confirm: impl FnOnce(&str) -> bool) -> Result<String,
     } else { String::new() }))
 }
 
-pub(super) fn check(work: &Path, approved: Option<&str>) -> Result<String, String> {
+pub(super) fn check(work: &Path, approved: Option<&str>, only: Option<&[&str]>) -> Result<String, String> {
     if !i18n::install::RELEASES_FIT_CPU {
         return Ok(i18n::install::no_release_for_cpu()); // not an error: the scheduled run still applies this build's own payload
     }
@@ -56,8 +59,14 @@ pub(super) fn check(work: &Path, approved: Option<&str>) -> Result<String, Strin
     } else {
         None
     };
-    let cfg = ReleaseConfig { base: BASE, approved, work, home: &home(), running_own: running_own.as_deref(), key: KEY };
-    check_release(&cfg, &CurlTransport, &targets, &put)
+    let tag = if update_channel() == "developer" { developer_tag(work, &CurlTransport)? } else { None };
+    let cfg = ReleaseConfig { base: BASE, approved, work, home: &home(), running_own: running_own.as_deref(), key: KEY, tag: tag.as_deref(), only };
+    // Module-level update: a payload file is touched only when it belongs to one of the chosen plugins.
+    let resolve = |name: &str| match only {
+        Some(list) if !list.iter().any(|p| plugin_files(p).iter().any(|(n, _)| *n == name)) => Vec::new(),
+        _ => targets(name),
+    };
+    check_release(&cfg, &CurlTransport, &resolve, &put)
 }
 
 /// After install / uninstall: the task and the installer copy exist exactly while at least one plugin is installed. An

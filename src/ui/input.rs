@@ -12,6 +12,9 @@ pub(crate) unsafe fn hit(hwnd: HWND, lp: isize) -> Option<usize> {
     if let Some(i) = SETTINGS.get() {
         return hit_settings_panel(w, i, inside);
     }
+    if UPD_OPEN.get() {
+        return hit_update_panel(w, inside);
+    }
     if MANAGE_OPEN.get() {
         return hit_manage(w, inside);
     }
@@ -81,6 +84,9 @@ pub(crate) unsafe fn click(hwnd: HWND, id: usize) {
     if let Some(i) = SETTINGS.get() {
         click_settings_panel(hwnd, i, id);
         return;
+    }
+    if UPD_OPEN.get() {
+        return click_update_panel(hwnd, id);
     }
     if MANAGE_OPEN.get() {
         return click_manage(hwnd, id);
@@ -251,23 +257,20 @@ pub(crate) unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: 
             SetCursor(LoadCursorW(null_mut(), if HOVER.get().is_some() { IDC_HAND } else { IDC_ARROW }));
             return 1;
         }
-        WM_MOUSELEAVE => {
-            HOVER.set(None);
-            InvalidateRect(hwnd, null(), 0);
-        }
+        WM_MOUSELEAVE => { HOVER.set(None); InvalidateRect(hwnd, null(), 0); }
         WM_LBUTTONUP => {
             if let Some(i) = hit(hwnd, lp) {
                 click(hwnd, i);
             } else if SETTINGS.get().is_some() {
                 close_settings_if_outside(hwnd, lp);
+            } else if UPD_OPEN.get() {
+                close_updates_if_outside(hwnd, lp);
             } else if MANAGE_OPEN.get() {
                 close_manage_if_outside(hwnd, lp);
             }
         }
-        WM_KEYDOWN if SETTINGS.get().is_some() && wp as u16 == VK_ESCAPE => {
-            SETTINGS.set(None);
-            InvalidateRect(hwnd, null(), 0);
-        }
+        WM_KEYDOWN if SETTINGS.get().is_some() && wp as u16 == VK_ESCAPE => { SETTINGS.set(None); InvalidateRect(hwnd, null(), 0); }
+        WM_KEYDOWN if UPD_OPEN.get() && wp as u16 == VK_ESCAPE && !BUSY.load(Relaxed) => close_updates(hwnd),
         WM_KEYDOWN if MANAGE_OPEN.get() && wp as u16 == VK_ESCAPE => close_manage(hwnd),
         WM_KEYDOWN if DIALOG.with_borrow(|d| d.is_some()) => match wp as u16 {
             VK_ESCAPE => close_dialog(hwnd, false),

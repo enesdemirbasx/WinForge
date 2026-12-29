@@ -23,6 +23,8 @@ pub(crate) struct ReleaseConfig<'a> {
     pub running_own: Option<&'a [u64]>,
     pub approved: Option<&'a str>, // manual updates must match the version shown to the user
     pub key: &'a str,
+    pub tag: Option<&'a str>,   // developer channel: the release tag whose manifest to read instead of `latest`
+    pub only: Option<&'a [&'a str]>, // module-level update: only targets named here are touched, version.txt is left alone
 }
 
 /// Whether an installed target should be replaced, or (for newly bundled companions) installed alongside its host plugin.
@@ -92,18 +94,27 @@ pub(crate) fn place_own(me: &Path, dst: &Path, place_missing: &impl Fn(&Path, &P
     apply_targets(me, &[dst.to_path_buf()], place_missing)
 }
 
-fn fetch_manifest(base: &str, work: &Path, key: &str, transport: &impl ReleaseTransport) -> Result<Manifest, String> {
+/// The manifest URL base for a channel: `tag` names a published release, `None` means the `latest` one.
+fn manifest_base(base: &str, tag: Option<&str>) -> String {
+    match tag {
+        Some(t) => format!("{base}/download/{t}"),
+        None => format!("{base}/latest/download"),
+    }
+}
+
+fn fetch_manifest(base: &str, work: &Path, key: &str, tag: Option<&str>, transport: &impl ReleaseTransport) -> Result<Manifest, String> {
     let (mt, ms) = (work.join("manifest.txt"), work.join("manifest.sig"));
-    transport.fetch(&format!("{base}/latest/download/manifest.txt"), &mt)?;
-    transport.fetch(&format!("{base}/latest/download/manifest.sig"), &ms)?;
+    let dir = manifest_base(base, tag);
+    transport.fetch(&format!("{dir}/manifest.txt"), &mt)?;
+    transport.fetch(&format!("{dir}/manifest.sig"), &ms)?;
     let text = fs::read(&mt).map_err(|e| e.to_string())?;
     let sig = fs::read_to_string(&ms).map_err(|e| e.to_string())?;
     verify(&text, &sig, key)
 }
 
 /// Fetches and verifies the latest signed manifest, returning its version string only when newer than `current_ver`.
-pub(crate) fn available_version(base: &str, work: &Path, key: &str, current_ver: &str, transport: &impl ReleaseTransport) -> Result<Option<String>, String> {
-    let m = fetch_manifest(base, work, key, transport)?;
+pub(crate) fn available_version(base: &str, work: &Path, key: &str, tag: Option<&str>, current_ver: &str, transport: &impl ReleaseTransport) -> Result<Option<String>, String> {
+    let m = fetch_manifest(base, work, key, tag, transport)?;
     let parse = |v: &str| ver(v).ok_or_else(|| tf!("Неверная версия: {v}", "Invalid version: {v}", ar: "إصدار غير صالح: {v}", tw: "無法辨識版本 {v}", uk: "Неправильна версія: {v}", es: "Versión no válida: {v}", tr: "Geçersiz sürüm: {v}", pl: "Nieprawidłowa wersja: {v}"));
     Ok((parse(&m.version)? > parse(current_ver)?).then_some(m.version))
 }
@@ -127,7 +138,7 @@ pub(crate) fn check_release(
     resolve_targets: &impl Fn(&str) -> Vec<PathBuf>,
     place_missing: &impl Fn(&Path, &Path) -> Result<(), String>,
 ) -> Result<String, String> {
-    let m = fetch_manifest(cfg.base, cfg.work, cfg.key, transport)?;
+    let m = fetch_manifest(cfg.base, cfg.work, cfg.key, cfg.tag, transport)?;
     if cfg.approved.is_some_and(|v| v != m.version) {
         return Err(winrust_common::t!("Версия изменилась. Проверьте снова.", "Release changed. Check again.", ar: "تغيّر الإصدار. تحقق مرة أخرى.", tw: "可用的版本已變更，請重新檢查更新。", uk: "Версія змінилася. Перевірте ще раз.", es: "La versión publicada cambió. Compruebe de nuevo.", tr: "Sürüm değişti. Yeniden denetleyin.", pl: "Wydanie się zmieniło. Sprawdź ponownie.").into());
     }
@@ -175,7 +186,9 @@ pub(crate) fn check_release(
     }
     let msg = if done.is_empty() { winrust_common::install::up_to_date(&m.version) } else { tf!("{}: обновлено {}", "{}: updated {}", ar: "{}: حُدّث {}", ja: "{}: {} を更新しました", pt: "{}: atualizado {}", zh: "{}：已更新 {}", es: "{}: actualizado {}", de: "{}: {} aktualisiert", fr: "{} : {} mis à jour", tr: "{}: {} güncellendi", tw: "{}：已更新 {}", uk: "{}: оновлено {}", pl: "{}: zaktualizowano {}", m.version, done.join(", ")) };
     if errs.is_empty() {
-        fs::write(&vfile, &m.version).map_err(|e| format!("{msg}; version.txt: {e}"))?; // failed files are retried: the version is recorded only when all went through
+        if cfg.only.is_none() {
+            fs::write(&vfile, &m.version).map_err(|e| format!("{msg}; version.txt: {e}"))?; // failed files are retried: the version is recorded only when all went through
+        }
         Ok(msg)
     } else {
         Err(format!("{msg}; {}", errs.join("; ")))

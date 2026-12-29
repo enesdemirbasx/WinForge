@@ -26,6 +26,14 @@ name = "installer-preflight"
 path = "src/preflight.rs"
 
 [[test]]
+name = "installer-tx"
+path = "src/tx.rs"
+
+[[test]]
+name = "installer-prefs"
+path = "src/prefs.rs"
+
+[[test]]
 name = "installer-desktop"
 path = "src/ui/layout.rs"
 

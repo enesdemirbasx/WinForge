@@ -118,13 +118,36 @@ pub(crate) fn apply_steps(h: isize, steps: Vec<(usize, bool)>, update: bool) -> 
 }
 
 /// %ProgramData%\plugin-launcher\history.txt, beside install.log. A link in place of the file is removed, not followed.
-fn save_history(ts: u64, action: &str, items: Vec<history::Item>) {
+fn history_path() -> PathBuf {
     let p = program_data().join("plugin-launcher").join("history.txt");
     if fs::symlink_metadata(&p).is_ok_and(|m| m.file_type().is_symlink()) {
         let _ = fs::remove_file(&p);
     }
+    p
+}
+
+fn save_history(ts: u64, action: &str, items: Vec<history::Item>) {
+    let p = history_path();
     let id = history::next_id(ts, history::last(&p).map(|r| r.id).as_deref());
     let _ = history::append(&p, &history::Record { id, ts, action: action.to_string(), rolled_back: false, items });
+}
+
+/// Puts a rollback run in the history: the run it undid is marked rolled back, and a rollback record is added.
+fn save_rollback(ok: bool, ts: u64) {
+    let p = history_path();
+    let prev = history::last(&p);
+    if ok && let Some(r) = prev.as_ref().filter(|r| r.action != "rollback") {
+        let _ = history::set_rolled_back(&p, &r.id);
+    }
+    let id = history::next_id(ts, prev.as_ref().map(|r| r.id.as_str()));
+    let _ = history::append(&p, &history::Record { id, ts, action: "rollback".into(), rolled_back: ok, items: Vec::new() });
+}
+
+/// Rollback of every plugin, recorded in the history.
+fn rollback_run() -> Result<String, String> {
+    let r = rollback();
+    save_rollback(r.is_ok(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs()));
+    r
 }
 
 /// A purge that has run stays on: unticking it would only delete purge.exe, the apps do not come back.
@@ -146,7 +169,7 @@ pub(crate) unsafe fn close_dialog(hwnd: HWND, run: bool) {
         return;
     }
     match d.act {
-        Act::Rollback => start(hwnd, PLUGINS.len(), rollback),
+        Act::Rollback => start(hwnd, PLUGINS.len(), rollback_run),
         Act::InstallAll => {
             let h = hwnd as isize;
             start(hwnd, STARTING, move || apply(h))

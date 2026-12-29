@@ -180,6 +180,27 @@ pub(crate) fn append(path: &Path, r: &Record) -> std::io::Result<()> {
     Ok(())
 }
 
+/// Marks the record with this id as rolled back; `Ok(false)` when no record has that id.
+pub(crate) fn set_rolled_back(path: &Path, id: &str) -> std::io::Result<bool> {
+    let Ok(text) = fs::read_to_string(path) else { return Ok(false) };
+    let (mut found, mut out) = (false, String::with_capacity(text.len()));
+    for line in text.lines() {
+        match decode(line) {
+            Some(mut r) if r.id == id => {
+                r.rolled_back = true;
+                found = true;
+                out.push_str(&encode(&r));
+            }
+            _ => out.push_str(line),
+        }
+        out.push('\n');
+    }
+    if found {
+        fs::write(path, out)?;
+    }
+    Ok(found)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -250,6 +271,21 @@ mod tests {
         assert_eq!(last(&p).unwrap().ts, 1000 + KEEP as u64 + 4);
         fs::write(&p, format!("{}\nbroken\n", encode(&v[0]))).unwrap();
         assert_eq!(load(&p).len(), 1);
+        let _ = fs::remove_file(&p);
+    }
+
+    #[test]
+    fn set_rolled_back_marks_only_that_record() {
+        let p = tmp("mark");
+        let a = Record { id: "a-0".into(), ts: 1, action: "install".into(), rolled_back: false, items: vec![item("topbar", true, "")] };
+        let b = Record { id: "b-0".into(), ts: 2, action: "rollback".into(), rolled_back: true, items: vec![] };
+        append(&p, &a).unwrap();
+        append(&p, &b).unwrap();
+        assert!(set_rolled_back(&p, "a-0").unwrap());
+        let v = load(&p);
+        assert!(v[0].rolled_back && v[1].rolled_back);
+        assert!(!set_rolled_back(&p, "missing").unwrap());
+        assert_eq!(load(&p), v);
         let _ = fs::remove_file(&p);
     }
 

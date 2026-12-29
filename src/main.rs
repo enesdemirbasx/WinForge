@@ -9,10 +9,10 @@ use winrust_common as i18n;
 mod cli;
 mod history;
 mod install;
-mod notify_ui;
-mod preflight;
+mod notify_ui; #[allow(dead_code)] mod prefs; mod preflight; // both are read by the manager UI (1.5)
 mod selection;
 mod task;
+#[allow(dead_code)] mod tx; // the journal records with it once the management UI lands (1.5)
 mod ui;
 mod update;
 mod updater_ui;

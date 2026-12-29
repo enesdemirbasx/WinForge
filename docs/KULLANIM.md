@@ -202,8 +202,14 @@ satırın hepsi `OK`.
 
 ## 8. Kendi GitHub hesabına (`enesdemirbasx`) yükleme
 
-Yerel kayıtlar hazır (`work/w0-m0` dalı; en son kayıt için `git log --oneline -1`). **Henüz GitHub'a gönderilmedi**: internette
-`enesdemirbasx/WinRust` diye bir depo yok (kontrol edildi, HTTP 404) ve bu makinede GitHub oturumu açık değil.
+Depo yüklendi: **https://github.com/enesdemirbasx/WinRust** (public, varsayılan dal `work/w0-m0`). Yerel `mine`
+uzak adresi bu depoyu gösteriyor; sonraki değişiklikleri göndermek için yalnız `git push mine work/w0-m0` yeter.
+Aşağıdaki 8.1–8.3 adımları ilk kurulumda gerekliydi; bundan sonra yalnız 8.2 komutu kullanılır.
+
+> İlk `git push` iki nedenle başarısız olmuştu: (1) yerel kopya sığ (shallow) klondu — `git fetch --unshallow origin`
+> ile tam geçmiş indirildi; (2) GitHub oturumu bu makinede kapalıydı — tarayıcıdan giriş yapılınca gönderi tamamlandı.
+> `remote: fatal: did not receive expected object ...` hatası alırsan bu tek seferlik `git fetch --unshallow origin`
+> komutunu çalıştırman yeterlidir.
 
 ### 8.1 GitHub'da boş depoyu oluştur (1 dakika)
 

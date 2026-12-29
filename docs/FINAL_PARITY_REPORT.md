@@ -57,8 +57,9 @@ Okuma kılavuzu:
 - `target/release/SHA256SUMS.txt` (üretilen manifest), `target/release/plugin-launcher.exe` (release derleme),
   `payload/` (release yenilendi).
 - `docs/KULLANIM.md` (yeni; Türkçe kullanım kılavuzu).
-- Yerel kayıt yapıldı: `work/w0-m0` dalının üst kaydı (29.12.2026, `b2ee254` sonrası); uzak depoya **gönderilmedi** (`gh` CLI, GitHub oturumu ve
-  kullanıcının uzak deposu yok; `origin` üst akış HuhDept/WinRust). Gönderme adımları `docs/KULLANIM.md` §6'da.
+- Yerel kayıtlar yapıldı (`work/w0-m0` dalı, `b2ee254` sonrası) ve kullanıcının GitHub deposuna gönderildi:
+  https://github.com/enesdemirbasx/WinRust (public, dal `work/w0-m0`; `origin` üst akış HuhDept/WinRust olarak kaldı).
+  İlk push sığ (shallow) klon nedeniyle reddedildi; `git fetch --unshallow origin` sonrası başarılı oldu.
 
 ## 3. Açık kalemler ve neden
 

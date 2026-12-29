@@ -3,6 +3,7 @@ mod art;
 mod boxes;
 mod desk;
 mod draw;
+#[allow(dead_code)] mod groups; // is_daemon and the unused group ids are read by the manager UI (1.5)
 mod input;
 mod lang;
 mod layout;

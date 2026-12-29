@@ -78,6 +78,8 @@ pub(crate) fn apply(h: isize) -> Result<String, String> {
 pub(crate) fn apply_steps(h: isize, steps: Vec<(usize, bool)>, update: bool) -> Result<String, String> {
     *STEPS.lock().unwrap() = steps.clone();
     let (mut added, mut removed, mut failed, mut warned) = (Vec::new(), Vec::new(), Vec::new(), false);
+    let ts = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
+    let mut items = Vec::new();
     for (i, install) in steps {
         JOB.store(i, Relaxed);
         unsafe { InvalidateRect(h as HWND, null(), 0) };
@@ -87,16 +89,19 @@ pub(crate) fn apply_steps(h: isize, steps: Vec<(usize, bool)>, update: bool) -> 
                 warned |= !WARN.lock().unwrap().is_empty(); // each step clears the list first
                 if install { added.push(PLUGINS[i].title.get()) } else { removed.push(PLUGINS[i].title.get()) }
                 RESULTS.lock().unwrap().push((i, install, None));
+                items.push(history::Item { name: PLUGINS[i].name.to_string(), install, ok: true, err: String::new() });
             }
             Err(e) => {
                 failed.push(format!("{}: {e}", PLUGINS[i].title.get()));
-                RESULTS.lock().unwrap().push((i, install, Some(e)));
+                RESULTS.lock().unwrap().push((i, install, Some(e.clone())));
+                items.push(history::Item { name: PLUGINS[i].name.to_string(), install, ok: false, err: e });
             }
         }
         refresh();
         wt_sync_installed_from_disk();
     }
     STEPS.lock().unwrap().clear();
+    save_history(ts, if update { "update" } else if added.is_empty() { "remove" } else if removed.is_empty() { "install" } else { "change" }, items);
     let mut done = vec![];
     if !added.is_empty() {
         done.push(format!("{} {}", if update { t!("Обновлено:", "Updated:", ar: "المحدّثة:", ja: "更新:", pt: "Atualizados:", zh: "已更新：", es: "Actualizado:", de: "Aktualisiert:", fr: "Mis à jour :", tr: "Güncellendi:", tw: "已更新：", uk: "Оновлено:", pl: "Zaktualizowano:") } else { t!("Установлено:", "Installed:", ar: "المثبّتة:", ja: "インストール:", pt: "Instalados:", zh: "已安装：", es: "Instalado:", de: "Installiert:", fr: "Installé :", tr: "Yüklendi:", tw: "已安裝：", uk: "Установлено:", pl: "Zainstalowano:") }, added.join(", ")));
@@ -110,6 +115,16 @@ pub(crate) fn apply_steps(h: isize, steps: Vec<(usize, bool)>, update: bool) -> 
     }
     let note = if warned { t!(" Есть предупреждения (см. %ProgramData%\\plugin-launcher\\install.log).", " There are warnings (see %ProgramData%\\plugin-launcher\\install.log).", ar: " توجد تحذيرات (راجع %ProgramData%\\plugin-launcher\\install.log).", ja: " 警告があります (%ProgramData%\\plugin-launcher\\install.log を参照)。", pt: " Há avisos (veja %ProgramData%\\plugin-launcher\\install.log).", zh: " 有警告（见 %ProgramData%\\plugin-launcher\\install.log）。", es: " Hay advertencias (consulta %ProgramData%\\plugin-launcher\\install.log).", de: " Es gibt Warnungen (siehe %ProgramData%\\plugin-launcher\\install.log).", fr: " Il y a des avertissements (voir %ProgramData%\\plugin-launcher\\install.log).", tr: " Uyarılar var (bkz. %ProgramData%\\plugin-launcher\\install.log).", tw: " 發生警告（請參閱 %ProgramData%\\plugin-launcher\\install.log）。", uk: " Є попередження (див. %ProgramData%\\plugin-launcher\\install.log).", pl: " Są ostrzeżenia (zobacz %ProgramData%\\plugin-launcher\\install.log).") } else { "" };
     Ok(format!("{done}.{note}"))
+}
+
+/// %ProgramData%\plugin-launcher\history.txt, beside install.log. A link in place of the file is removed, not followed.
+fn save_history(ts: u64, action: &str, items: Vec<history::Item>) {
+    let p = program_data().join("plugin-launcher").join("history.txt");
+    if fs::symlink_metadata(&p).is_ok_and(|m| m.file_type().is_symlink()) {
+        let _ = fs::remove_file(&p);
+    }
+    let id = history::next_id(ts, history::last(&p).map(|r| r.id).as_deref());
+    let _ = history::append(&p, &history::Record { id, ts, action: action.to_string(), rolled_back: false, items });
 }
 
 /// A purge that has run stays on: unticking it would only delete purge.exe, the apps do not come back.

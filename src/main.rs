@@ -1,16 +1,16 @@
 // WinRust installer (plugin-launcher.exe): a small dark Win32 window and a command line that install / remove the plugins.
 // The plugin exes are embedded (payload.txt, build.rs); a cargo target\release build reads payload\ two levels up in the repository. Needs admin (see app.manifest).
-//   main.rs     the plugin table (PLUGINS) and shared state
-//   install/    what each plugin changes in the system and how it is undone
+//   main.rs     the plugin table (PLUGINS) and shared state;  install/  what each plugin changes and how it is undone
 //   cli.rs      the command line;  ui.rs  the window
 #![windows_subsystem = "windows"]
 #![allow(unsafe_op_in_unsafe_fn)]
-#[macro_use]
-extern crate winrust_common;
+#[macro_use] extern crate winrust_common;
 use winrust_common as i18n;
 mod cli;
+mod history;
 mod install;
 mod notify_ui;
+mod preflight;
 mod selection;
 mod task;
 mod ui;
@@ -57,9 +57,7 @@ const BAD: u32 = winrust_common::style::BAD;
 const WM_DONE: u32 = WM_APP + 1;
 const WM_MOUSELEAVE: u32 = 0x02A3; // not exported by windows-sys under the enabled features
 
-const fn rgb(r: u8, g: u8, b: u8) -> u32 {
-    r as u32 | (g as u32) << 8 | (b as u32) << 16
-}
+const fn rgb(r: u8, g: u8, b: u8) -> u32 { r as u32 | (g as u32) << 8 | (b as u32) << 16 }
 
 /// A text in all languages (ru, en, ja, pt, zh) for static tables: `.get()` picks the current one.
 #[derive(Clone, Copy)]

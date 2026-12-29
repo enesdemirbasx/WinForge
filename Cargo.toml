@@ -38,6 +38,10 @@ name = "installer-desktop"
 path = "src/ui/layout.rs"
 
 [[test]]
+name = "installer-groups"
+path = "src/ui/groups.rs"
+
+[[test]]
 name = "install-task"
 path = "src/task.rs"
 

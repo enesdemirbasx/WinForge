@@ -63,9 +63,9 @@ impl State {
                     t!("Будет установлен", "Will be installed", ar: "سيُثبّت", ja: "インストールされます", pt: "Será instalado", zh: "将被安装", es: "Se instalará", de: "Wird installiert", fr: "Sera installé", tr: "Yüklenecek", tw: "將會安裝", uk: "Буде встановлено", pl: "Zostanie zainstalowane")
                 };
                 Some((msg, false))
-            } else {
-                installed.then(|| (here(), false))
-            };
+            } else if installed {
+                Some(if enabled(i) { (here(), false) } else { (t!("Отключён", "Disabled", ar: "معطّل", ja: "無効", pt: "Desativado", zh: "已禁用", es: "Desactivado", de: "Deaktiviert", fr: "Désactivé", tr: "Kapalı", tw: "已停用", uk: "Вимкнено", pl: "Wyłączony"), false) })
+            } else { None };
         }
         l
     }
@@ -141,6 +141,7 @@ pub(super) unsafe fn paint(ui: &Ui, hover: Option<usize>) {
             ui.text_in("\u{E713}", gear_box(PLUGINS[i].name), 12.0, 400, fg, DT_CENTER | DT_VCENTER | DT_SINGLELINE, winrust_common::style::icon_face());
         }
     }
+    paint_group_headings(ui);
     if let Some(i) = PLUGINS.iter().position(|p| p.name == "topbar") {
         taskbar(ui, i, &s, hover);
     }

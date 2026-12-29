@@ -12,6 +12,9 @@ pub(crate) unsafe fn hit(hwnd: HWND, lp: isize) -> Option<usize> {
     if let Some(i) = SETTINGS.get() {
         return hit_settings_panel(w, i, inside);
     }
+    if MANAGE_OPEN.get() {
+        return hit_manage(w, inside);
+    }
     if DIALOG.with_borrow(|d| d.is_some()) {
         let (_, cancel, ok) = dialog_boxes(w);
         return if inside(ok) { Some(ID_OK) } else if inside(cancel) { Some(ID_CANCEL) } else { None };
@@ -44,6 +47,9 @@ pub(crate) unsafe fn hit(hwnd: HWND, lp: isize) -> Option<usize> {
             if !upd && n_inst && winrust_common::shortcuts::tool_exe().is_some() && inside(shortcuts_box()) {
                 return Some(ID_SHORTCUTS);
             }
+            if !upd && n_inst && inside(manage_box()) {
+                return Some(ID_MANAGE);
+            }
             if !upd && !n_inst && inside(wide_link_box()) {
                 return Some(ID_TRY);
             }
@@ -75,6 +81,9 @@ pub(crate) unsafe fn click(hwnd: HWND, id: usize) {
     if let Some(i) = SETTINGS.get() {
         click_settings_panel(hwnd, i, id);
         return;
+    }
+    if MANAGE_OPEN.get() {
+        return click_manage(hwnd, id);
     }
     if id == ID_OK || id == ID_CANCEL {
         return close_dialog(hwnd, id == ID_OK);
@@ -118,6 +127,9 @@ pub(crate) unsafe fn click(hwnd: HWND, id: usize) {
             danger: true,
             act: Act::Rollback,
         }),
+        (0, ID_MANAGE) => {
+            open_manage(hwnd);
+        }
         (0, ID_BACK) => {
             UPD_ONLY.set(false);
             HOVER.set(None);
@@ -248,12 +260,15 @@ pub(crate) unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: 
                 click(hwnd, i);
             } else if SETTINGS.get().is_some() {
                 close_settings_if_outside(hwnd, lp);
+            } else if MANAGE_OPEN.get() {
+                close_manage_if_outside(hwnd, lp);
             }
         }
         WM_KEYDOWN if SETTINGS.get().is_some() && wp as u16 == VK_ESCAPE => {
             SETTINGS.set(None);
             InvalidateRect(hwnd, null(), 0);
         }
+        WM_KEYDOWN if MANAGE_OPEN.get() && wp as u16 == VK_ESCAPE => close_manage(hwnd),
         WM_KEYDOWN if DIALOG.with_borrow(|d| d.is_some()) => match wp as u16 {
             VK_ESCAPE => close_dialog(hwnd, false),
             VK_RETURN if DIALOG.with_borrow(|d| d.as_ref().is_some_and(|d| !d.danger)) => close_dialog(hwnd, true), // a dangerous one needs the click

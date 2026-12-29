@@ -29,7 +29,7 @@
   <a href="CODE_SIGNING.md">Code signing policy</a>
 </p>
 
-<p align="center"><a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a> · <a href="README.ja.md">日本語</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.zh.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文（台灣）</a> · <a href="README.ko.md">한국어</a> · <b>Français</b> · <a href="README.tr.md">Türkçe</a></p>
+<p align="center"><a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a> · <a href="README.ja.md">日本語</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.zh.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文（台灣）</a> · <a href="README.ko.md">한국어</a> · <b>Français</b> · <a href="README.tr.md">Türkçe</a> · <a href="README.pl.md">Polski</a></p>
 
 <p align="center"><img src="docs/screenshots/taskbar.webp" alt="Bureau WinRust dans le style Normal : Rust Explorer et les Paramètres sur un fond d’écran bleu et orange, avec en bas la barre, ses icônes d’applications, le CPU et la mémoire" width="100%"></p>
 
@@ -59,7 +59,7 @@
 
 ## Pourquoi WinRust
 
-<p align="center"><b>185×</b> recherche plus rapide · <b>46 Mo</b> de shell · <b>13</b> styles · <b>14</b> langues</p>
+<p align="center"><b>185×</b> recherche plus rapide · <b>46 Mo</b> de shell · <b>13</b> styles · <b>15</b> langues</p>
 
 <table>
 <tr>
@@ -69,7 +69,7 @@
 </tr>
 <tr>
 <td width="33%" valign="top"><b>Réversible</b><br>Chaque valeur est sauvegardée avant modification et restaurée à la désinstallation. Un bouton suffit à tout supprimer.</td>
-<td width="33%" valign="top"><b>À votre goût</b><br>Treize styles et des apparences enregistrées, dont le dock Liquid Glass Oxid (BETA), n’importe quelle couleur, la barre sur n’importe quel bord, 14 langues.</td>
+<td width="33%" valign="top"><b>À votre goût</b><br>Treize styles et des apparences enregistrées, dont le dock Liquid Glass Oxid (BETA), n’importe quelle couleur, la barre sur n’importe quel bord, 15 langues.</td>
 <td width="33%" valign="top"><b>Ensemble</b><br>Aide, idées et configurations en anglais et en russe sur <a href="https://discord.gg/5H4r7kBsxP">Discord</a>.</td>
 </tr>
 </table>
@@ -441,7 +441,7 @@ src/            l’installateur (plugin-launcher.exe)
   main.rs         table des modules PLUGINS : nom, textes, fonctions install/uninstall, icône
   install/        modifications propres à chaque module et annulation (un fichier par module)
   cli.rs, ui.rs   ligne de commande et fenêtre ; les deux appellent les mêmes fonctions d’installation
-common/         winrust-common : changement de langue (t!/tf! : 14 langues), styles et palettes UI, analyseur de sortie reg.exe, lecteur MFT NTFS
+common/         winrust-common : changement de langue (t!/tf! : 15 langues), styles et palettes UI, analyseur de sortie reg.exe, lecteur MFT NTFS
 plugins/        sources de chaque module, chacun dans son propre crate
 ReShell/        reshell (raccourcis du bureau, filet de sécurité de topbar), livré avec topbar
 payload.txt     exécutables intégrés à l’installateur et emplacement de sortie de compilation

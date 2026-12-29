@@ -93,7 +93,7 @@ fn main() {
             ..zeroed()
         };
         RegisterClassW(&wc);
-        let title = wide(t!("Горячие клавиши WinRust", "WinRust Shortcuts", ar: "اختصارات WinRust", ja: "WinRust ショートカット", pt: "Atalhos da WinRust", zh: "WinRust 快捷键设置", es: "Atajos de WinRust", tw: "WinRust 快速鍵", uk: "Гарячі клавіші WinRust", fr: "Raccourcis WinRust", de: "WinRust-Tastenkürzel", tr: "WinRust Kısayolları"));
+        let title = wide(t!("Горячие клавиши WinRust", "WinRust Shortcuts", ar: "اختصارات WinRust", ja: "WinRust ショートカット", pt: "Atalhos da WinRust", zh: "WinRust 快捷键设置", es: "Atajos de WinRust", tw: "WinRust 快速鍵", uk: "Гарячі клавіші WinRust", fr: "Raccourcis WinRust", de: "WinRust-Tastenkürzel", tr: "WinRust Kısayolları", pl: "Skróty WinRust"));
         let hwnd = CreateWindowExW(
             0,
             cls.as_ptr(),
@@ -109,6 +109,7 @@ fn main() {
             null(),
         );
         if !hwnd.is_null() {
+            winrust_common::rtl::apply(hwnd as isize);
             let win_dpi = GetDpiForWindow(hwnd) as i32;
             if win_dpi > 0 && win_dpi != dpi {
                 APP.with_borrow_mut(|a| a.dpi = win_dpi);

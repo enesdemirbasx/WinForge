@@ -236,6 +236,7 @@ fn restyle(main: HWND) {
         }
     }
     apply(main);
+    winrust_common::rtl::apply(main as isize);
     crate::gui::apply_icon(main);
 }
 

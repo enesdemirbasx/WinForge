@@ -29,7 +29,7 @@
   <a href="CODE_SIGNING.md">Code signing policy</a>
 </p>
 
-<p align="center"><a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a> · <a href="README.ja.md">日本語</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <b>简体中文</b> · <a href="README.zh-TW.md">繁體中文（台灣）</a> · <a href="README.ko.md">한국어</a> · <a href="README.fr.md">Français</a> · <a href="README.tr.md">Türkçe</a></p>
+<p align="center"><a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a> · <a href="README.ja.md">日本語</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <b>简体中文</b> · <a href="README.zh-TW.md">繁體中文（台灣）</a> · <a href="README.ko.md">한국어</a> · <a href="README.fr.md">Français</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.pl.md">Polski</a></p>
 
 <p align="center"><img src="docs/screenshots/taskbar.webp" alt="正常主题下的 WinRust 桌面：蓝橙色壁纸上的 Rust Explorer 和设置，底部任务栏显示应用图标、CPU 与内存" width="100%"></p>
 
@@ -59,7 +59,7 @@
 
 ## 为什么选择 WinRust
 
-<p align="center"><b>185×</b> 搜索提速 · <b>46 MB</b> 外壳内存 · <b>13</b> 种样式 · <b>14</b> 种语言</p>
+<p align="center"><b>185×</b> 搜索提速 · <b>46 MB</b> 外壳内存 · <b>13</b> 种样式 · <b>15</b> 种语言</p>
 
 <table>
 <tr>
@@ -69,7 +69,7 @@
 </tr>
 <tr>
 <td width="33%" valign="top"><b>可逆</b><br>每项改动前都会保存原值，卸载时自动还原。一个按钮即可全部移除。</td>
-<td width="33%" valign="top"><b>随心定制</b><br>13 种样式和已保存外观，包括 Liquid Glass 的 Oxid 停靠栏（BETA）、任意配色、栏可放在任意边缘、支持 14 种语言。</td>
+<td width="33%" valign="top"><b>随心定制</b><br>13 种样式和已保存外观，包括 Liquid Glass 的 Oxid 停靠栏（BETA）、任意配色、栏可放在任意边缘、支持 15 种语言。</td>
 <td width="33%" valign="top"><b>一起参与</b><br>在 <a href="https://discord.gg/5H4r7kBsxP">Discord</a> 上用英语或俄语获取帮助、分享点子和桌面配置。</td>
 </tr>
 </table>
@@ -424,7 +424,7 @@ src/            安装程序（plugin-launcher.exe）
   main.rs         插件表 PLUGINS：名字、文案、安装/卸载函数对、图标
   install/        每个插件改了什么、怎么撤销（一个插件一个文件）
   cli.rs, ui.rs   命令行和窗口；两者调用同一批安装函数
-common/         winrust-common：语言切换（t!/tf!: 14 种语言）、UI 样式和配色、reg.exe 输出解析、NTFS MFT 读取
+common/         winrust-common：语言切换（t!/tf!: 15 种语言）、UI 样式和配色、reg.exe 输出解析、NTFS MFT 读取
 plugins/        所有插件的源码，每个都是独立的 crate
 ReShell/        reshell（桌面快捷键、topbar 的安全网），随 topbar 一起装
 payload.txt     内嵌进安装程序的 exe，以及构建产物放哪里

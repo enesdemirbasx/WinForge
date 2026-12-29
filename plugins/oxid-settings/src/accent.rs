@@ -71,7 +71,7 @@ pub(crate) fn swatches(ui: &mut Ui, accent: &mut usize) {
             p.stroke(r.rect, Corner::Capsule, 2.0, Color::WHITE.alpha(0.9));
             p.icon(r.rect.center(), 14.0, Icon::Check, Color::WHITE);
         }
-        r.on_hover_text(ui, winrust_common::tables::extra(en, t!(*ru, *en)));
+        r.on_hover_text(ui, winrust_common::tables::extra(en, t!(*ru, *en, pl: match *en { "Blue" => "Niebieski", "Purple" => "Fioletowy", "Pink" => "Różowy", "Red" => "Czerwony", "Orange" => "Pomarańczowy", "Yellow" => "Żółty", "Green" => "Zielony", "Graphite" => "Grafitowy", _ => en })));
     }
 }
 

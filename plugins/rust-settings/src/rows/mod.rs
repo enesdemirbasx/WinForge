@@ -8,6 +8,7 @@ mod app_meta;
 mod devices;
 mod layout;
 mod pages;
+mod privacy;
 mod system;
 mod winrust_apply;
 mod winrust_updates;
@@ -32,7 +33,7 @@ pub(super) use winrust_updates::{
 mod tests {
     use super::*;
     use super::devices::display_rows_for;
-    use super::pages::{core_records, cpu_text, drive_used, topbar_installed};
+    use super::pages::{arch_name, core_records, cpu_text, drive_used, topbar_installed};
 
     /// A page that asks for its rows under another page's number stays empty when it is opened.
     #[test]
@@ -72,6 +73,23 @@ mod tests {
             assert!(matches!(&rows[1..5], [Row::Arrange(0), Row::Arrange(1), Row::Arrange(2), Row::Arrange(3)]));
             assert_eq!(rows.len(), display_rows_for(1).len() + 4 + usize::from(topbar_installed()));
         }
+    }
+
+    #[test]
+    fn architecture_uses_the_names_settings_shows() {
+        assert_eq!((arch_name("AMD64"), arch_name("ARM64"), arch_name("x86"), arch_name("IA64")), ("x64", "ARM64", "x86", "IA64"));
+    }
+
+    #[test]
+    fn privacy_links_only_open_windows_settings_and_security_pages() {
+        let rows = privacy::rows();
+        assert!(rows.iter().any(|r| matches!(r, Row::Header(_))));
+        for r in &rows {
+            if let Row::Item(_, _, Cmd::SettingsUri(uri)) = r {
+                assert!(uri.starts_with("ms-settings:privacy"), "{uri}");
+            }
+        }
+        assert!(rows.iter().any(|r| matches!(r, Row::Item(_, _, Cmd::DefenderUri("windowsdefender://")))));
     }
 
     #[test]

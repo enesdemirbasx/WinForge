@@ -22,6 +22,7 @@ const WM_MOUSELEAVE: u32 = 0x02A3;
 pub(crate) unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
     if msg == winrust_common::style::msg() {
         winrust_common::style::reload();
+        winrust_common::rtl::apply(hwnd as isize);
         frame(hwnd);
         InvalidateRect(hwnd, null(), 0);
         return 0;

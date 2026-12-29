@@ -21,6 +21,7 @@ pub(crate) fn run_loop(app: Rc<App>, show: bool) {
     // global hotkey (default Ctrl+Alt+T), changeable in rust-shortcuts
     let hwnd = app.win.handle.hwnd().unwrap();
     sync_hotkey(hwnd);
+    winrust_common::rtl::apply(hwnd as isize);
     winrust_common::shortcuts::allow_broadcast(hwnd as _); // this window may be elevated
 
     // второй запуск присылает это сообщение: показать окно вместо второго диспетчера задач
@@ -57,6 +58,7 @@ pub(crate) fn run_loop(app: Rc<App>, show: bool) {
             }
             m if style_msg != 0 && m == style_msg => {
                 winrust_common::style::reload();
+                winrust_common::rtl::apply(hwnd as isize);
                 a.apply_theme();
                 a.update_tray_meter();
                 None

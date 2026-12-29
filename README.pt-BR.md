@@ -29,7 +29,7 @@
   <a href="CODE_SIGNING.md">Code signing policy</a>
 </p>
 
-<p align="center"><a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a> · <a href="README.ja.md">日本語</a> · <b>Português (Brasil)</b> · <a href="README.zh.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文（台灣）</a> · <a href="README.ko.md">한국어</a> · <a href="README.fr.md">Français</a> · <a href="README.tr.md">Türkçe</a></p>
+<p align="center"><a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a> · <a href="README.ja.md">日本語</a> · <b>Português (Brasil)</b> · <a href="README.zh.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文（台灣）</a> · <a href="README.ko.md">한국어</a> · <a href="README.fr.md">Français</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.pl.md">Polski</a></p>
 
 <p align="center"><img src="docs/screenshots/taskbar.webp" alt="Área de trabalho do WinRust no estilo Normal: Rust Explorer e Configurações sobre um papel de parede azul e laranja, com a barra embaixo mostrando ícones de apps, CPU e memória" width="100%"></p>
 
@@ -59,7 +59,7 @@
 
 ## Por que WinRust
 
-<p align="center"><b>185×</b> busca mais rápida · <b>46 MB</b> de shell · <b>13</b> estilos · <b>14</b> idiomas</p>
+<p align="center"><b>185×</b> busca mais rápida · <b>46 MB</b> de shell · <b>13</b> estilos · <b>15</b> idiomas</p>
 
 <table>
 <tr>
@@ -69,7 +69,7 @@
 </tr>
 <tr>
 <td width="33%" valign="top"><b>Reversível</b><br>Cada valor é salvo antes de ser alterado e restaurado na desinstalação. Um botão remove tudo.</td>
-<td width="33%" valign="top"><b>Do seu jeito</b><br>Treze estilos e visuais salvos, incluindo o dock Liquid Glass Oxid (BETA), qualquer cor, barra em qualquer borda, 14 idiomas.</td>
+<td width="33%" valign="top"><b>Do seu jeito</b><br>Treze estilos e visuais salvos, incluindo o dock Liquid Glass Oxid (BETA), qualquer cor, barra em qualquer borda, 15 idiomas.</td>
 <td width="33%" valign="top"><b>Juntos</b><br>Ajuda, ideias e configurações em inglês e russo no <a href="https://discord.gg/5H4r7kBsxP">Discord</a>.</td>
 </tr>
 </table>
@@ -437,7 +437,7 @@ src/            o instalador (plugin-launcher.exe)
   main.rs         a tabela de plugins PLUGINS: nome, textos, par instalar/desinstalar, ícone
   install/        o que cada plugin altera e como é desfeito (um arquivo por plugin)
   cli.rs, ui.rs   a linha de comando e a janela; ambos chamam as mesmas funções de instalação
-common/         winrust-common: troca de idioma (t!/tf!: 14 idiomas), estilos e paletas da interface, analisador da saída do reg.exe, leitor da MFT do NTFS
+common/         winrust-common: troca de idioma (t!/tf!: 15 idiomas), estilos e paletas da interface, analisador da saída do reg.exe, leitor da MFT do NTFS
 plugins/        fontes de cada plugin, cada um em seu próprio crate
 ReShell/        reshell (atalhos da área de trabalho, rede de segurança da topbar), vem com a topbar
 payload.txt     os exes embutidos no instalador e onde a compilação os coloca

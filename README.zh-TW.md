@@ -29,7 +29,7 @@
   <a href="CODE_SIGNING.md">程式碼簽署政策</a>
 </p>
 
-<p align="center"><a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a> · <a href="README.ja.md">日本語</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.zh.md">簡體中文</a> · <b>繁體中文（台灣）</b> · <a href="README.ko.md">한국어</a> · <a href="README.fr.md">Français</a> · <a href="README.tr.md">Türkçe</a></p>
+<p align="center"><a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a> · <a href="README.ja.md">日本語</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.zh.md">簡體中文</a> · <b>繁體中文（台灣）</b> · <a href="README.ko.md">한국어</a> · <a href="README.fr.md">Français</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.pl.md">Polski</a></p>
 
 <p align="center"><img src="docs/screenshots/taskbar.webp" alt="正常主題下的 WinRust 桌面：藍橘色桌布上的 Rust Explorer 和設定，底部工作列顯示應用程式圖示、CPU 與記憶體" width="100%"></p>
 
@@ -59,7 +59,7 @@
 
 ## 為什麼選擇 WinRust
 
-<p align="center"><b>185×</b> 搜尋提速 · <b>46 MB</b> 外殼記憶體 · <b>13</b> 種樣式 · <b>14</b> 種語言</p>
+<p align="center"><b>185×</b> 搜尋提速 · <b>46 MB</b> 外殼記憶體 · <b>13</b> 種樣式 · <b>15</b> 種語言</p>
 
 <table>
 <tr>
@@ -69,7 +69,7 @@
 </tr>
 <tr>
 <td width="33%" valign="top"><b>可逆</b><br>每項改動前都會儲存原值，解除安裝時自動還原。一個按鈕即可全部移除。</td>
-<td width="33%" valign="top"><b>隨心定製</b><br>13 種樣式和已儲存外觀，包括 Liquid Glass 的 Oxid Dock（BETA）、任意配色、工作列可放在任一邊緣、支援 14 種語言。</td>
+<td width="33%" valign="top"><b>隨心定製</b><br>13 種樣式和已儲存外觀，包括 Liquid Glass 的 Oxid Dock（BETA）、任意配色、工作列可放在任一邊緣、支援 15 種語言。</td>
 <td width="33%" valign="top"><b>一起參與</b><br>在 <a href="https://discord.gg/5H4r7kBsxP">Discord</a> 上用英文或俄文獲取幫助、交流想法和桌面設定。</td>
 </tr>
 </table>
@@ -439,7 +439,7 @@ src/            安裝程式（plugin-launcher.exe）
   main.rs         外掛清單 PLUGINS：名稱、文案、安裝/解除安裝函式對、圖示
   install/        每個外掛改了什麼、怎麼撤銷（一個外掛一個檔案）
   cli.rs, ui.rs   命令列與視窗；兩者呼叫同一批安裝函式
-common/         winrust-common：語言切換（t!/tf!: 14 種語言）、UI 樣式和配色、reg.exe 輸出解析、NTFS MFT 讀取
+common/         winrust-common：語言切換（t!/tf!: 15 種語言）、UI 樣式和配色、reg.exe 輸出解析、NTFS MFT 讀取
 plugins/        所有外掛的原始碼，每個都是獨立的 crate
 ReShell/        reshell（桌面快速鍵、topbar 的安全網），隨 topbar 一起裝
 payload.txt     內嵌進安裝程式的 exe，以及建置產物放哪裡

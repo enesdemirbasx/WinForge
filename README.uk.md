@@ -29,7 +29,7 @@
   <a href="CODE_SIGNING.md">Code signing policy</a>
 </p>
 
-<p align="center"><a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <b>Українська</b> · <a href="README.ja.md">日本語</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.zh.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文（台灣）</a> · <a href="README.ko.md">한국어</a> · <a href="README.fr.md">Français</a> · <a href="README.tr.md">Türkçe</a></p>
+<p align="center"><a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <b>Українська</b> · <a href="README.ja.md">日本語</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.zh.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文（台灣）</a> · <a href="README.ko.md">한국어</a> · <a href="README.fr.md">Français</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.pl.md">Polski</a></p>
 
 <p align="center"><img src="docs/screenshots/taskbar.webp" alt="Робочий стіл WinRust у стилі «Звичайний»: Rust Explorer і Параметри на синьо-помаранчевих шпалерах, унизу панель зі значками програм, завантаженням ЦП і пам'яті" width="100%"></p>
 
@@ -62,7 +62,7 @@
 
 ## Чому WinRust
 
-<p align="center"><b>185×</b> швидший пошук · <b>46 МБ</b> пам'яті оболонки · <b>13</b> стилів · <b>14</b> мов</p>
+<p align="center"><b>185×</b> швидший пошук · <b>46 МБ</b> пам'яті оболонки · <b>13</b> стилів · <b>15</b> мов</p>
 
 <table>
 <tr>
@@ -72,7 +72,7 @@
 </tr>
 <tr>
 <td width="33%" valign="top"><b>Оборотний</b><br>Кожне значення зберігається перед зміною і повертається під час видалення. Одна кнопка прибирає все.</td>
-<td width="33%" valign="top"><b>Ваш</b><br>Тринадцять стилів і збережені образи, включно з доком Liquid Glass Oxid (BETA), будь-який колір, панель біля будь-якого краю, 14 мов.</td>
+<td width="33%" valign="top"><b>Ваш</b><br>Тринадцять стилів і збережені образи, включно з доком Liquid Glass Oxid (BETA), будь-який колір, панель біля будь-якого краю, 15 мов.</td>
 <td width="33%" valign="top"><b>Разом</b><br>Допомога, ідеї та конфігурації англійською та російською в <a href="https://discord.gg/5H4r7kBsxP">Discord</a>.</td>
 </tr>
 </table>
@@ -341,7 +341,7 @@ src/            інсталятор (plugin-launcher.exe)
   main.rs         таблиця плагінів PLUGINS: назва, тексти, пари install/uninstall, значок
   install/        що змінює кожен плагін і як це скасовується (один файл на плагін)
   cli.rs, ui.rs   командний рядок і вікно; обидва викликають ті самі функції встановлення
-common/         winrust-common: перемикання мов (t!/tf!: 14 мов), стилі та палітри, парсер reg, читач NTFS MFT
+common/         winrust-common: перемикання мов (t!/tf!: 15 мов), стилі та палітри, парсер reg, читач NTFS MFT
 plugins/        вихідний код кожного плагіна, кожен — окремий crate
 ReShell/        reshell (гарячі клавіші робочого столу, страховка topbar), постачається з topbar
 payload.txt     виконувані файли, що вшиваються в інсталятор, і шлях їхнього збирання

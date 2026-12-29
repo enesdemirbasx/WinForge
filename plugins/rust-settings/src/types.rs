@@ -137,7 +137,7 @@ pub(crate) enum Op {
 }
 
 /// The languages the drop-down offers, in the order it shows them.
-pub(crate) const LANGS: [winrust_common::Lang; 14] = [winrust_common::Lang::En, winrust_common::Lang::Ru, winrust_common::Lang::Ja, winrust_common::Lang::Pt, winrust_common::Lang::Zh, winrust_common::Lang::Cs, winrust_common::Lang::Es, winrust_common::Lang::De, winrust_common::Lang::Fr, winrust_common::Lang::Tr, winrust_common::Lang::ZhTw, winrust_common::Lang::Ko, winrust_common::Lang::Uk, winrust_common::Lang::Ar];
+pub(crate) const LANGS: [winrust_common::Lang; 15] = [winrust_common::Lang::En, winrust_common::Lang::Ru, winrust_common::Lang::Ja, winrust_common::Lang::Pt, winrust_common::Lang::Zh, winrust_common::Lang::Cs, winrust_common::Lang::Es, winrust_common::Lang::De, winrust_common::Lang::Fr, winrust_common::Lang::Tr, winrust_common::Lang::ZhTw, winrust_common::Lang::Ko, winrust_common::Lang::Uk, winrust_common::Lang::Ar, winrust_common::Lang::Pl];
 
 #[derive(Clone)]
 pub(crate) enum Cmd {
@@ -185,8 +185,8 @@ pub(crate) enum Cmd {
     DefaultApps(String, bool),
     /// Defender's command line tool with these arguments.
     Defender(&'static [&'static str]),
-    /// Opens a Windows Security (`windowsdefender://`) page directly.
-    DefenderUri(&'static str),
+    /// Opens a Windows Security (`windowsdefender://`) or Windows Settings (`ms-settings:`) page directly.
+    DefenderUri(&'static str), SettingsUri(&'static str),
     /// Asks for a folder and scans it.
     ScanFolder,
     /// Takes this file out of quarantine.

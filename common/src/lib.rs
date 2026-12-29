@@ -42,6 +42,7 @@ pub mod frames;
 pub mod hdr;
 pub mod motion;
 pub mod msg;
+pub mod perf;
 pub mod place;
 pub mod policy;
 pub mod power;

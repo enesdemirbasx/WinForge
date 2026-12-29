@@ -118,7 +118,7 @@ pub(crate) fn apply_steps(h: isize, steps: Vec<(usize, bool)>, update: bool) -> 
 }
 
 /// %ProgramData%\plugin-launcher\history.txt, beside install.log. A link in place of the file is removed, not followed.
-fn history_path() -> PathBuf {
+pub(crate) fn history_path() -> PathBuf {
     let p = program_data().join("plugin-launcher").join("history.txt");
     if fs::symlink_metadata(&p).is_ok_and(|m| m.file_type().is_symlink()) {
         let _ = fs::remove_file(&p);
@@ -126,7 +126,7 @@ fn history_path() -> PathBuf {
     p
 }
 
-fn save_history(ts: u64, action: &str, items: Vec<history::Item>) {
+pub(crate) fn save_history(ts: u64, action: &str, items: Vec<history::Item>) {
     let p = history_path();
     let id = history::next_id(ts, history::last(&p).map(|r| r.id).as_deref());
     let _ = history::append(&p, &history::Record { id, ts, action: action.to_string(), rolled_back: false, items });

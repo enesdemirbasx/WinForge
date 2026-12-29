@@ -64,7 +64,9 @@ impl State {
                 };
                 Some((msg, false))
             } else if installed {
-                Some(if enabled(i) { (here(), false) } else { (t!("Отключён", "Disabled", ar: "معطّل", ja: "無効", pt: "Desativado", zh: "已禁用", es: "Desactivado", de: "Deaktiviert", fr: "Désactivé", tr: "Kapalı", tw: "已停用", uk: "Вимкнено", pl: "Wyłączony"), false) })
+                Some(card_word(i, here()))
+            } else if !prefs::is_enabled(&prefs_path(), PLUGINS[i].name) {
+                Some((disabled_word(), false)) // turned off in the manager: kept off
             } else { None };
         }
         l

@@ -88,6 +88,12 @@ pub(crate) unsafe fn paint(hwnd: HWND) {
         paint_manage(&ui, w, hover);
     }
 
+    // updates panel (M4): check, update all or selected, automatic updates, channel, history
+    if UPD_OPEN.get() {
+        ui.shape([0.0, 0.0, w, WIN_H + 1.0], 0.0, argb(0, 160));
+        paint_update_panel(&ui, w, hover);
+    }
+
     GdipDeleteGraphics(g);
     BitBlt(hdc, 0, 0, cw, ch, mem, 0, 0, SRCCOPY);
     SelectObject(mem, ob);

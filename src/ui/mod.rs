@@ -12,6 +12,8 @@ mod manage_words;
 mod paint;
 mod state;
 mod status;
+mod update_panel;
+mod update_view;
 mod wintools_panel;
 mod wintools_state;
 
@@ -24,6 +26,8 @@ pub(crate) use manage::*;
 pub(crate) use paint::*;
 pub(crate) use state::*;
 pub(crate) use status::*;
+pub(crate) use update_panel::*;
+pub(crate) use update_view::*;
 pub(crate) use wintools_panel::*;
 pub(crate) use wintools_state::{WtAction, WtUiState};
 pub(crate) use draw::ACCENT;

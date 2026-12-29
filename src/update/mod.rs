@@ -21,20 +21,27 @@ const TASK: &str = "WinRust-update";
 const UPDATER_LNK: &str = "WinRust Updater";
 
 mod apply;
+mod channel;
+mod history;
 mod locks;
+mod net;
 mod settings;
 mod release_targets;
 mod stage2;
 mod watch;
 
 use apply::*;
+use channel::*;
 use locks::*;
 use settings::*;
 use release_targets::*;
 use stage2::*;
 use watch::*;
 
-pub(crate) use apply::{autoupdate, autoupdate_apply};
+pub(crate) use apply::{autoupdate, autoupdate_apply, autoupdate_selected};
+pub(crate) use channel::{set_update_channel, update_channel};
+pub(crate) use history::{UpdateLog, format_time, history_file, load as load_history};
+pub(crate) use net::metered_connection;
 pub(crate) use settings::{
     manual_check, probe_latest, set_autoupdate, set_notify_only, sync_updater_presence,
     tracked_version, updater_sync,

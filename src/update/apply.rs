@@ -89,6 +89,15 @@ pub(crate) fn autoupdate_apply() -> Result<String, String> {
 /// `autoupdate`: one check. Each file is on its own: a failed download leaves the others updated and itself as it was.
 /// Only the version explicitly approved by the user may override the scheduled update preference.
 pub(crate) fn autoupdate(approved: Option<&str>) -> Result<String, String> {
+    autoupdate_run(approved, None)
+}
+
+/// Module-level update: only the payload files of the chosen plugins (`PLUGINS` names) are checked and swapped.
+pub(crate) fn autoupdate_selected(approved: Option<&str>, only: &[&str]) -> Result<String, String> {
+    autoupdate_run(approved, Some(only))
+}
+
+fn autoupdate_run(approved: Option<&str>, only: Option<&[&str]>) -> Result<String, String> {
     if approved.is_none() && !autoupdate_enabled() {
         return Ok(t!("автообновление отключено", "autoupdate: disabled", ar: "التحديث التلقائي: معطّل", ja: "自動更新: 無効", pt: "autoupdate: desativado", zh: "自动更新：已禁用", es: "autoupdate: desactivado", tw: "自動更新：已停用", uk: "автооновлення: вимкнено", tr: "otomatik güncelleme: kapalı", pl: "autoupdate: wyłączone").into());
     }
@@ -106,7 +115,7 @@ pub(crate) fn autoupdate(approved: Option<&str>) -> Result<String, String> {
     let work = home().join(format!("update-{}", std::process::id())); // under Program Files: a normal user cannot swap a file between check and copy
     let _ = fs::remove_dir_all(&work);
     fs::create_dir_all(&work).map_err(|e| format!("{}: {e}", work.display()))?;
-    let r = check(&work, approved);
+    let r = check(&work, approved, only);
     let swapped_self = r.as_ref().is_ok_and(|m| m.contains("WinRust.exe"));
     if swapped_self {
         if let Ok(v) = fs::read_to_string(version_file()) {
@@ -118,7 +127,9 @@ pub(crate) fn autoupdate(approved: Option<&str>) -> Result<String, String> {
         let v = v.trim();
         !v.is_empty() && fs::read_to_string(home().join("plugins.txt")).ok().is_none_or(|p| p.trim() != v)
     });
-    let own = match stage2_action(swapped_self, is_standalone_updater(), r.is_ok(), approved.is_some(), plugins_pending) {
+    // A module-level update must not run Stage 2: that would replace every installed plugin with the payload.
+    let stage = if only.is_some() { Stage2::Skip } else { stage2_action(swapped_self, is_standalone_updater(), r.is_ok(), approved.is_some(), plugins_pending) };
+    let own = match stage {
         Stage2::Child => {
             // Release UpdateLock before invoking the newly swapped WinRust.exe: its `autoupdate apply` (and legacy
             // releases like v0.8.7 that fall back to `WinRust.exe autoupdate`) acquires the same mutex itself.
@@ -144,6 +155,11 @@ pub(crate) fn autoupdate(approved: Option<&str>) -> Result<String, String> {
         }
     }
     let outcome = combine_outcomes(r, own);
+    let note = match &outcome {
+        Ok(m) => m.clone(),
+        Err(e) => i18n::install::friendly_update_error(e),
+    };
+    history::record(&history_file(), UpdateLog { ts: now_secs(), channel: update_channel().to_string(), version: tracked_version(), ok: outcome.is_ok(), note });
     if outcome.is_ok() {
         if approved.is_some() {
             mark_notified(&tracked_version()); // the person has just updated: no popup about the same version

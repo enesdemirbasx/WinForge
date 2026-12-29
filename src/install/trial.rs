@@ -18,6 +18,21 @@ pub(crate) fn trial(minutes: u64) -> Result<String, String> {
         if !winrust_common::launch::program(&bar.to_string_lossy()) {
             return Err(t!("не удалось запустить topbar", "could not start topbar", ar: "تعذر بدء topbar", ja: "topbar を起動できませんでした", pt: "não foi possível iniciar o topbar", zh: "无法启动 topbar", es: "no se pudo iniciar topbar", de: "topbar konnte nicht gestartet werden", fr: "impossible de démarrer topbar", tr: "topbar başlatılamadı", tw: "無法啟動 topbar", uk: "не вдалося запустити topbar", pl: "nie udało się uruchomić topbar").into());
         }
+        // a watcher of its own: if this process dies without ending the trial (a crash, Task Manager), it puts the taskbar back
+        match std::env::current_exe() {
+            Ok(me) => {
+                use std::os::windows::process::CommandExt;
+                let pid = std::process::id().to_string();
+                let spawned = std::process::Command::new(me)
+                    .args(["try-watch", &pid, &bar.to_string_lossy()])
+                    .creation_flags(windows_sys::Win32::System::Threading::CREATE_NO_WINDOW)
+                    .spawn();
+                if let Err(e) = spawned {
+                    log(&format!("trial: could not start the crash watcher: {e}"));
+                }
+            }
+            Err(e) => log(&format!("trial: no path for the crash watcher: {e}")),
+        }
         log(&format!("trial: {minutes} min"));
         let text = tf!(
             "WinRust запущен на пробу на {minutes} мин: панель, «Пуск», быстрые настройки.\n\nНажмите ОК, чтобы закончить раньше. Потом панель закроется, а панель задач Windows вернётся.",
@@ -37,6 +52,35 @@ pub(crate) fn trial(minutes: u64) -> Result<String, String> {
         log("trial: ended");
         Ok(t!("Пробный режим закончен, всё как было", "Trial ended, everything is as it was", ar: "انتهت التجربة، وعاد كل شيء كما كان", ja: "試用を終了しました。すべて元どおりです", pt: "Teste encerrado, tudo está como antes", zh: "试用已结束，一切恢复原样", es: "Prueba terminada, todo está como antes", de: "Testmodus beendet, alles ist wieder wie vorher", fr: "L’essai est terminé, tout est revenu à l’état initial", tr: "Deneme bitti; her şey eski hâlinde", tw: "試用已結束，一切已還原", uk: "Пробний режим завершено, усе як було", pl: "Okres próbny zakończony, wszystko jest jak było").into())
     })
+}
+
+/// Watches a running trial (`try-watch <pid> <bar exe>`): if the trial process dies without ending the trial itself (a
+/// crash, Task Manager, a logoff), the bar it started is closed and the Windows taskbar is put back, so the desktop is
+/// never left without one. Does nothing when topbar was installed while the trial ran or the trial ended cleanly.
+pub(crate) fn trial_watch(pid: &str, bar: &str) -> Result<String, String> {
+    use windows_sys::Win32::{Foundation::{CloseHandle, WAIT_OBJECT_0}, Storage::FileSystem::SYNCHRONIZE, System::Threading::{OpenProcess, WaitForSingleObject}};
+    let pid: u32 = pid.parse().map_err(|_| format!("bad pid: {pid}"))?;
+    // if the trial is already gone OpenProcess fails and we go straight to the check below
+    let h = unsafe { OpenProcess(SYNCHRONIZE, 0, pid) };
+    if !h.is_null() {
+        // 500 ms steps: a handle closed by a dying process still wakes the wait
+        while unsafe { WaitForSingleObject(h, 500) } != WAIT_OBJECT_0 {}
+        unsafe { CloseHandle(h) };
+    }
+    if bar_dir().join("topbar.exe").is_file() {
+        log("trial: watcher: topbar was installed meanwhile");
+        return Ok(String::new());
+    }
+    if winrust_common::proc::pids("topbar.exe").is_empty() {
+        return Ok(String::new()); // the trial ended by itself and put everything back
+    }
+    log("trial: the trial process died, putting the taskbar back");
+    let _ = run("taskkill", &["/f", "/im", "topbar.exe"]);
+    if std::path::Path::new(bar).is_file() {
+        let _ = run(bar, &["--restore"]);
+    }
+    log("trial: recovered after a crash");
+    Ok(String::new())
 }
 
 /// Returns when the person ends the trial or the time is up. A stray Enter, Esc or WM_CLOSE must not end it (#943):

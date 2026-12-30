@@ -126,6 +126,7 @@ pub unsafe fn list_draw(lp: LPARAM) -> LRESULT {
                 draw_link_arrows(list, cd.nmcd.hdc, cr, false);
                 if !desk() && type_badges::on() { type_badges::draw_all(list, cd.nmcd.hdc, cr); }
                 checks::draw_all(list, cd.nmcd.hdc);
+                draw_label_spots(list, cd.nmcd.hdc, cr);
                 if let Some(mr) = marquee_rect_for(list) { draw_marquee(cd.nmcd.hdc, cr, mr); }
                 CDRF_DODEFAULT as isize
             }
@@ -265,7 +266,10 @@ pub unsafe fn list_draw(lp: LPARAM) -> LRESULT {
                 fill(dc, rc(frame.left + 1, frame.top + 1, frame.right - 1, frame.bottom - 1), self::pill(), sc(4));
                 fill(dc, rc(frame.left + 1, frame.bottom - sc(2), frame.right - 1, frame.bottom), pal().accent, sc(2));
             } else if seen(rc(x[0], r.top, x[1], r.bottom)) {
-                text(dc, &shown, rc(x[0] + icon_x() + iw + sc(12), pill.top, x[1] - sc(8), pill.bottom), pal().text, DT_LEFT);
+                // a labelled file (or folder) shows its name in the label's colour
+                let path = if hit_of_search { PathBuf::from(&name) } else { ST.with_borrow(|st| st.dir.join(&name)) };
+                let name_color = if drives { None } else { crate::labels::color(&path) };
+                text(dc, &shown, rc(x[0] + icon_x() + iw + sc(12), pill.top, x[1] - sc(8), pill.bottom), name_color.unwrap_or(pal().text), DT_LEFT);
             }
             SelectObject(dc, f_det as HFONT);
             let dim = if sel { mix(pal().dim, pal().text, 0.45) } else { pal().dim };

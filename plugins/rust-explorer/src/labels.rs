@@ -86,7 +86,8 @@ fn of(folder: &Path) -> Option<usize> {
 /// The colour to paint for a folder.
 pub(crate) fn color(folder: &Path) -> Option<u32> { of(folder).map(|i| COLORS[i].1) }
 
-pub(crate) fn folders() -> Vec<PathBuf> { LABELS.with_borrow(|v| v.iter().map(|l| l.1.clone()).collect()) }
+/// The labelled folders, for "Favorites" in the left pane; a labelled file shows its colour in the list instead.
+pub(crate) fn folders() -> Vec<PathBuf> { LABELS.with_borrow(|v| v.iter().filter(|l| l.1.is_dir()).map(|l| l.1.clone()).collect()) }
 
 fn set(folder: &Path, color: Option<usize>) -> std::io::Result<()> {
     let folder = pins::normalize(folder).ok_or(std::io::ErrorKind::InvalidInput)?;
@@ -198,6 +199,15 @@ mod tests {
         put_label(&mut v, r"C:\b".into(), None);
         put_label(&mut v, r"C:\gone".into(), None);
         assert_eq!(v.iter().map(|l| l.0).collect::<Vec<_>>(), [3, 6]);
+    }
+
+    #[test]
+    fn a_file_takes_a_label_too() {
+        let mut v = parse("red\tC:\\a.txt\n");
+        put_label(&mut v, r"c:\B.TXT".into(), Some(4));
+        assert_eq!(v, [(0, PathBuf::from(r"C:\a.txt")), (4, PathBuf::from(r"C:\B.TXT"))]);
+        put_label(&mut v, r"C:\a.txt".into(), None); // a file keeps its own label, apart from its folder's
+        assert_eq!(v, [(4, PathBuf::from(r"C:\B.TXT"))]);
     }
 
     #[test]

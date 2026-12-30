@@ -78,9 +78,10 @@ pub enum Style {
     Mac,      // Oxid: a Liquid Glass dock hugging its icons, glass menus, Inter type
     Sakura,     // blush pink, light, with soft glows
     Lagoon,     // deep turquoise, dark, with soft glows
+    Caelestia,  // deep violet, dark, with lavender and pink soft glows
 }
 
-pub const ALL: [Style; 14] = [Style::Normal, Style::Terminal, Style::Dock, Style::Tiling, Style::Road, Style::Ruby, Style::Win98, Style::Win7, Style::Win7Dark, Style::Win11Light, Style::Win11Dark, Style::Mac, Style::Sakura, Style::Lagoon];
+pub const ALL: [Style; 15] = [Style::Normal, Style::Terminal, Style::Dock, Style::Tiling, Style::Road, Style::Ruby, Style::Win98, Style::Win7, Style::Win7Dark, Style::Win11Light, Style::Win11Dark, Style::Mac, Style::Sakura, Style::Lagoon, Style::Caelestia];
 
 impl Style {
     pub fn name(self) -> &'static str {
@@ -93,6 +94,7 @@ impl Style {
             Style::Ruby => "ruby",
             Style::Sakura => "sakura",
             Style::Lagoon => "lagoon",
+            Style::Caelestia => "caelestia",
             Style::Win98 => "win98",
             Style::Win7 => "win7",
             Style::Win7Dark => "win7-dark",
@@ -118,6 +120,7 @@ impl Style {
             Style::Mac => "Oxid",
             Style::Sakura => crate::t!("Сакура", "Sakura", ar: "ساكورا", ja: "さくら", pt: "Sakura", zh: "樱花", es: "Sakura", tw: "櫻花", uk: "Сакура", fr: "Sakura", de: "Sakura", tr: "Sakura", ko: "벚꽃", pl: "Sakura"),
             Style::Lagoon => crate::t!("Лагуна", "Lagoon", ar: "لاغون", ja: "ラグーン", pt: "Lagoa", zh: "泻湖", es: "Laguna", tw: "潟湖", uk: "Лагуна", fr: "Lagon", de: "Lagune", tr: "Lagün", ko: "라군", pl: "Lagoon"),
+            Style::Caelestia => "Caelestia",
         }
     }
     /// Unknown or empty text (no file yet, a hand edit) is the normal style.
@@ -152,6 +155,7 @@ impl Style {
         match self {
             Style::Sakura => Some([rgb(255, 143, 189), rgb(196, 156, 255), rgb(255, 184, 150)]),
             Style::Lagoon => Some([rgb(20, 214, 190), rgb(36, 132, 224), rgb(110, 232, 170)]),
+            Style::Caelestia => Some([rgb(160, 120, 255), rgb(255, 120, 200), rgb(80, 190, 255)]),
             _ => None,
         }
     }
@@ -293,6 +297,16 @@ mod tests {
         assert!(Style::Mac.beta());
         let index = ALL.iter().position(|&s| s == Style::Mac).unwrap();
         assert_eq!(PALS[index].accent, rgb(10, 132, 255));
+    }
+
+    #[test]
+    fn caelestia_is_a_dark_glowing_style() {
+        assert_eq!(Style::parse("Caelestia"), Style::Caelestia);
+        assert_eq!(Style::Caelestia.name(), "caelestia");
+        assert!(!Style::Caelestia.light() && !Style::Caelestia.beta() && !Style::Caelestia.glass());
+        assert!(Style::Caelestia.glows().is_some());
+        let pal = &PALS[ALL.iter().position(|&s| s == Style::Caelestia).unwrap()];
+        assert_eq!((pal.bg, pal.accent), (rgb(16, 15, 22), rgb(186, 140, 255)));
     }
 
     #[test]

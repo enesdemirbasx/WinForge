@@ -83,7 +83,7 @@ pub unsafe fn backdrop(dc: windows_sys::Win32::Graphics::Gdi::HDC, r: windows_sy
     }
 }
 
-/// The background of Sakura and Lagoon: the plain colour with three soft glows, top left, right and bottom. The glows
+/// The background of Sakura, Lagoon and Caelestia: the plain colour with three soft glows, top left, right and bottom. The glows
 /// are soft enough to be made at an eighth of the size and stretched: at full size a resize repainted for too long.
 unsafe fn tinted(g: *mut windows_sys::Win32::Graphics::GdiPlus::GpGraphics, r: windows_sys::Win32::Foundation::RECT, glows: [u32; 3], argb: impl Fn(u32, f32) -> u32) {
     use windows_sys::Win32::Graphics::GdiPlus::*;

@@ -56,7 +56,22 @@ blokları, `wintools` CLI kullanım satırı. Bunlara `tr:` eklemek davranışı
   çağrı dışında kalan (hiç `t!`ye girmemiş) sabit kullanıcı dizeleri bu araçla ölçülmez ve bu turda ayrıca
   ölçülmedi. Yeni eklenen özelliklerin kullanıcı metinleri `t!`/`tf!` kullanır.
 
+## Sunulan diller (30.12.2026)
+
+Kullanıcı kararı: **dil seçicilerde yalnız tam kalite çevrili diller gösterilir** — `Lang::OFFERED = [En, Ru, Tr]`
+(`common/src/i18n.rs`; Rusça kaynak metindir, İngilizce yedektir, Türkçe pratikte tamdır). Kısmi çevrili 12 dil
+(cs, ko, ja, pt, zh, zh-TW, es, de, fr, uk, ar, pl) seçicilerden kaldırıldı:
+
+- kurucu dil listesi `src/ui/lang.rs` (`LANGS = Lang::OFFERED`),
+- rust-settings arayüz dili satırı `plugins/rust-settings/src/types.rs` (`LANGS = Lang::OFFERED`),
+- topbar ayarları `plugins/topbar/src/settings/rows_extra.rs::language_rows` (`Lang::OFFERED`).
+
+Windows arayüz dili (`system_lang`, `lang.txt` yokken) sunulan dillerden değilse İngilizceye düşer. Kullanıcının
+daha önce yazdığı `lang.txt` değeri (`ja`, `ar`, …) hâlâ okunur ve uygulanır; bu, mevcut seçimi silmemek içindir
+ve `common/tests/{ar,uk,zh_tw}.rs` testlerince doğrulanır. `Lang` enum değerleri ve `t!` kolları silinmedi; bu
+diller ileride tamamlanırsa `OFFERED` listesine eklenir.
+
 ## Durum
 
-Dil sistemi: **Kısmen tamamlandı** (tr pratikte tam; cs/ko kapsamı sınırlı, İngilizceye düşer).
-`FINAL_FEATURE_PARITY.md` satırı bu belgeye bağlıdır.
+Dil sistemi: **Tamamlandı** — seçicide sunulan diller (En, Ru, Tr) tam kalite; kısmi diller sunulmuyor
+(`FINAL_FEATURE_PARITY.md` satırı bu belgeye bağlıdır).

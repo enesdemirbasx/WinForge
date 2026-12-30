@@ -1,14 +1,14 @@
 # WinRust Ultimate — Çalışma Durumu
 
 > Bu dosya mevcut geliştirme durumunun anlık görüntüsüdür. Tamamlanmayan işler tamamlandı olarak gösterilmez.
-> Son güncelleme: 2026-12-30 · Son kayıt (commit): `ac08cb41` + dosya etiketleri paketi (rust-explorer) · Dal: `work/w0-m0`
+> Son güncelleme: 2026-12-31 · Son kayıt (commit): `11fcb805` + dil seçici kısıtı ve `scripts/vm-collect.ps1` · Dal: `work/w0-m0`
 
 ## 1. Özet
 
 | Alan | Durum |
 |---|---|
 | Hedef | HuhDept/WinRust v0.9.0 eşdeğeri + M0–M21 "Ultimate" masaüstü ekosistemi |
-| Aktif milestone | **M20 tek EXE üretildi** (`dist\WinRust Ultimate Installer.exe`, 47,8 MB, SHA-256 `8b38270e…eda49`, imzasız) · **M21 altı kabul raporu yazıldı** (`FINAL_FEATURE_PARITY`, `FINAL_BUILD_REPORT`, `FINAL_PERFORMANCE_REPORT`, `FINAL_SECURITY_REPORT`, `FINAL_ROLLBACK_REPORT`, `FINAL_INSTALLER_TESTS`) · **Öncelik 3: tek tek dosya etiketleri eklendi** (rust-explorer, birim test 4) · **Öncelik 3: Services ayrı ekranı eklendi** (topbar menüsü "Hizmetler" → `rtaskmgr --services`) · **Öncelik 3: çeviri denetimi** (`docs/I18N_AUDIT.md`, `scripts/i18n-scan.py`; tr'nin kalan 55 satırı teknik birim/test, cs/ko kol kapsamı sınırlı) · kalan: M19 canlı VM testleri (VM + yönetici yok), cs/ko kol kapsamı (İngilizceye düşer) |
+| Aktif milestone | **M20 tek EXE üretildi** (`dist\WinRust Ultimate Installer.exe`, 47,7 MB, SHA-256 `480e9f49…1bc872`, imzasız; 31.12.2026 yeniden derleme) · **M21 altı kabul raporu yazıldı** (`FINAL_FEATURE_PARITY`, `FINAL_BUILD_REPORT`, `FINAL_PERFORMANCE_REPORT`, `FINAL_SECURITY_REPORT`, `FINAL_ROLLBACK_REPORT`, `FINAL_INSTALLER_TESTS`) · **Dil seçici kısıtı (31.12.2026)**: seçiciler artık yalnız tam kalite çevrili dilleri sunar — `Lang::OFFERED = [En, Ru, Tr]` (`common/src/i18n.rs`); kısmi 12 dil (cs, ko, ja, pt, zh, zh-TW, es, de, fr, uk, ar, pl) seçicide yok; Windows dili sunulanlardan değilse İngilizceye düşer; mevcut `lang.txt` değerleri korunur · **M19 VM veri toplama betiği**: `scripts/vm-collect.ps1` (salt okunur) · kalan: M19 canlı VM testleri (VM + yönetici kullanıcıda; adım adım `docs/M19_VM_TEST_GUIDE.md`) |
 | Son yeşil derleme ve test | `scripts\build-ultimate.ps1` tüm workspace + `rust-search` + `plugin-launcher` release derledi, `payload\ refreshed`; referans tam test 3109 geçti / 0 başarısız / 55 yok sayıldı (`target/check-msvc.log`); rs-du 27/27, rtaskmgr-win32 213/0/2, debloat 27/27; ADR 0 ihlal, çeviri 0 hata; bilinen 2 uyarı (`rtaskmgr-win32` `selected_keys`, `src/update/net.rs:2`) |
 | Çalışma ağacı | M20/M21 paketi commit + `mine` ucuna push ediliyor |
 
@@ -128,8 +128,8 @@ Bu dosya: `docs/WORK_STATE.md` (yeni).
 
 ## 8. Bir Sonraki Yapılacak Üç Somut İşlem
 
-1. M19 canlı VM testleri: VM + yönetici oturumu sağlandığında `docs/FINAL_INSTALLER_TESTS.md` §2'deki ⬜ satırlarını koş ve belgeyi güncelle; `scripts\bench.ps1` ile ⬜ performans kalemlerini ölç. Kullanıcı için adım adım kılavuz: `docs/M19_VM_TEST_GUIDE.md` (VM kurulumu, 10 test adımı, rapor biçimi, çeviri seçenekleri).
-2. Öncelik 3 kalanı: cs/ko çeviri kolları (`scripts/i18n-scan.py <dil>` listesini kapat); çeviri taraması raporu `docs/I18N_AUDIT.md`'de, wallpaper video abonelikleri kodda doğrulandı. Antigravity "Desteklenmiyor" olarak kaldı (belgelenmiş arayüz yok). Çeviri için seçenekler `docs/M19_VM_TEST_GUIDE.md` §3'te.
+1. **M19 canlı VM testleri (kullanıcıda)**: `docs/M19_VM_TEST_GUIDE.md` adım adım (Hyper-V VM kurulumu, exe + `vm-collect.ps1` kopyalama, 10 test, hangi adımda hangi `-Label` ile toplama, raporların `docs\vm-reports\` klasörüne getirilmesi). Kullanıcı raporları getirince: `before`/`after-install`/`after-uninstall` farklarını yorumla, `docs/FINAL_INSTALLER_TESTS.md` §2 ⬜ satırlarını ve `FINAL_FEATURE_PARITY.md` işlev testi sütununu güncelle, hata varsa düzelt. `scripts\bench.ps1` çıktısı `docs\vm-reports\bench.txt`.
+2. **Dil seçici kararı uygulandı** (31.12.2026): `Lang::OFFERED = [En, Ru, Tr]`; seçiciler yalnız bu 3 dili gösterir; kısmi diller kapatılmadı, kolları silinmedi; ileride bir dil tamamlanırsa `OFFERED` listesine eklenir. Kalan gerçek boşluk: Antigravity ("Desteklenmiyor", belgelenmiş arayüz yok); cs/ko gibi kısmi kollar artık kullanıcıya sunulmuyor (gerekiyorsa `scripts/i18n-scan.py <dil>`).
 3. M17: karar verildi — rtaskmgr `boost`/`purge`/`startup`/`launch` `CREATE_NO_WINDOW` çağrıları kendi eklenti exe'leri/`schtasks`; PowerShell/CMD değil, gizli görev yok (denetim tablosu: `docs/FINAL_SECURITY_REPORT.md` §3).
 
 ---

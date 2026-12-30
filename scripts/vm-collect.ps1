@@ -1,0 +1,111 @@
+# Read-only collector for the M19 VM tests. It changes nothing on the system: it only reads files and registry.
+#   powershell -ExecutionPolicy Bypass -File scripts\vm-collect.ps1 -Label before
+#   powershell -ExecutionPolicy Bypass -File scripts\vm-collect.ps1 -Label after-install
+#   powershell -ExecutionPolicy Bypass -File scripts\vm-collect.ps1 -Label after-uninstall
+# Run it as administrator in the VM. It writes vm-report-<Label>-<time>.txt next to the script (or -OutDir)
+# and prints the path. Bring the files back to the main machine for comparison.
+param(
+    [string]$Label = 'now',
+    [string]$OutDir = $PSScriptRoot,
+    [string]$Installer = ''
+)
+$ErrorActionPreference = 'Continue'
+$stamp = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
+$file = Join-Path $OutDir ("vm-report-{0}-{1}.txt" -f $Label, (Get-Date -Format 'yyyyMMdd-HHmmss'))
+$lines = New-Object System.Collections.Generic.List[string]
+function Say([string]$text) { $lines.Add($text) }
+function Section([string]$title) { Say ''; Say ('===== ' + $title + ' =====') }
+function Run([string]$title, [string[]]$exe, [string[]]$argList) {
+    Section $title
+    Say ('$ ' + $exe + ' ' + ($argList -join ' '))
+    & $exe @argList 2>&1 | ForEach-Object { Say ([string]$_) }
+    Say ('[exit ' + $LASTEXITCODE + ']')
+}
+function ShowFile([string]$path, [int]$max = 120) {
+    Section ('file: ' + $path)
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { Say '(missing)'; return }
+    $item = Get-Item -LiteralPath $path
+    Say ('size ' + $item.Length + ' bytes, modified ' + $item.LastWriteTime)
+    $n = 0
+    Get-Content -LiteralPath $path -ErrorAction SilentlyContinue | ForEach-Object { $n++; if ($n -le $max) { Say ('  ' + $_) } }
+    if ($n -gt $max) { Say ('  ... (' + ($n - $max) + ' more lines)') }
+}
+
+Say ('WinRust VM report, label=' + $Label + ', time=' + $stamp)
+Say ('user=' + [Security.Principal.WindowsIdentity]::GetCurrent().Name + ', admin=' + ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator))
+Say ('script=' + $PSCommandPath)
+
+Section 'system'
+$os = Get-CimInstance Win32_OperatingSystem
+Say ($os.Caption + ' ' + $os.Version + ' ' + $os.OSArchitecture)
+$cs = Get-CimInstance Win32_ComputerSystem
+Say ('manufacturer=' + $cs.Manufacturer + ', model=' + $cs.Model + ', cpus=' + $cs.NumberOfLogicalProcessors + ', ramGB=' + [math]::Round($cs.TotalPhysicalMemory / 1GB, 1))
+if (Test-Path -LiteralPath $PSCommandPath) { Say ('this script SHA-256=' + (Get-FileHash -LiteralPath $PSCommandPath -Algorithm SHA256).Hash.ToLower()) }
+
+if ($Installer -ne '') {
+    Section 'installer file'
+    if (Test-Path -LiteralPath $Installer -PathType Leaf) {
+        $f = Get-Item -LiteralPath $Installer
+        Say ('path=' + $f.FullName + ', bytes=' + $f.Length + ', MB=' + [math]::Round($f.Length / 1MB, 1))
+        Say ('sha256=' + (Get-FileHash -LiteralPath $Installer -Algorithm SHA256).Hash.ToLower())
+        $sig = Get-AuthenticodeSignature -LiteralPath $Installer
+        Say ('signature=' + $sig.Status + ' (unsigned is expected: no code signing certificate)')
+    } else { Say 'installer not found: ' + $Installer }
+}
+
+Section 'paths: WinRust folders'
+foreach ($dir in 'C:\Program Files\WinRust', 'C:\ProgramData\WinRust') {
+    Say ('--- ' + $dir)
+    if (Test-Path -LiteralPath $dir) {
+        Get-ChildItem -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue | ForEach-Object {
+            Say ('  ' + $_.FullName + '  ' + $(if ($_.PSIsContainer) { '<dir>' } else { $_.Length }))
+        }
+    } else { Say '(missing)' }
+}
+
+Section 'processes'
+Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(explorer|rs-shell|topbar|rust-explorer|rust-search|rust-settings|rtaskmgr|plugin-launcher|WinRust|wintools|rs-du|rs-wallpaper|rust-notify|rust-glass)$' } |
+    Sort-Object ProcessName, Id | ForEach-Object { Say ('  ' + $_.ProcessName + ' pid=' + $_.Id + ' session=' + $_.SessionId + ' path=' + $_.Path) }
+
+Section 'services'
+Get-Service -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'winrust|rs-' -or $_.DisplayName -match 'winrust' } |
+    ForEach-Object { Say ('  ' + $_.Name + ' [' + $_.Status + '] ' + $_.DisplayName) }
+
+Section 'scheduled tasks'
+Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object { $_.TaskName -match 'winrust|rs-|WinRust' } | ForEach-Object {
+    $a = ($_.Actions | ForEach-Object { $_.Execute + ' ' + $_.Arguments }) -join '; '
+    Say ('  ' + $_.TaskPath + $_.TaskName + ' [' + $_.State + '] ' + $a)
+}
+
+Run 'registry: HKLM\SOFTWARE\WinRust' 'reg.exe' @('query', 'HKLM\SOFTWARE\WinRust', '/s')
+Run 'registry: HKCU\Software\WinRust' 'reg.exe' @('query', 'HKCU\Software\WinRust', '/s')
+Run 'registry: HKCU\Software\rs-shell' 'reg.exe' @('query', 'HKCU\Software\rs-shell', '/s')
+Run 'registry: Winlogon (HKCU)' 'reg.exe' @('query', 'HKCU\Software\Microsoft\Windows NT\CurrentVersion\Winlogon', '/v', 'Shell')
+Run 'registry: Winlogon (HKLM)' 'reg.exe' @('query', 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon', '/v', 'Shell')
+Run 'registry: Run (HKCU)' 'reg.exe' @('query', 'HKCU\Software\Microsoft\Windows\CurrentVersion\Run')
+Run 'registry: Run (HKLM)' 'reg.exe' @('query', 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run')
+Run 'registry: Policies (explorer shell)' 'reg.exe' @('query', 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System', '/v', 'Shell')
+
+Section 'journal files'
+$journal = 'C:\Program Files\WinRust\journal'
+if (Test-Path -LiteralPath $journal) {
+    Get-ChildItem -LiteralPath $journal -Filter '*.txt' -ErrorAction SilentlyContinue | ForEach-Object {
+        ShowFile $_.FullName 80
+    }
+} else { Say '(missing, expected before the first install: ' + $journal + ')' }
+
+ShowFile 'C:\Program Files\WinRust\install.log' 80
+ShowFile 'C:\ProgramData\WinRust\recover-report.txt' 80
+ShowFile 'C:\ProgramData\WinRust\lang.txt' 5
+
+Section 'installed plugin exes (versions)'
+foreach ($d in 'C:\Program Files\WinRust') {
+    if (Test-Path -LiteralPath $d) {
+        Get-ChildItem -LiteralPath $d -Filter '*.exe' -ErrorAction SilentlyContinue | ForEach-Object {
+            Say ('  ' + $_.Name + ' ' + $_.VersionInfo.FileVersion + ' ' + $_.LastWriteTime)
+        }
+    }
+}
+
+$lines | Set-Content -LiteralPath $file -Encoding UTF8
+Write-Host ('report written: ' + $file)

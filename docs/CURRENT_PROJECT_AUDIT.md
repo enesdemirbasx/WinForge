@@ -81,7 +81,7 @@ Tarih: 29.12.2026. Kaynak: HuhDept/WinRust v0.9.0 (`b2ee254`) + bu depodaki önc
 | Topbar, Start, Tray, Quick Settings, Notification, Virtual Desktop, Task View, Window Management | `plugins/topbar` | Var |
 | Rust Explorer, rust-explorer-app, Rust Search, Content Search | `plugins/rust-explorer`, `rust-explorer-app`, `rust-search` | Var (içerik araması kısmi) |
 | Rust Task Manager, Startup, Disk Usage, What's Slow | `rtaskmgr-win32`, `rs-du`, `Page::Startup`, `Page::Insights` | Var |
-| Services Manager | `rtaskmgr-win32` Services sekmesi + `rust-settings` | Kısmi (ayrı yönetici ekranı yok) |
+| Services Manager | `rtaskmgr-win32` Services sekmesi + `rust-settings` + `rtaskmgr --services` ayrı ekranı (topbar menüsü) | Tamamlandı, canlı sistem testi eksik |
 | WinTools (Notepad, Calculator, Regedit, Events, Devices, Disks, Player) | `plugins/wintools` | Var |
 | Disk Cleaner, Disk Management | `wintools` + `wiztree` | Kısmi |
 | Media Player, Notification Popups, PhotoView, WinRust Disk, Shortcut Manager | `wintools`, `notify_ui`, `photoview`, `wiztree`, `rust-shortcuts` | Var |
@@ -112,8 +112,10 @@ Tarih: 29.12.2026. Kaynak: HuhDept/WinRust v0.9.0 (`b2ee254`) + bu depodaki önc
    genişletmesi (DPC, interrupt, hung window, disk yavaşlığı, standby).
 7. Profil sayısı (7 hazır + Custom) ve tek tıkla geçiş + isteğe bağlı otomatik tetikleyici.
 8. Önce/sonra gerçek ölçüm ve baseline (M18).
-9. Antigravity entegrasyonu, Caelestia tema, Explorer'da etiketler (dosya bazlı), Wallpaper Engine video
-   aboneliği, Services Manager bağımsız ekranı, Disk Cleaner bağımsız ekranı.
+9. ~~Antigravity entegrasyonu~~ (Desteklenmiyor: belgelenmiş arayüz yok), ~~Caelestia tema~~,
+   ~~Explorer'da etiketler (dosya bazlı)~~, ~~Wallpaper Engine video aboneliği~~,
+   ~~Services Manager bağımsız ekranı~~ (`rtaskmgr --services`, topbar menüsünde "Hizmetler"),
+   ~~Disk Cleaner bağımsız ekranı~~ (`rs-du --clean --gui`) — hepsi tamamlandı; canlı VM testi M19'da.
 
 ## 6. Sonuç
 

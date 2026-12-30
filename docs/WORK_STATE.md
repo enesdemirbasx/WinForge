@@ -8,7 +8,7 @@
 | Alan | Durum |
 |---|---|
 | Hedef | HuhDept/WinRust v0.9.0 eşdeğeri + M0–M21 "Ultimate" masaüstü ekosistemi |
-| Aktif milestone | **M20 tek EXE üretildi** (`dist\WinRust Ultimate Installer.exe`, 47,8 MB, SHA-256 `8b38270e…eda49`, imzasız) · **M21 altı kabul raporu yazıldı** (`FINAL_FEATURE_PARITY`, `FINAL_BUILD_REPORT`, `FINAL_PERFORMANCE_REPORT`, `FINAL_SECURITY_REPORT`, `FINAL_ROLLBACK_REPORT`, `FINAL_INSTALLER_TESTS`) · **Öncelik 3: tek tek dosya etiketleri eklendi** (rust-explorer, birim test 4) · kalan: M19 canlı VM testleri (VM + yönetici yok), rtaskmgr `CREATE_NO_WINDOW` denetim kararı, Öncelik 3 boşluğu (WinTools Services ayrı ekran) |
+| Aktif milestone | **M20 tek EXE üretildi** (`dist\WinRust Ultimate Installer.exe`, 47,8 MB, SHA-256 `8b38270e…eda49`, imzasız) · **M21 altı kabul raporu yazıldı** (`FINAL_FEATURE_PARITY`, `FINAL_BUILD_REPORT`, `FINAL_PERFORMANCE_REPORT`, `FINAL_SECURITY_REPORT`, `FINAL_ROLLBACK_REPORT`, `FINAL_INSTALLER_TESTS`) · **Öncelik 3: tek tek dosya etiketleri eklendi** (rust-explorer, birim test 4) · **Öncelik 3: Services ayrı ekranı eklendi** (topbar menüsü "Hizmetler" → `rtaskmgr --services`) · kalan: M19 canlı VM testleri (VM + yönetici yok), rtaskmgr `CREATE_NO_WINDOW` denetim kararı |
 | Son yeşil derleme ve test | `scripts\build-ultimate.ps1` tüm workspace + `rust-search` + `plugin-launcher` release derledi, `payload\ refreshed`; referans tam test 3109 geçti / 0 başarısız / 55 yok sayıldı (`target/check-msvc.log`); rs-du 27/27, rtaskmgr-win32 213/0/2, debloat 27/27; ADR 0 ihlal, çeviri 0 hata; bilinen 2 uyarı (`rtaskmgr-win32` `selected_keys`, `src/update/net.rs:2`) |
 | Çalışma ağacı | M20/M21 paketi commit + `mine` ucuna push ediliyor |
 
@@ -47,6 +47,7 @@
 - **Disk Cleaner GUI (`rs-du --clean --gui`)**: `plugins/rs-du/src/clean/gui.rs` yeni bağımsız Win32 penceresi (13 dil, öğe başına onay kutusu, riskli "Ask" öğeleri varsayılan işaretsiz, özet satırı, seçili öğe notu, 13 dilli uyarılı onay = dry-run özeti §9.13). `mod.rs` içinde `build_items`/`apply_items`/`Applied` CLI ve GUI arasında paylaşılır (`apply_items` yazdırmaz, `clean()` CLI çıktısını korur); `main.rs` `--gui` bayrağı; topbar `launch::open_cleaner` `rs-du.exe "C: --clean --gui"` çağırır. 3 birim testi + mevcut 24 = 27 test geçti; clippy temiz. **Canlı GUI testi yapılmadı** (M19).
 - **Daha önce "eksik" sanılan, kodda mevcut olanlar (doğrulandı)**: PDF/Office içerik araması (`common/src/content/mod.rs`, `common/src/extract.rs`; `content` 16, `extract` 8 test), NPU/Wi-Fi/Ethernet (`plugins/rtaskmgr-win32/src/draw/perf_npu.rs`, `PerfKind::Nic`, `perf/mod.rs` `nics`), Fences Sheets / Folder Mirrors (`plugins/rust-explorer/src/fences/sheet_menu.rs`, `mirror.rs`).
 - **Services Manager başlangıç türü** (`ea6901fb`): `sys/svcstart.rs` (QueryServiceConfigW okuma, ChangeServiceConfigW değiştirme, `%ProgramData%` altında `winrust-svc-undo/undo.txt` geri alma kaydı, 13 dil etiket), `Svc.start` alanı, Services tablosu 5 sütun (başlangıç türü), satır menüsünde Otomatik/El ile/Devre dışı + Geri al, devre dışı bırakmada onay, `app/svc_actions.rs` ayrı modül, 2 birim testi. Yönetici değilse Win32 5 hatası toast'ı. **Canlı GUI testi yapılmadı** (M19 kapsamında).
+- **Services ayrı ekranı** (bu oturum): `rtaskmgr-win32` `--services` bayrağı — yönetici olmayan başlatmada `%APPDATA%\rtaskmgr\services.flag` ile yükseltmeden sonra da korunur, IFEO argümanı `--services` de kabul edilir, pencere doğrudan `Page::Services` sayfasında açılır; `common/src/barmenu.rs` menü öğesi `Services` (anahtar `services`, 14 dil etiketi, `CATALOG` 17), topbar `launch::open_services` kurulu `Task manager.exe --services` açar (yoksa `System32\taskmgr.exe --services`). **Canlı GUI testi yapılmadı** (M19).
 - **Tek tek dosya etiketleri** (bu oturum): aynı `labels.rs` deposu (`folder-labels.txt`) artık dosyaları da tutar; `menus/mod.rs` "Renk etiketi" menüsü dosyalar için de açılır; detay satırında dosya/folder adı etiket renginde yazılır (`ui/list_draw.rs`), ikon/tile görünümünde ikonun sol üst köşesine renk noktası çizilir (`ui/overlays.rs::draw_label_spots`); `labels::folders()` yalnız klasörleri döndürür (dosyalar sol pane "Favorites"e girmez). `labels` 4 birim testi (yeni `a_file_takes_a_label_too`), rust-explorer 602 test geçti, clippy temiz, ADR 0. **Canlı GUI testi yapılmadı** (M19).
 
 ## 2.7 M16 kurtarma erişimi (yapılanlar)
@@ -87,7 +88,7 @@ Kod yazıldı ve test edildi (209/209 test, clippy temiz); kayıt `a4c81284`.
 
 ### Öncelik 3: Bileşen derinleştirme
 
-- Kalan gerçek boşluklar: WinTools Services ayrı GUI ekranı; Antigravity entegrasyonu; wallpaper video aboneliği; hardcoded metin taraması + yeni metinlerin tüm dillere eklenmesi. (Disk Cleaner GUI, PDF/Office içerik araması, NPU/Wi-Fi/Ethernet, Fences Sheets / Folder Mirrors, Explorer tek tek dosya etiketleri tamamlandı — yukarı bak.)
+- Kalan gerçek boşluklar: Antigravity entegrasyonu; wallpaper video aboneliği; hardcoded metin taraması + yeni metinlerin tüm dillere eklenmesi. (Services ayrı ekranı, Disk Cleaner GUI, PDF/Office içerik araması, NPU/Wi-Fi/Ethernet, Fences Sheets / Folder Mirrors, Explorer tek tek dosya etiketleri tamamlandı — yukarı bak.)
 
 ### Öncelik 4
 
@@ -128,7 +129,7 @@ Bu dosya: `docs/WORK_STATE.md` (yeni).
 ## 8. Bir Sonraki Yapılacak Üç Somut İşlem
 
 1. M19 canlı VM testleri: VM + yönetici oturumu sağlandığında `docs/FINAL_INSTALLER_TESTS.md` §2'deki ⬜ satırlarını koş ve belgeyi güncelle; `scripts\bench.ps1` ile ⬜ performans kalemlerini ölç.
-2. Öncelik 3 kalan boşluk: WinTools Services ayrı GUI ekranı. Antigravity "Desteklenmiyor" olarak kaldı (belgelenmiş arayüz yok).
+2. Öncelik 3 kalan boşluk: wallpaper video aboneliği ve hardcoded metin taraması. Antigravity "Desteklenmiyor" olarak kaldı (belgelenmiş arayüz yok).
 3. M17 kalan: rtaskmgr `boost`/`purge`/`startup`/`launch` `CREATE_NO_WINDOW` çağrıları kendi eklenti exe'leri/`schtasks`; PowerShell/CMD değil — denetim tablosunda böyle kayıtlı.
 
 ---

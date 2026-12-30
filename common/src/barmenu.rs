@@ -17,6 +17,7 @@ pub enum Item {
     WinSettings,
     Personalization,
     DiskCleaner,
+    Services,
     Hardware,
     Opacity,
     Oxid,
@@ -34,9 +35,9 @@ pub enum Entry {
 use Item::*;
 
 /// The catalog in its default order: Windows 10 items first, then WinRust items.
-pub const CATALOG: [Item; 16] = [
+pub const CATALOG: [Item; 17] = [
     Cascade, Stacked, SideBySide, ShowDesktop, TaskMgr, Lock, BarSettings, QuickSettings,
-    WinSettings, Personalization, DiskCleaner, Hardware, Opacity, Oxid, Purge, CloseBar,
+    WinSettings, Personalization, DiskCleaner, Services, Hardware, Opacity, Oxid, Purge, CloseBar,
 ];
 
 /// Not on the menu until the user adds them in "Bar menu" (the window arrangers take their "Undo" row with them).
@@ -56,6 +57,7 @@ pub fn key(i: Item) -> &'static str {
         WinSettings => "winset",
         Personalization => "person",
         DiskCleaner => "disk",
+        Services => "services",
         Hardware => "hardware",
         Opacity => "opacity",
         Oxid => "oxid",
@@ -82,6 +84,7 @@ pub fn label(i: Item, op: u8) -> String {
         WinSettings => t!("Параметры Windows", "Windows Settings", ar: "إعدادات Windows", ja: "Windows の設定", pt: "Configurações do Windows", zh: "Windows 设置", es: "Configuración de Windows", de: "Windows-Einstellungen", fr: "Paramètres Windows", tr: "Windows Ayarları", tw: "Windows 設定", uk: "Параметри Windows", pl: "Ustawienia Windows").to_string(),
         Personalization => t!("Персонализация", "Personalization", ar: "التخصيص", ja: "個人用設定", pt: "Personalização", zh: "个性化", es: "Personalización", de: "Personalisierung", fr: "Personnalisation", tr: "Kişiselleştirme", tw: "個人化", ko: "개인 설정", uk: "Персоналізація", pl: "Personalizacja").to_string(),
         DiskCleaner => t!("Чистильщик диска", "Disk Cleaner", ar: "منظف القرص", ja: "ディスク クリーナー", pt: "Limpador de Disco", zh: "磁盘清理", es: "Limpiador de disco", de: "Datenträgerbereinigung", fr: "Nettoyage de disque", tr: "Disk Temizleyici", tw: "磁碟清理工具", uk: "Очищувач диска", pl: "Czyściciel dysku").to_string(),
+        Services => t!("Службы", "Services", ar: "الخدمات", ja: "サービス", pt: "Serviços", zh: "服务", es: "Servicios", de: "Dienste", fr: "Services", tr: "Hizmetler", tw: "服務", ko: "서비스", uk: "Служби", pl: "Usługi").to_string(),
         Hardware => t!("Безопасное извлечение устройств", "Safely remove hardware", ar: "إزالة الأجهزة بأمان", ja: "ハードウェアの安全な取り外し", pt: "Remover hardware com segurança", zh: "安全删除硬件", es: "Quitar hardware de forma segura", de: "Hardware sicher entfernen", fr: "Retirer le périphérique en toute sécurité", tr: "Donanımı güvenle kaldır", tw: "安全地移除硬體", uk: "Безпечне виймання пристроїв", pl: "Bezpieczne usuwanie sprzętu").to_string(),
         Opacity => tf!("Прозрачность панели: {} % (сменить)", "Bar opacity: {} % (next)", ar: "شفافية الشريط: {} % (التالي)", ja: "バーの不透明度: {} % (次へ)", pt: "Opacidade da barra: {} % (próxima)", zh: "任务栏不透明度：{} %（切换）", es: "Opacidad de la barra: {} % (siguiente)", tw: "工作列不透明度：{} %（切換）", uk: "Прозорість панелі: {} % (змінити)", fr: "Opacité de la barre : {} % (suivante)", de: "Deckkraft der Leiste: {} % (nächste)", tr: "Çubuk opaklığı: %{} (sonraki)", pl: "Krycie paska: {} % (następny)", op),
         Oxid => t!("Настройки Oxid", "Oxid settings", ar: "إعدادات Oxid", ja: "Oxid の設定", pt: "Configurações do Oxid", zh: "Oxid 设置", es: "Configuración de Oxid", tw: "Oxid 設定", uk: "Налаштування Oxid", fr: "Paramètres Oxid", de: "Oxid-Einstellungen", tr: "Oxid ayarları", pl: "Ustawienia Oxid").to_string(),

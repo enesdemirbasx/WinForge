@@ -13,7 +13,7 @@ mod notify_ui; #[allow(dead_code)] mod prefs; mod preflight; // both are read by
 mod recover;
 mod selection;
 mod task;
-#[allow(dead_code)] mod tx; // the journal records with it once the management UI lands (1.5)
+mod tx; // journal playback goes through it (M16)
 mod ui;
 mod update;
 mod updater_ui;

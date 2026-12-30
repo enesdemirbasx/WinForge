@@ -4,11 +4,12 @@
 pub use winrust_common::journal::{Applied, same, old_state};
 use winrust_common::journal::Entry;
 
-/// One change of a transaction: the old value to restore and what was written in its place.
+/// One change of a transaction: the old value to restore and (when known) what was written in its place.
+/// `applied` is None for a change recorded before the journal carried it: it is restored without a look at the value.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Change {
     pub entry: Entry,
-    pub applied: Applied,
+    pub applied: Option<Applied>,
 }
 
 /// A transaction: its id, when it started and which components it touched.
@@ -53,11 +54,17 @@ impl Tx {
     }
 
     pub fn record(&mut self, entry: Entry, applied: Applied) {
-        self.changes.push(Change { entry, applied });
+        self.changes.push(Change { entry, applied: Some(applied) });
+    }
+
+    /// A change with no record of what was written: rolled back unconditionally.
+    pub fn record_old(&mut self, entry: Entry) {
+        self.changes.push(Change { entry, applied: None });
     }
 
     /// Rolled back, newest change first. A value that no longer holds what the run wrote (changed by the user or
-    /// another program since) is left alone and reported as `Skipped`, never overwritten.
+    /// another program since) is left alone and reported as `Skipped`, never overwritten. A change with no
+    /// `applied` state (an entry from an older journal) is restored without reading the current value.
     pub fn rollback(
         &self,
         mut current: impl FnMut(&Entry) -> Result<Applied, String>,
@@ -67,11 +74,17 @@ impl Tx {
             .iter()
             .rev()
             .map(|c| {
+                let Some(applied) = c.applied.as_ref() else {
+                    return match restore(&c.entry) {
+                        Ok(()) => Outcome::Restored,
+                        Err(e) => Outcome::Failed(e),
+                    };
+                };
                 let now = match current(&c.entry) {
                     Ok(v) => v,
                     Err(e) => return Outcome::Failed(e),
                 };
-                if same(&now, &c.applied) {
+                if same(&now, applied) {
                     match restore(&c.entry) {
                         Ok(()) => Outcome::Restored,
                         Err(e) => Outcome::Failed(e),
@@ -182,6 +195,24 @@ mod tests {
         // newest first: B restore fails, A read fails
         assert_eq!(outcomes, vec![Outcome::Failed("sc failed".into()), Outcome::Failed("access denied".into())]);
         assert_eq!(left_alone(&outcomes), 2);
+    }
+
+    #[test]
+    fn rollback_restores_an_old_journal_entry_without_reading_the_value() {
+        let mut tx = Tx::new("t-4", 100);
+        tx.record(reg("K", "N", Some(("REG_SZ", "old"))), Applied::Reg(Some(("REG_SZ".into(), "ours".into()))));
+        tx.record_old(svc("S", "auto"));
+        assert_eq!(tx.changes[1].applied, None);
+        let outcomes = tx.rollback(
+            |e| match e {
+                Entry::Reg { .. } => Ok(Applied::Reg(Some(("REG_SZ".into(), "user".into())))),
+                Entry::Svc { .. } => panic!("old entries are not checked"),
+            },
+            |_| Ok(()),
+        );
+        // newest first: the old entry is restored, the newer one was changed by hand and is skipped
+        assert_eq!(outcomes, vec![Outcome::Restored, Outcome::Skipped(Applied::Reg(Some(("REG_SZ".into(), "user".into()))))]);
+        assert_eq!(left_alone(&outcomes), 1);
     }
 
     #[test]

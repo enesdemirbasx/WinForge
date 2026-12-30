@@ -7,6 +7,7 @@ mod rows;
 mod search;
 
 pub use build::{BuildCtx, build_rows};
+pub(crate) use rows::section;
 pub use rows::{keep_order, skip_header};
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
@@ -22,10 +23,11 @@ pub enum Page {
     Rules,
     Settings,
     Boost,
+    Center,
 }
 
 /// Пункты боковой панели: страница, символ значка, подпись.
-pub static NAV: std::sync::LazyLock<[(Page, char, &'static str); 11]> = std::sync::LazyLock::new(|| [
+pub static NAV: std::sync::LazyLock<[(Page, char, &'static str); 12]> = std::sync::LazyLock::new(|| [
     (Page::Processes, '\u{E9D9}', t!("Процессы", "Processes", ar: "العمليات", ja: "プロセス", pt: "Processos", zh: "进程", es: "Procesos", de: "Prozesse", fr: "Processus", tr: "İşlemler", tw: "處理程序", uk: "Процеси", pl: "Procesy")),
     (Page::Performance, '\u{E9D2}', t!("Производительность", "Performance", ar: "الأداء", ja: "パフォーマンス", pt: "Desempenho", zh: "性能", es: "Rendimiento", de: "Leistung", fr: "Performances", tr: "Performans", tw: "效能", uk: "Продуктивність", pl: "Wydajność")),
     (Page::History, '\u{E81C}', t!("Журнал приложений", "App history", ar: "محفوظات التطبيق", ja: "アプリの履歴", pt: "Histórico de apps", zh: "应用历史记录", es: "Historial de aplicaciones", de: "App-Verlauf", fr: "Historique des applications", tr: "Uygulama geçmişi", tw: "應用程式歷程記錄", uk: "Журнал програм", pl: "Historia aplikacji")),
@@ -38,6 +40,7 @@ pub static NAV: std::sync::LazyLock<[(Page, char, &'static str); 11]> = std::syn
     (Page::Settings, '\u{E713}', t!("Параметры", "Settings", ar: "الإعدادات", ja: "設定", pt: "Configurações", zh: "设置", es: "Configuración", de: "Einstellungen", fr: "Paramètres", tr: "Ayarlar", tw: "設定", uk: "Параметри", pl: "Ustawienia")),
     // последней: настройки хранят номер открытой страницы, вставка в середину сдвинула бы его
     (Page::Boost, '\u{E945}', t!("Ускорение", "Speed", ar: "السرعة", ja: "速度", pt: "Velocidade", zh: "速度", es: "Velocidad", de: "Beschleunigung", fr: "Vitesse", tr: "Hız", tw: "速度", uk: "Прискорення", pl: "Przyspieszenie")),
+    (Page::Center, '\u{E9D1}', t!("Центр производительности", "Performance Center", ar: "مركز الأداء", ja: "パフォーマンス センター", pt: "Central de desempenho", zh: "性能中心", es: "Centro de rendimiento", de: "Leistungscenter", fr: "Centre de performances", tr: "Performans Merkezi", tw: "效能中心", uk: "Центр продуктивності", pl: "Centrum wydajności")),
 ]);
 
 pub fn page_title(p: Page) -> &'static str {
@@ -103,6 +106,13 @@ pub fn columns(p: Page) -> Vec<Col> {
         Page::History => vec![col(t!("Время", "Time", ar: "الوقت", ja: "時刻", pt: "Hora", zh: "时间", es: "Hora", de: "Zeit", fr: "Durée", tr: "Süre", tw: "時間", uk: "Час", pl: "Czas"), 150.0, Left), col(t!("ЦП %", "CPU %", ar: "CPU %", ja: "CPU %", pt: "CPU %", zh: "CPU %", es: "CPU %", fr: "Processeur %", tw: "CPU %", uk: "ЦП %", pl: "CPU %"), 80.0, Right), col(t!("Память %", "Memory %", ar: "الذاكرة %", ja: "メモリ %", pt: "Memória %", zh: "内存 %", es: "Memoria %", de: "Arbeitsspeicher %", fr: "Mémoire %", tr: "Bellek %", tw: "記憶體 %", uk: "Пам'ять %", pl: "Pamięć %"), 90.0, Right), col(t!("Ввод-вывод КБ/с", "I/O KB/s", ar: "I/O KB/s", ja: "I/O KB/秒", pt: "E/S KB/s", zh: "I/O KB/s", es: "E/S KB/s", de: "E/A KB/s", fr: "E/S Ko/s", tr: "G/Ç KB/sn", tw: "I/O KB/s", uk: "Ввід-вивід КБ/с", pl: "I/O KB/s"), 130.0, Right), col(t!("Сеть КБ/с", "Network KB/s", ar: "الشبكة KB/s", ja: "ネットワーク KB/秒", pt: "Rede KB/s", zh: "网络 KB/s", es: "Red KB/s", de: "Netzwerk KB/s", fr: "Réseau Ko/s", tr: "Ağ KB/sn", tw: "網路 KB/s", uk: "Мережа КБ/с", pl: "Sieć KB/s"), 110.0, Right), col(t!("Основной потребитель", "Top consumer", ar: "أكبر مستهلك", ja: "最大の使用元", pt: "Maior consumidor", zh: "占用最多", es: "Mayor consumidor", de: "Größter Verbraucher", fr: "Plus gros consommateur", tr: "En çok kullanan", tw: "耗用最多", uk: "Основний споживач", pl: "Największy użytkownik"), 0.0, Left)],
         Page::Boost => vec![col(t!("Что", "What", ar: "ماذا", ja: "対象", pt: "O quê", zh: "项目", es: "Qué", de: "Was", fr: "Élément", tr: "Ne?", tw: "項目", uk: "Що", pl: "Co"), 320.0, Left), col(t!("Состояние", "Status", ar: "الحالة", ja: "状態", pt: "Status", zh: "状态", es: "Estado", fr: "État", tr: "Durum", tw: "狀態", uk: "Стан", pl: "Stan"), 220.0, Left), col(t!("Что делает", "What it does", ar: "ماذا يفعل", ja: "動作", pt: "O que faz", zh: "作用", es: "Qué hace", de: "Was es tut", fr: "Description", tr: "Ne yapıyor?", tw: "用途", uk: "Що робить", pl: "Co robi"), 0.0, Left)],
         Page::Rules => vec![col(t!("Процесс", "Process", ar: "العملية", ja: "プロセス", pt: "Processo", zh: "进程", es: "Proceso", de: "Prozess", fr: "Processus", tr: "İşlem", tw: "處理程序", uk: "Процес", pl: "Proces"), 220.0, Left), col(t!("Условие", "Condition", ar: "الشرط", ja: "条件", pt: "Condição", zh: "条件", es: "Condición", de: "Bedingung", tr: "Koşul", tw: "條件", uk: "Умова", pl: "Warunek"), 280.0, Left), col(t!("Действие", "Action", ar: "الإجراء", ja: "操作", pt: "Ação", zh: "操作", es: "Acción", de: "Aktion", tr: "Eylem", tw: "動作", uk: "Дія", pl: "Akcja"), 200.0, Left), col(t!("Сработало, раз", "Times triggered", ar: "مرات التفعيل", ja: "発動回数", pt: "Vezes acionada", zh: "触发次数", es: "Veces activada", de: "Ausgelöst (Anzahl)", fr: "Nombre de déclenchements", tr: "Tetiklenme sayısı", tw: "觸發次數", uk: "Спрацювало, разів", pl: "Liczba uruchomień"), 130.0, Right)],
+        Page::Center => vec![
+            col(t!("Что", "What", ar: "ماذا", ja: "対象", pt: "O quê", zh: "项目", es: "Qué", de: "Was", fr: "Élément", tr: "Ne?", tw: "項目", uk: "Що", pl: "Co"), 220.0, Left),
+            col(t!("Состояние", "Status", ar: "الحالة", ja: "状態", pt: "Status", zh: "状态", es: "Estado", fr: "État", tr: "Durum", tw: "狀態", uk: "Стан", pl: "Stan"), 190.0, Left),
+            col(t!("Описание", "Description", ar: "الوصف", ja: "説明", pt: "Descrição", zh: "描述", es: "Descripción", de: "Beschreibung", tr: "Açıklama", tw: "描述", uk: "Опис", pl: "Opis"), 0.0, Left),
+            col(t!("Компонент и откат", "Component and undo", ar: "المكوّن والتراجع", ja: "コンポーネントと元に戻す", pt: "Componente e desfazer", zh: "组件与撤销", es: "Componente y deshacer", de: "Komponente und Rückgängig", fr: "Composant et annulation", tr: "Bileşen ve geri alma", tw: "元件與復原", uk: "Компонент і скасування", pl: "Komponent i cofnięcie"), 240.0, Left),
+            col(t!("Риск", "Risk", ar: "الخطر", ja: "リスク", pt: "Risco", zh: "风险", es: "Riesgo", de: "Risiko", fr: "Risque", tr: "Risk", tw: "風險", uk: "Ризик", pl: "Ryzyko"), 90.0, Left),
+        ],
         _ => vec![],
     }
 }
@@ -351,7 +361,7 @@ mod tests {
 
     #[test]
     fn every_page_with_table_has_valid_default_sort() {
-        for p in [Page::Processes, Page::Users, Page::Details, Page::Services, Page::Startup, Page::History, Page::Rules] {
+        for p in [Page::Processes, Page::Users, Page::Details, Page::Services, Page::Startup, Page::History, Page::Rules, Page::Center] {
             assert!(default_sort(p).0 < columns(p).len(), "{p:?}");
         }
     }

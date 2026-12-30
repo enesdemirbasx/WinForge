@@ -45,6 +45,9 @@ pub enum Btn {
     RuleDelete,
     BoostOn,
     BoostOff,
+    CenterApply,
+    CenterRevert,
+    CenterMeasure,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -139,7 +142,7 @@ impl Ui {
         matches!(self.page, Page::Processes | Page::Users | Page::Details | Page::Services | Page::Startup | Page::History | Page::Rules)
     }
     pub fn has_table(&self) -> bool {
-        self.page_has_search() || self.page == Page::Boost
+        self.page_has_search() || matches!(self.page, Page::Boost | Page::Center)
     }
 }
 
@@ -168,6 +171,9 @@ pub enum Act {
     StartDisable,
     BoostOn,
     BoostOff,
+    CenterApply,
+    CenterRevert,
+    CenterMeasure,
     Export,
     SetTheme(u8),
     ToggleTray,
@@ -273,6 +279,7 @@ pub(super) fn page_buttons(p: Page) -> Vec<(Btn, &'static str, char)> {
         Page::Rules => vec![(Btn::RuleDelete, t!("Удалить правило", "Delete rule", ar: "حذف القاعدة", ja: "ルールを削除", pt: "Excluir regra", zh: "删除规则", es: "Eliminar regla", de: "Regel löschen", fr: "Supprimer la règle", tr: "Kuralı sil", tw: "刪除規則", uk: "Видалити правило", pl: "Usuń regułę"), '\u{E74D}'), (Btn::More, "", '\u{E712}')],
         Page::History => vec![(Btn::More, "", '\u{E712}')],
         Page::Boost => vec![(Btn::BoostOn, t!("Включить", "Enable", ar: "تمكين", ja: "有効にする", pt: "Ativar", zh: "启用", es: "Habilitar", de: "Aktivieren", fr: "Activer", tr: "Etkinleştir", tw: "啟用", uk: "Увімкнути", pl: "Włącz"), '\u{E73E}'), (Btn::BoostOff, t!("Выключить", "Disable", ar: "تعطيل", ja: "無効にする", pt: "Desativar", zh: "禁用", es: "Deshabilitar", de: "Deaktivieren", fr: "Désactiver", tr: "Devre dışı bırak", tw: "停用", uk: "Вимкнути", pl: "Wyłącz"), '\u{E711}')],
+        Page::Center => vec![(Btn::CenterApply, t!("Применить", "Apply", ar: "تطبيق", ja: "適用", pt: "Aplicar", zh: "应用", es: "Aplicar", de: "Anwenden", fr: "Appliquer", tr: "Uygula", tw: "套用", uk: "Застосувати", pl: "Zastosuj"), '\u{E73E}'), (Btn::CenterRevert, t!("Вернуть как было", "Revert", ar: "تراجع", ja: "元に戻す", pt: "Reverter", zh: "还原", es: "Revertir", de: "Zurücksetzen", fr: "Annuler", tr: "Geri al", tw: "還原", uk: "Скасувати", pl: "Cofnij"), '\u{E711}'), (Btn::CenterMeasure, t!("Измерить", "Measure", ar: "قياس", ja: "測定", pt: "Medir", zh: "测量", es: "Medir", de: "Messen", fr: "Mesurer", tr: "Ölç", tw: "測量", uk: "Виміряти", pl: "Pomiar"), '\u{E768}'), (Btn::More, "", '\u{E712}')],
         _ => vec![],
     }
 }

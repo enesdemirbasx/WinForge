@@ -134,6 +134,9 @@ impl App {
             }
             _ => {}
         }
+        if act == Act::CenterMeasure {
+            return self.act_measure(); // замер не требует выбранной строки
+        }
         let page = self.ui.borrow().page;
         let Some(row) = self.selected_row() else {
             self.toast(t!("Сначала выберите строку в списке", "Select a row in the list first", ja: "先にリストで行を選択してください", pt: "Selecione primeiro uma linha na lista", zh: "请先在列表中选择一行", es: "Primero selecciona una fila de la lista", de: "Wählen Sie zuerst eine Zeile in der Liste aus", fr: "Sélectionnez d’abord une ligne dans la liste", tr: "Önce listeden bir satır seçin", tw: "請先在清單中選取一列", uk: "Спочатку виберіть рядок у списку", ar: "حدّد صفًا في القائمة أولًا", pl: "Najpierw wybierz wiersz na liście"));
@@ -149,6 +152,7 @@ impl App {
             Page::Services => return self.act_service(&row, act),
             Page::Startup => return self.act_startup(&row, act),
             Page::Boost => return self.act_boost(&row, act),
+            Page::Center => return self.act_center(&row, act),
             Page::Rules => {
                 if let Ok(i) = row.key.parse::<usize>() {
                     let mut d = self.data.borrow_mut();

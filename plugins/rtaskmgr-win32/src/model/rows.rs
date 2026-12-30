@@ -116,7 +116,7 @@ pub(super) fn host_of<'a>(by_pid: &HashMap<u32, &'a Proc>, mut p: &'a Proc) -> &
 
 
 /// A section of the Processes page: its heading (with the number of processes) and then its rows; nothing when the section is empty.
-pub(super) fn section(title: &str, key: &str, n: usize, rows: Vec<Row>) -> Vec<Row> {
+pub(crate) fn section(title: &str, key: &str, n: usize, rows: Vec<Row>) -> Vec<Row> {
     if rows.is_empty() {
         return vec![];
     }

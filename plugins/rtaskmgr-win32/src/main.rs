@@ -3,6 +3,7 @@
 extern crate winrust_common;
 mod app;
 mod boost;
+mod center;
 mod data;
 mod draw;
 mod events;

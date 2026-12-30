@@ -220,7 +220,8 @@ pub(super) fn enabled(ui: &Ui, d: &Data, b: Btn) -> bool {
     match b {
         Btn::RunTask | Btn::More => true,
         Btn::SvcStart | Btn::SvcStop | Btn::StartEnable | Btn::StartDisable => ui.rows.iter().find(|r| Some(&r.key) == ui.sel.as_ref()).is_some_and(|r| applies(d, r, b)),
-        Btn::EndTask | Btn::Restart | Btn::Efficiency | Btn::RuleDelete | Btn::BoostOn | Btn::BoostOff => ui.sel.is_some(),
+        Btn::EndTask | Btn::Restart | Btn::Efficiency | Btn::RuleDelete | Btn::BoostOn | Btn::BoostOff | Btn::CenterApply | Btn::CenterRevert => ui.sel.is_some(),
+        Btn::CenterMeasure => true,
     }
 }
 

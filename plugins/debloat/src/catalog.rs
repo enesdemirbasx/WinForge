@@ -157,3 +157,124 @@ impl Group {
     }
 }
 
+/// Debloat categories (M6, 9.12): each one is a named part of `Group::Base` with its own undo file, so a person can
+/// switch a single topic on or off from the GUI. Only the grouping lives here; the entries are the Base ones.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(crate) enum Cat {
+    Telemetry,
+    Diagnostics,
+    Copilot,
+    Recall,
+    StartAds,
+    EdgeBackground,
+    BackgroundServices,
+    ScheduledTasks,
+}
+
+pub(crate) const CATS: [Cat; 8] = [
+    Cat::Telemetry,
+    Cat::Diagnostics,
+    Cat::Copilot,
+    Cat::Recall,
+    Cat::StartAds,
+    Cat::EdgeBackground,
+    Cat::BackgroundServices,
+    Cat::ScheduledTasks,
+];
+
+impl Cat {
+    pub(crate) fn key(self) -> &'static str {
+        match self {
+            Cat::Telemetry => "telemetry",
+            Cat::Diagnostics => "diagnostics",
+            Cat::Copilot => "copilot",
+            Cat::Recall => "recall",
+            Cat::StartAds => "start_ads",
+            Cat::EdgeBackground => "edge_background",
+            Cat::BackgroundServices => "background_services",
+            Cat::ScheduledTasks => "scheduled_tasks",
+        }
+    }
+
+    pub(crate) fn parse(s: &str) -> Option<Cat> {
+        CATS.iter().copied().find(|c| c.key() == s.to_ascii_lowercase())
+    }
+
+    pub(crate) fn file(self) -> &'static str {
+        match self {
+            Cat::Telemetry => "undo-cat-telemetry.txt",
+            Cat::Diagnostics => "undo-cat-diagnostics.txt",
+            Cat::Copilot => "undo-cat-copilot.txt",
+            Cat::Recall => "undo-cat-recall.txt",
+            Cat::StartAds => "undo-cat-start-ads.txt",
+            Cat::EdgeBackground => "undo-cat-edge-background.txt",
+            Cat::BackgroundServices => "undo-cat-background-services.txt",
+            Cat::ScheduledTasks => "undo-cat-scheduled-tasks.txt",
+        }
+    }
+
+    fn svc_names(self) -> &'static [&'static str] {
+        match self {
+            Cat::Telemetry => &["DiagTrack", "dmwappushservice"],
+            Cat::Diagnostics => &["DPS", "WdiServiceHost", "WdiSystemHost", "whesvc", "WerSvc"],
+            Cat::BackgroundServices => &["MapsBroker", "RetailDemo", "Fax", "TrkWks", "WSAIFabricSvc"],
+            _ => &[],
+        }
+    }
+
+    fn reg_names(self) -> &'static [&'static str] {
+        match self {
+            Cat::Telemetry => &["AllowTelemetry", "DoNotShowFeedbackNotifications"],
+            Cat::Copilot => &["TurnOffWindowsCopilot"],
+            Cat::Recall => &["DisableAIDataAnalysis"],
+            Cat::EdgeBackground => &["StartupBoostEnabled", "BackgroundModeEnabled"],
+            Cat::StartAds => &[
+                "DisableWindowsConsumerFeatures",
+                "DisableCloudOptimizedContent",
+                "DisableSoftLanding",
+                "DisabledByGroupPolicy",
+                "EnableActivityFeed",
+                "PublishUserActivities",
+                "AllowGameDVR",
+                "DisableSearchBoxSuggestions",
+                "SilentInstalledAppsEnabled",
+                "PreInstalledAppsEnabled",
+                "OemPreInstalledAppsEnabled",
+                "SystemPaneSuggestionsEnabled",
+                "SubscribedContent-338388Enabled",
+                "SubscribedContent-338389Enabled",
+                "SubscribedContent-353694Enabled",
+                "SubscribedContent-353696Enabled",
+                "RotatingLockScreenOverlayEnabled",
+            ],
+            _ => &[],
+        }
+    }
+
+    pub(crate) fn tasks(self) -> &'static [&'static str] {
+        if self == Cat::ScheduledTasks { winrust_common::tweaks::TELEMETRY_TASKS } else { &[] }
+    }
+
+    pub(crate) fn services(self) -> Vec<(&'static str, &'static str)> {
+        services().into_iter().filter(|(n, _)| self.svc_names().contains(n)).collect()
+    }
+
+    pub(crate) fn regs(self) -> Vec<(&'static str, &'static str, u32, &'static str)> {
+        regs().into_iter().filter(|(_, v, _, _)| self.reg_names().contains(v)).collect()
+    }
+
+    pub(crate) fn of_svc(name: &str) -> Option<Cat> {
+        CATS.into_iter().find(|c| c.svc_names().iter().any(|n| n.eq_ignore_ascii_case(name)))
+    }
+
+    pub(crate) fn of_reg(value: &str) -> Option<Cat> {
+        CATS.into_iter().find(|c| c.reg_names().iter().any(|n| n.eq_ignore_ascii_case(value)))
+    }
+
+    /// schtasks reports the trigger instance as the task name with ` Exp` appended (`...Appraiser Exp`).
+    pub(crate) fn of_task(path: &str) -> Option<Cat> {
+        let p = path.to_lowercase();
+        winrust_common::tweaks::TELEMETRY_TASKS.iter().any(|n| p.starts_with(&n.to_lowercase())).then_some(Cat::ScheduledTasks)
+    }
+}
+

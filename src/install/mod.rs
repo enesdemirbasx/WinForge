@@ -3,6 +3,7 @@
 use crate::*;
 mod explorer;
 mod journal;
+mod lnk;
 mod lyrics;
 mod put;
 mod search;
@@ -14,7 +15,7 @@ mod tools;
 mod topbar;
 mod trial;
 mod wintools_links;
-pub(crate) use {explorer::*, journal::*, put::*, search::*, session::*, shell::*, sid::*, taskmgr::*, tools::*, topbar::*, trial::*};
+pub(crate) use {explorer::*, journal::*, lnk::*, put::*, search::*, session::*, shell::*, sid::*, taskmgr::*, tools::*, topbar::*, trial::*};
 
 pub(crate) fn out(prog: &str, args: &[&str]) -> Result<String, String> {
     // reg.exe: HKCU means the signed-in user's, not the elevated account's (see session.rs)
@@ -48,10 +49,6 @@ pub(crate) fn program_data() -> PathBuf {
 /// Start Menu shortcut: search and the bar's Start panel list Start Menu shortcuts only.
 pub(crate) fn start_lnk(name: &str) -> PathBuf {
     program_data().join(format!(r"Microsoft\Windows\Start Menu\Programs\{name}.lnk"))
-}
-
-pub(crate) fn shortcut(lnk: &Path, target: &Path, args: &str) -> Result<(), String> {
-    run("powershell", &["-NoProfile", "-Command", &format!("$s=(New-Object -ComObject WScript.Shell).CreateShortcut('{}'); $s.TargetPath='{}'; $s.Arguments='{args}'; $s.Save()", lnk.display(), target.display())])
 }
 
 pub(crate) fn log(s: &str) {
@@ -127,10 +124,24 @@ pub(crate) fn program_files() -> PathBuf {
 
 // shortcut: Windows makes at most one restore point per 24 h and it needs System Protection on; failures are ignored.
 pub(crate) fn checkpoint() -> Result<(), String> {
-    // a stuck System Restore must not hold the whole install (#331); powershell is left to finish on its own
+    // a stuck System Restore must not hold the whole install (#331): the call runs on its own thread and is waited for at most 120 s
     let (tx, rx) = std::sync::mpsc::channel();
-    std::thread::spawn(move || tx.send(run("powershell", &["-NoProfile", "-Command", "Checkpoint-Computer -Description 'Plugin Launcher' -RestorePointType MODIFY_SETTINGS"])));
-    rx.recv_timeout(std::time::Duration::from_secs(120)).unwrap_or_else(|_| Err("Checkpoint-Computer: > 120 s".into()))
+    std::thread::spawn(move || tx.send(restore_point("Plugin Launcher", windows::Win32::System::Restore::MODIFY_SETTINGS)));
+    rx.recv_timeout(std::time::Duration::from_secs(120)).unwrap_or_else(|_| Err("System Restore: > 120 s".into()))
+}
+
+/// One restore point through the System Restore API (SRSetRestorePointW), the call Checkpoint-Computer makes.
+fn restore_point(description: &str, kind: windows::Win32::System::Restore::RESTOREPOINTINFO_TYPE) -> Result<(), String> {
+    use windows::Win32::System::Restore::{BEGIN_SYSTEM_CHANGE, RESTOREPOINTINFOW, SRSetRestorePointW, STATEMGRSTATUS};
+    let mut desc = [0u16; 256];
+    for (d, c) in desc.iter_mut().zip(description.encode_utf16()) {
+        *d = c;
+    }
+    let info = RESTOREPOINTINFOW { dwEventType: BEGIN_SYSTEM_CHANGE, dwRestorePtType: kind, llSequenceNumber: 0, szDescription: desc };
+    let mut status = STATEMGRSTATUS::default();
+    let ok = unsafe { SRSetRestorePointW(&info, &raw mut status) };
+    let code = { status.nStatus }.0;
+    if ok.as_bool() && code == 0 { Ok(()) } else { Err(format!("SRSetRestorePointW: status {code}")) }
 }
 
 // Shared by the window and the command line, so both do exactly the same thing.

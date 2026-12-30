@@ -202,6 +202,11 @@ pub(crate) fn rx_install() -> Result<(), String> {
         if !(task_ok && crate::task::run("rs-overlay").is_ok()) {
             let _ = Command::new(winrust_common::launch::system_program("explorer.exe")).arg(&lnk).spawn();
         }
+        // The shell is off: leave a way back on the desktop (M16). Missing launcher or Desktop folder is not fatal.
+        if let Some(exe) = installed_launcher() {
+            let what = tf!("ярлык восстановления на рабочем столе не создан", "desktop recovery shortcut was not created", ar: "لم يُنشأ اختصار الاسترداد على سطح المكتب", ja: "デスクトップの回復ショートカットを作成できませんでした", pt: "o atalho de recuperação na área de trabalho não foi criado", zh: "桌面恢复快捷方式未创建", es: "no se creó el acceso directo de recuperación del escritorio", de: "Die Wiederherstellungs-Verknüpfung auf dem Desktop wurde nicht erstellt", fr: "le raccourci de récupération du bureau n’a pas été créé ", tr: "masaüstü kurtarma kısayolu oluşturulamadı", tw: "未建立桌面復原捷徑", uk: "ярлик відновлення на робочому столі не створено", pl: "Nie utworzono skrótu odzyskiwania na pulpicie");
+            soft(&what, recovery_shortcut(&winrust_common::launch::desktop_dir(), &exe));
+        }
         Ok(())
     });
     // An update that failed after the overlay was stopped (the antivirus took the new rs-shell.exe, a registry write was
@@ -277,6 +282,9 @@ pub(crate) fn rx_uninstall() -> Result<(), String> {
     // Complete the shell hand-off even if a service failed to return to its saved state.
     service_restore?;
     let _ = fs::remove_file(start_lnk("Rust Explorer"));
+    if let Some(lnk) = desktop_lnk(&winrust_common::launch::desktop_dir(), RECOVERY_LNK) {
+        let _ = fs::remove_file(lnk);
+    }
     let remove_snapshot = run("reg", &["delete", RX_STATE, "/f"]);
     if has_snapshot || saved_sid.is_some() {
         remove_snapshot?;

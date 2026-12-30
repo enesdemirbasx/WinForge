@@ -7,6 +7,11 @@ pub(crate) fn shell_is_ours(v: &str) -> bool {
     l.ends_with("rs-shell.exe") || l.ends_with("rust-explorer.exe")
 }
 
+/// Where the last recovery report is kept, so the task manager can show it: `%ProgramData%\WinRust\recover-report.txt`.
+pub(crate) fn report_path(program_data: &str) -> String {
+    format!(r"{program_data}\WinRust\recover-report.txt")
+}
+
 /// Labels of the security switches found turned off (SmartScreen's value 0 means off; Defender's 1 means disabled).
 pub(crate) fn disabled_switches(vals: &[(&'static str, Option<u32>)]) -> Vec<&'static str> {
     vals.iter()
@@ -29,6 +34,11 @@ mod tests {
         assert!(!shell_is_ours("explorer.exe"));
         assert!(!shell_is_ours(""));
         assert!(!shell_is_ours("C:\\other\\shell.exe"));
+    }
+
+    #[test]
+    fn the_report_lives_under_program_data() {
+        assert_eq!(report_path(r"C:\ProgramData"), r"C:\ProgramData\WinRust\recover-report.txt");
     }
 
     #[test]

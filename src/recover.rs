@@ -16,7 +16,17 @@ const SECURITY: [(&str, &str, &str); 3] = [
 
 #[path = "recover_rules.rs"]
 mod rules;
-use rules::{disabled_switches, shell_is_ours};
+use rules::{disabled_switches, report_path, shell_is_ours};
+
+/// Best effort: keep the report for the task manager's Recovery row.
+fn save_report(text: &str) {
+    let base = std::env::var("ProgramData").unwrap_or_else(|_| r"C:\ProgramData".into());
+    let path = report_path(&base);
+    if let Some(dir) = std::path::Path::new(&path).parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let _ = std::fs::write(path, text);
+}
 
 fn security_note() -> String {
     let vals: Vec<(&'static str, Option<u32>)> = SECURITY.iter().map(|(key, name, label)| (*label, winrust_common::reg::get_dword(key, name))).collect();
@@ -56,5 +66,6 @@ pub(crate) fn recover() -> Result<String, String> {
         Err(ref e) => tf!("Проводник не восстановлен: {}", "Explorer not restored: {}", ar: "لم يُستعد المستكشف: {}", ja: "エクスプローラーを復元できませんでした: {}", pt: "Explorer não restaurado: {}", zh: "资源管理器未恢复：{}", es: "Explorer no restaurado: {}", de: "Explorer nicht wiederhergestellt: {}", fr: "Explorer non rétabli : {}", tr: "Explorer geri yüklenemedi: {}", tw: "檔案總管未恢復：{}", uk: "Провідник не відновлено: {}", pl: "Eksploratora nie przywrócono: {}", e),
     });
     lines.push(security);
+    save_report(&lines.join("\n"));
     if rollback.is_err() || shell.is_err() { Err(lines.join("\n")) } else { Ok(lines.join("\n")) }
 }

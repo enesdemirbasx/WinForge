@@ -1,6 +1,9 @@
 //! Строки страницы «Центр производительности»: система, оптимизации, профили и измерение «до/после».
 pub mod act;
 pub mod meta;
+pub mod purge;
+pub mod purge_act;
+pub mod purge_rows;
 
 use crate::boost;
 use crate::data::Data;
@@ -34,6 +37,9 @@ pub fn rows(d: &Data) -> Vec<Row> {
     let meas = meas_rows();
     let n = meas.len();
     out.extend(section(t!("Измерение", "Measurement", ar: "القياس", ja: "測定", pt: "Medição", zh: "测量", es: "Medición", de: "Messung", fr: "Mesure", tr: "Ölçüm", tw: "測量", uk: "Вимірювання", pl: "Pomiar"), "section:meas", n, meas));
+    let pur = purge_rows::rows(d);
+    let n = pur.len();
+    out.extend(section(t!("Удаление приложений", "Remove apps", ar: "إزالة التطبيقات", ja: "アプリの削除", pt: "Remover aplicativos", zh: "移除应用", es: "Quitar aplicaciones", de: "Apps entfernen", fr: "Supprimer des applications", tr: "Uygulamaları kaldır", tw: "移除應用程式", uk: "Видалення застосунків", pl: "Usuwanie aplikacji"), "section:purge", n, pur));
     out
 }
 

@@ -78,6 +78,16 @@ impl App {
                     vec![act(t!("Применить", "Apply", ar: "تطبيق", ja: "適用", pt: "Aplicar", zh: "应用", es: "Aplicar", de: "Anwenden", fr: "Appliquer", tr: "Uygula", tw: "套用", uk: "Застосувати", pl: "Zastosuj"), Act::CenterApply, Btn::CenterApply), act(t!("Вернуть как было", "Revert", ar: "تراجع", ja: "元に戻す", pt: "Reverter", zh: "还原", es: "Revertir", de: "Zurücksetzen", fr: "Annuler", tr: "Geri al", tw: "還原", uk: "Скасувати", pl: "Cofnij"), Act::CenterRevert, Btn::CenterRevert)]
                 } else if key.starts_with("m:") {
                     vec![MI::Item(t!("Измерить", "Measure", ar: "قياس", ja: "測定", pt: "Medir", zh: "测量", es: "Medir", de: "Messen", fr: "Mesurer", tr: "Ölç", tw: "測量", uk: "Виміряти", pl: "Pomiar"), Act::CenterMeasure)]
+                } else if key.starts_with("purge:") {
+                    match key.as_str() {
+                        "purge:scan" => vec![MI::Item(t!("Найти элементы для удаления", "Find removable items", ar: "ابحث عن العناصر القابلة للإزالة", ja: "削除できる項目を検索", pt: "Procurar itens removíveis", zh: "查找可移除的项目", es: "Buscar elementos que se pueden quitar", de: "Entfernbare Einträge suchen", fr: "Rechercher les éléments supprimables", tr: "Kaldırılabilir öğeleri bul", tw: "尋找可移除的項目", uk: "Знайти елементи для видалення", pl: "Znajdź elementy do usunięcia"), Act::PurgeScan)],
+                        "purge:dry" => vec![MI::Item(t!("Пробный запуск", "Dry run", ar: "تشغيل تجريبي", ja: "試実行", pt: "Simulação", zh: "试运行", es: "Simulación", de: "Testlauf", fr: "Simulation", tr: "Deneme çalıştırma", tw: "試執行", uk: "Пробний запуск", pl: "Próba na sucho"), Act::PurgeDry)],
+                        "purge:apply" => vec![MI::Item(t!("Удалить выбранное…", "Remove selected…", ar: "إزالة المحدَّد…", ja: "選択した項目を削除…", pt: "Remover selecionados…", zh: "移除所选项目…", es: "Quitar lo seleccionado…", de: "Ausgewähltes entfernen…", fr: "Supprimer la sélection…", tr: "Seçilenleri kaldır…", tw: "移除所選項目…", uk: "Видалити вибране…", pl: "Usuń wybrane…"), Act::PurgeApply)],
+                        _ => {
+                            let k = key.strip_prefix("purge:").unwrap_or(&key);
+                            vec![MI::Check(t!("Отметить для удаления", "Tick for removal", ar: "علّم للإزالة", ja: "削除対象としてチェック", pt: "Marcar para remoção", zh: "勾选以移除", es: "Marcar para quitar", de: "Zum Entfernen markieren", fr: "Cocher pour suppression", tr: "Kaldırmak için işaretle", tw: "勾選以移除", uk: "Позначити для видалення", pl: "Zaznacz do usunięcia"), Act::PurgeToggle, crate::center::purge::is_selected(k))]
+                        }
+                    }
                 } else if key == "trig:auto" {
                     vec![MI::Item(t!("Включить", "Enable", ar: "تمكين", ja: "有効にする", pt: "Ativar", zh: "启用", es: "Habilitar", de: "Aktivieren", fr: "Activer", tr: "Etkinleştir", tw: "啟用", uk: "Увімкнути", pl: "Włącz"), Act::CenterTriggerOn), MI::Item(t!("Выключить", "Disable", ar: "تعطيل", ja: "無効にする", pt: "Desativar", zh: "禁用", es: "Deshabilitar", de: "Deaktivieren", fr: "Désactiver", tr: "Devre dışı bırak", tw: "停用", uk: "Вимкнути", pl: "Wyłącz"), Act::CenterTriggerOff)]
                 } else {

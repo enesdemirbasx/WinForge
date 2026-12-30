@@ -209,6 +209,7 @@ impl App {
                 crate::center::act::set_triggers(true)
             }
             Act::CenterTriggerOff => crate::center::act::set_triggers(false),
+            Act::PurgeScan | Act::PurgeDry | Act::PurgeApply | Act::PurgeToggle => return self.act_purge(Some(&row.key), act),
             _ => return,
         };
         match res {

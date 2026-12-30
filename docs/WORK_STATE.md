@@ -1,16 +1,16 @@
 # WinRust Ultimate — Çalışma Durumu
 
 > Bu dosya mevcut geliştirme durumunun anlık görüntüsüdür. Tamamlanmayan işler tamamlandı olarak gösterilmez.
-> Son güncelleme: 2026-12-30 · Son kayıt (commit): `a3b416c9` (journal tx kimliği + `Tx::rollback` ile geri oynatma) · Dal: `work/w0-m0`
+> Son güncelleme: 2026-12-30 · Son kayıt (commit): `05cd5697` (recover güvenlik denetim testi) · Dal: `work/w0-m0`
 
 ## 1. Özet
 
 | Alan | Durum |
 |---|---|
 | Hedef | HuhDept/WinRust v0.9.0 eşdeğeri + M0–M21 "Ultimate" masaüstü ekosistemi |
-| Aktif milestone | **M16: transaction ID + Tx::rollback bağlandı**; kalan: masaüstü kurtarma kısayolu, Defender denetim testi; Öncelik 3 kalan boşluklar duruyor |
-| Son yeşil derleme ve test | `install-journal` 15/15, `installer-tx` 6/6, `winrust-common journal` 8/8, `installer-history` 3/3, `install-shell` 6/6, `wintools-links` 1/1; ADR 0 ihlal, çeviri 0 hata; clippy yeni uyarı yok (önceden var: `src/update/net.rs:2 unused import`) |
-| Çalışma ağacı | temiz (son kayıt `a3b416c9`; `mine` ucuna push bekliyor) |
+| Aktif milestone | **M16 tamam (kod + test); M17 büyük ölçüde tamam**; kalan: rtaskmgr `CREATE_NO_WINDOW` çağrıları (PowerShell/CMD değil, kendi eklentileri), Öncelik 3 boşlukları, M19–M21 |
+| Son yeşil derleme ve test | `installer-lnk` 2/2, `installer-recover` 4/4, `install-journal` 15/15, `installer-tx` 6/6, `winrust-common journal` 8/8, `installer-history` 3/3, `install-shell` 6/6, `wintools-links` 1/1; ADR 0 ihlal, çeviri 0 hata; clippy yeni uyarı yok (önceden var: `src/update/net.rs:2 unused import`) |
+| Çalışma ağacı | temiz (son kayıt `05cd5697`; `mine` ucuna push bekliyor) |
 
 ## 2. Tamamlanan Milestone'lar
 
@@ -55,7 +55,10 @@
 - **Debloat undo'su elle değişen değere dokunmaz** (`bb266c3a`): `plugins/debloat/src/ours.rs` (`reg_verdict`, `svc_verdict`, `applied_reg_data`) — kendi yazdığı değeri geri alır, eski değerdeyse geçer, kullanıcı sonradan değiştirdiyse `LeaveAlone`; `undo.rs` bu kararı kullanır; 5 birim testi (debloat 27/27).
 - **Kurulum journal'ı kendi yazdığını geri alır** (`0ed1d050`): `common/src/journal.rs` `Applied`, `Record`, `old_state`, `same`, `applied_line`, `parse_applied` (opsiyonel `applied|...` satırı); `src/tx.rs` bunları common'dan kullanır; `src/install/journal/ops.rs` `restore_checked_with` (bizim değerse geri yaz, eski değerdeyse geç, elle değişmişse `soft` uyarısı); `src/install/journal.rs` `set_reg`/`set_svc` yazılanı kaydeder (`as_written` DWORD ondalık), `svc_now` (`svc::start_mode`). Testler: `winrust-common journal` 7/7, `install-journal` 14/14, `installer-tx` 5/5. Eski journal'lar (`applied` yok) eskisi gibi koşulsuz geri yazılır.
 - **Journal transaction ID + `Tx::rollback` geri oynatma** (`a3b416c9`): `common/src/journal.rs` formatına opsiyonel `tx|<id>` satırı (`tx_line`, `Record.tx`, `parse_all`; `applied` satırı da açık tx'i günceller; eski journal'lar `tx: None`). `src/tx.rs`: `Change.applied: Option<Applied>`, `record_old` (eski kayıt değer okunmadan koşulsuz geri yazılır). `src/install/journal/ops.rs`: `record_entry`/`record_and_apply` `tx` argümanı alır, değişiklik yeni bir tx açıyorsa `tx|` satırı yazar, başarısız `op` dosyayı önceki uzunluğa keser (tx satırı dahil), değişmeyen kayıt tx satırı yazmaz; `restore_checked_with`/`play_back_with` kaldırıldı, `restore_with`/`show` kaldı. `src/install/journal.rs`: `Journal { path, plugin, tx, ts }` (`history::new_id` biçimi), `set_reg`/`set_svc` `Some(&self.tx)` geçer, `give_back`/`undo` → `play_back` → `tx::Tx::rollback` (bizim değerimizse geri yaz, eski değerdeyse geç, elle değişmişse 13 dilli `left_alone_msg` uyarısıyla dokunmaz; servis yoksa eski kabul). `src/main.rs:16` `#[allow(dead_code)]` kaldırıldı. Testler: `install-journal` 15/15, `installer-tx` 6/6, `winrust-common journal` 8/8.
-- Testler: `cargo test -j 4 --test installer-recover` 2/2; `rtaskmgr-win32` 215/215 (2 yok sayıldı); `check-adr-lines.py` 0 ihlal; `check-zh-tw.py` 0 hata. Kök crate manifesti yönetici istediği için `cargo test --bin plugin-launcher` os error 740 verir; saf mantık testi ayrı hedefte.
+- **M17 kısayol + geri yükleme noktası Win32 API ile** (`9ee26b11`): yeni `src/install/lnk.rs` (`IShellLinkW`+`IPersistFile::Save`, `with_com`), `install::shortcut` PowerShell `WScript.Shell` yerine bunu kullanır; `install::restore_point` `SRSetRestorePointW` (`Win32_System_Restore`), `checkpoint()` PowerShell `Checkpoint-Computer` yerine bunu 120 sn zaman aşımıyla çağırır. Yeni test hedefi `installer-lnk` (geçici dizine `.lnk` yazıp kabukla geri okur). `Cargo.toml` `windows` özellikleri: `Win32_System_Restore`, `Win32_UI_Shell`, `Win32_Storage_FileSystem`.
+- **M16 masaüstü kurtarma kısayolu** (`cb61ef26`): `lnk::RECOVERY_LNK` = `WinRust Recovery.lnk`, `desktop_lnk`, `recovery_shortcut(desktop, exe)` (`recover --yes`), `installed_launcher()` (`%ProgramFiles%\WinRust\WinRust.exe` yoksa `WinRust Updater.exe`); `explorer/mod.rs` kurulumda yazar (`soft`), kaldırmada siler. `installer-lnk` 2/2.
+- **M16 güvenlik denetim testi** (`05cd5697`): `SECURITY` listesi `recover_rules.rs`'ye taşındı; `installer-recover` 4/4 (Defender/SmartScreen üç policy değeri okunur, Firewall yok). `recover.rs` yalnız `get_dword` okur, yazma yok.
+- Testler: `cargo test -j 4 --test installer-recover` 4/4; `rtaskmgr-win32` 215/215 (2 yok sayıldı); `check-adr-lines.py` 0 ihlal; `check-zh-tw.py` 0 hata. Kök crate manifesti yönetici istediği için `cargo test --bin plugin-launcher` os error 740 verir; saf mantık testi ayrı hedefte.
 
 ## 3. Tamamlanan Milestone: 2.5 Performans Merkezi UI
 
@@ -85,8 +88,8 @@ Kod yazıldı ve test edildi (209/209 test, clippy temiz); kayıt `a4c81284`.
 
 ### Öncelik 4
 
-- **M16**: `recover --yes` + Center Recovery satırı + rapor + journal transaction ID + `Tx::rollback` geri oynatma tamam. Kalan: masaüstü kurtarma kısayolu (bağımsız erişim), Explorer/topbar çökerse otomatik kurtarma (kısmen `ensure_explorer_shell`), Defender kapatma denetim testi.
-- **M17**: GUI-only (ekleme/kaldırma GUI'den, §9.7).
+- **M16**: `recover --yes` + Center Recovery satırı + rapor + journal transaction ID + `Tx::rollback` geri oynatma + masaüstü `WinRust Recovery.lnk` + Defender denetim testi tamam. Kalan: Explorer/topbar çökerse otomatik kurtarma (kısmen `ensure_explorer_shell`), canlı test (M19).
+- **M17**: GUI-only (ekleme/kaldırma GUI'den, §9.7). Kurucu kısayol/geri yükleme noktası Win32 API'ye taşındı; kalan: rtaskmgr `CREATE_NO_WINDOW` çağrıları (kendi eklenti exe'leri ve `schtasks`, PowerShell/CMD değil).
 - **M19**: Gerçek Windows testleri.
 - **M20**: Tek EXE `WinRust Ultimate Installer.exe`.
 - **M21**: Karşılaştırma tablosu + 6 rapor: `docs/FINAL_FEATURE_PARITY.md`, `FINAL_INSTALLER_TESTS.md`, `FINAL_PERFORMANCE_REPORT.md`, `FINAL_SECURITY_REPORT.md`, `FINAL_ROLLBACK_REPORT.md`, `FINAL_BUILD_REPORT.md`.
@@ -121,8 +124,9 @@ Bu dosya: `docs/WORK_STATE.md` (yeni).
 
 ## 8. Bir Sonraki Yapılacak Üç Somut İşlem
 
-1. M16 kalan: kurtarma masaya masaüstü kısayolu (`IShellLinkW`, kurulum/kaldırmada yönetim), Defender kapatma denetim testi.
-2. M17 GUI-only denetimi: `CREATE_NO_WINDOW` PowerShell çağrılarını Win32 API'ye taşıma; ardından M19–M21 (gerçek Windows testleri, tek EXE, raporlar).
+1. Öncelik 3 kalan boşluklar (WinTools ayrı GUI ekranları, dosya etiketleri, Antigravity, video duvar kâğıdı vb.) ve M19–M21 (gerçek Windows testleri, tek EXE, raporlar).
+2. M17 kalan: rtaskmgr `boost`/`purge`/`startup`/`launch` çağrıları Win32 API'ye taşınacak mı kararı ve denetim tablosunun son hâli.
+3. Sonda `git push mine work/w0-m0`.
 3. Sonda `git push mine work/w0-m0`.
 
 ---

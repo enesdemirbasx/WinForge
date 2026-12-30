@@ -3,12 +3,16 @@
 // purge --ask        list, then ask to type YES before removing (what the topbar menu starts, in its own window)
 // purge --all        (with --apply or --ask) also remove the apps people use every day (IN_USE): without it they stay
 // purge --onedrive   (with --apply) also uninstall OneDrive      purge --edge   (with --apply) also try to uninstall Edge
+// purge --items      machine-readable list for the GUI (nothing is changed)
+// purge --only "app:Name,task:\Path,onedrive,edge"   exactly the ticked items (with --apply, --ask or the dry run)
 //
 // What Tiny11 cuts out of the image, done on a running system: bundled Store apps (installed and provisioned, so new
 // users do not get them back) and the telemetry scheduled tasks. Never touched: the Store, Settings, the shell hosts,
 // runtimes and everything in PROTECTED. Reinstalling an app means Store or winget; deleted tasks do not come back.
 use std::{fs, io::Write, path::PathBuf, process::Command};
 use winrust_common::{t, tf, tweaks::TELEMETRY_TASKS};
+mod select;
+use select::{Only, chosen, items_out, parse_only, tasks_picked, want_edge, want_od};
 
 /// Apps to remove: exact package names (case-insensitive), or publisher prefixes ending with '.' ("Disney.", "AmazonVideo.", "king.com.").
 /// A publisher or brand word alone is not enough: "Facebook.Muse" and "Contoso.NetflixRemote" are unrelated apps (#2568, #2893).
@@ -159,11 +163,11 @@ fn log_dir() -> PathBuf {
     PathBuf::from(winrust_common::launch::program_data_dir()).join("winrust-purge")
 }
 
-fn plan(od: bool, edge: bool, all: bool) {
+fn plan(od: bool, edge: bool, all: bool, only: Option<&Only>) {
     println!("{}", t!("Пробный прогон: ничего не удаляется. --apply УДАЛЯЕТ НАВСЕГДА (отмены нет).\n", "Dry run: nothing is removed. --apply REMOVES it FOR GOOD (no undo).\n", ar: "التشغيل التجريبي: لا يُزال شيء. و--apply يزيله نهائيًا (بلا تراجع).\n", ja: "確認のみ: 何も削除されません。--apply で完全に削除されます (元に戻せません)。\n", pt: "Simulação: nada é removido. --apply REMOVE DEFINITIVAMENTE (não há como desfazer).\n", zh: "试运行：不会移除任何内容。--apply 会永久移除（无法撤销）。\n", es: "Simulación: no se quita nada. --apply lo QUITA PARA SIEMPRE (sin deshacer).\n", de: "Testlauf: Es wird nichts entfernt. --apply ENTFERNT ES DAUERHAFT (kein Rückgängigmachen).\n", fr: "Simulation : rien n’est supprimé. --apply SUPPRIME DÉFINITIVEMENT (sans possibilité d’annulation).\n", tr: "Deneme: hiçbir şey kaldırılmaz. --apply uygulamaları KALICI OLARAK SİLER (geri alınamaz).\n", tw: "試執行：不會移除任何項目。--apply 將永久移除（無法復原）。\n", uk: "Пробний прогін: нічого не видаляється. --apply ВИДАЛЯЄ НАЗАВЖДИ (скасувати неможливо).\n", pl: "Próba na sucho: nic nie jest usuwane. --apply USUWA to NA STAŁE (bez cofnięcia).\n"));
     match found() {
         Ok(items) => {
-            let (items, stay) = split(items, all);
+            let (items, stay) = chosen(items, all, only);
             for i in &items {
                 match i {
                     Item::Appx { name, .. } => println!("{}", tf!("  приложение (установлено)  {name}", "  app (installed)    {name}", ar: "  تطبيق (مثبّت)    {name}", ja: "  アプリ (インストール済み)  {name}", pt: "  app (instalado)    {name}", zh: "  应用（已安装）    {name}", es: "  app (instalada)    {name}", de: "  App (installiert)     {name}", fr: "  application (installée)    {name}", tr: "  uygulama (yüklü)      {name}", tw: "  應用程式（已安裝）  {name}", uk: "  програма (встановлено)  {name}", pl: "  aplikacja (zainstalowana)    {name}")),
@@ -183,18 +187,18 @@ fn plan(od: bool, edge: bool, all: bool) {
         }
         Err(e) => println!("  {e}"),
     }
-    for t in TELEMETRY_TASKS.iter().filter(|t| task_exists(t)) {
-        println!("{}", tf!("  задача             {t}", "  task               {t}", ar: "  مهمة               {t}", ja: "  タスク             {t}", pt: "  tarefa             {t}", zh: "  任务               {t}", es: "  tarea              {t}", de: "  Aufgabe               {t}", fr: "  tâche              {t}", tr: "  görev                 {t}", tw: "  排程工作            {t}", uk: "  завдання           {t}", pl: "  zadanie            {t}"));
+    for t in tasks_picked(only, &task_exists) {
+        println!("{}", tf!("  задача            {t}", "  task               {t}", ar: "  مهمة               {t}", ja: "  タスク             {t}", pt: "  tarefa             {t}", zh: "  任务               {t}", es: "  tarea              {t}", de: "  Aufgabe               {t}", fr: "  tâche              {t}", tr: "  görev                 {t}", tw: "  排程工作            {t}", uk: "  завдання           {t}", pl: "  zadanie            {t}"));
     }
-    if od {
-        println!("{}", tf!("  OneDrive           {}", "  OneDrive           {}", ar: "  OneDrive           {}", ja: "  OneDrive           {}", pt: "  OneDrive           {}", zh: "  OneDrive           {}", es: "  OneDrive           {}", de: "  OneDrive              {}", tr: "  OneDrive             {}", tw: "  OneDrive            {}", uk: "  OneDrive           {}", pl: "  OneDrive           {}", onedrive_setup().map_or(t!("не найден", "not present", ar: "غير موجود", ja: "見つかりません", pt: "não encontrado", zh: "未安装", es: "no existe", de: "nicht vorhanden", fr: "absent", tr: "mevcut değil", tw: "未安裝", uk: "не знайдено", pl: "brak").to_string(), |p| p.display().to_string())));
+    if want_od(od, only) {
+        println!("{}", tf!("  OneDrive          {}", "  OneDrive           {}", ar: "  OneDrive           {}", ja: "  OneDrive           {}", pt: "  OneDrive           {}", zh: "  OneDrive           {}", es: "  OneDrive           {}", de: "  OneDrive              {}", tr: "  OneDrive             {}", tw: "  OneDrive            {}", uk: "  OneDrive           {}", pl: "  OneDrive           {}", onedrive_setup().map_or(t!("не найден", "not present", ar: "غير موجود", ja: "見つかりません", pt: "não encontrado", zh: "未安装", es: "no existe", de: "nicht vorhanden", fr: "absent", tr: "mevcut değil", tw: "未安裝", uk: "не знайдено", pl: "brak").to_string(), |p| p.display().to_string())));
     }
-    if edge {
-        println!("{}", tf!("  Edge               {}", "  Edge               {}", ar: "  Edge               {}", ja: "  Edge               {}", pt: "  Edge               {}", zh: "  Edge               {}", es: "  Edge               {}", de: "  Edge                  {}", tr: "  Edge                 {}", tw: "  Edge                {}", uk: "  Edge               {}", pl: "  Edge               {}", edge_setup().map_or(t!("не найден", "not present", ar: "غير موجود", ja: "見つかりません", pt: "não encontrado", zh: "未安装", es: "no existe", de: "nicht vorhanden", fr: "absent", tr: "mevcut değil", tw: "未安裝", uk: "не знайдено", pl: "brak").to_string(), |p| p.display().to_string())));
+    if want_edge(edge, only) {
+        println!("{}", tf!("  Edge              {}", "  Edge               {}", ar: "  Edge               {}", ja: "  Edge               {}", pt: "  Edge               {}", zh: "  Edge               {}", es: "  Edge               {}", de: "  Edge                  {}", tr: "  Edge                 {}", tw: "  Edge                {}", uk: "  Edge               {}", pl: "  Edge               {}", edge_setup().map_or(t!("не найден", "not present", ar: "غير موجود", ja: "見つかりません", pt: "não encontrado", zh: "未安装", es: "no existe", de: "nicht vorhanden", fr: "absent", tr: "mevcut değil", tw: "未安裝", uk: "не знайдено", pl: "brak").to_string(), |p| p.display().to_string())));
     }
 }
 
-fn apply(od: bool, edge: bool, all: bool) -> Result<(), String> {
+fn apply(od: bool, edge: bool, all: bool, only: Option<&Only>) -> Result<(), String> {
     let dir = log_dir();
     fs::create_dir_all(&dir).map_err(|e| tf!("{0}: {1} (нужны права администратора)", "{0}: {1} (run as admin)", ar: "{0}: {1} (شغّله كمسؤول)", ja: "{0}: {1} (管理者として実行してください)", pt: "{0}: {1} (execute como admin)", zh: "{0}: {1}（请以管理员身份运行）", es: "{0}: {1} (ejecuta como administrador)", de: "{0}: {1} (als Administrator ausführen)", fr: "{0} : {1} (exécutez en tant qu’administrateur)", tr: "{0}: {1} (yönetici olarak aç)", tw: "{0}: {1}（請以系統管理員身分執行）", uk: "{0}: {1} (потрібні права адміністратора)", pl: "{0}: {1} (uruchom jako administrator)", dir.display(), e))?;
     let mut log = fs::OpenOptions::new().create(true).append(true).open(dir.join("removed.txt")).map_err(|e| e.to_string())?;
@@ -207,23 +211,23 @@ fn apply(od: bool, edge: bool, all: bool) -> Result<(), String> {
             failed += 1;
         }
     };
-    for i in split(found()?, all).0 {
+    for i in chosen(found()?, all, only).0 {
         match i {
             Item::Appx { full, name } => did(tf!("приложение {name}", "app {name}", ar: "تطبيق {name}", ja: "アプリ {name}", pt: "app {name}", zh: "应用 {name}", es: "aplicación {name}", de: "App {name}", fr: "application {name}", tr: "uygulama {name}", tw: "應用程式 {name}", uk: "програма {name}", pl: "aplikacja {name}"), ps(&format!("Remove-AppxPackage -Package '{full}' -AllUsers -ErrorAction Stop")).0),
             Item::Prov { pkg, name } => did(tf!("подготовлено {name}", "provisioned {name}", ar: "مُجهّز {name}", ja: "プロビジョニング {name}", pt: "provisionado {name}", zh: "预置应用 {name}", es: "en imagen {name}", de: "bereitgestellt {name}", fr: "application préinstallée {name}", tr: "ön yüklü {name}", tw: "預載應用程式 {name}", uk: "підготовлено {name}", pl: "wstępnie zainstalowano {name}"), ps(&format!("Remove-AppxProvisionedPackage -Online -PackageName '{pkg}' -ErrorAction Stop")).0),
         }
     }
-    for t in TELEMETRY_TASKS.iter().filter(|t| task_exists(t)) {
-        did(tf!("задача {t}", "task {t}", ar: "مهمة {t}", ja: "タスク {t}", pt: "tarefa {t}", zh: "任务 {t}", es: "tarea {t}", de: "Aufgabe {t}", fr: "tâche {t}", tr: "görev {t}", tw: "排程工作 {t}", uk: "завдання {t}", pl: "zadanie {t}"), run("schtasks.exe", &["/Delete", "/TN", t, "/F"]).0);
+    for t in tasks_picked(only, &task_exists) {
+        did(tf!("задача{t}", "task {t}", ar: "مهمة {t}", ja: "タスク {t}", pt: "tarefa {t}", zh: "任务 {t}", es: "tarea {t}", de: "Aufgabe {t}", fr: "tâche {t}", tr: "görev {t}", tw: "排程工作 {t}", uk: "завдання {t}", pl: "zadanie {t}"), run("schtasks.exe", &["/Delete", "/TN", t, "/F"]).0);
     }
-    if od {
+    if want_od(od, only) {
         let _ = run("taskkill", &["/f", "/im", "OneDrive.exe"]);
         match onedrive_setup() {
             Some(p) => did("OneDrive".into(), run(&p.display().to_string(), &["/uninstall"]).0),
             None => println!("{}", t!("пропуск  OneDrive: не найден", "skip     OneDrive: not present", ar: "تخطٍّ     OneDrive: غير موجود", ja: "スキップ OneDrive: 見つかりません", pt: "pular    OneDrive: não encontrado", zh: "跳过     OneDrive：未安装", es: "omite    OneDrive: no existe", de: "überspr. OneDrive: nicht vorhanden", fr: "ignoré     OneDrive : absent", tr: "atla     OneDrive: mevcut değil", tw: "略過     OneDrive：未安裝", uk: "пропуск  OneDrive: не знайдено", pl: "pomiń     OneDrive: brak")),
         }
     }
-    if edge {
+    if want_edge(edge, only) {
         match edge_setup() {
             // Windows only lets Edge go outside the EU when this value exists
             Some(p) => {
@@ -242,8 +246,11 @@ fn main() {
     winrust_common::utf8_console();
     let a: Vec<String> = winrust_common::launch::args().skip(1).collect();
     let has = |f: &str| a.iter().any(|x| x == f);
-    let r = if has("--ask") {
-        plan(has("--onedrive"), has("--edge"), has("--all"));
+    let only = a.iter().position(|x| x == "--only").and_then(|i| a.get(i + 1)).map(|s| parse_only(s));
+    let r = if has("--items") {
+        items_out()
+    } else if has("--ask") {
+        plan(has("--onedrive"), has("--edge"), has("--all"), only.as_ref());
         print!("{}", t!("
 Это УДАЛИТ эти приложения НАВСЕГДА, отмены нет. Введите YES, чтобы продолжить: ", "
 This REMOVES the apps above FOR GOOD, there is no undo. Type YES to continue: ", ar: "
@@ -258,7 +265,7 @@ Bu, yukarıdaki uygulamaları TEMELLİ OLARAK KALDIRIR, geri alma yoktur. Devam 
         let _ = std::io::stdout().flush();
         let mut line = String::new();
         let _ = std::io::stdin().read_line(&mut line);
-        let r = if line.trim() == "YES" { apply(has("--onedrive"), has("--edge"), has("--all")) } else { println!("{}", t!("Ничего не удалено.", "Nothing removed.", ar: "لم يُزَل شيء.", ja: "何も削除されませんでした。", pt: "Nada foi removido.", zh: "未移除任何内容。", es: "No se quitó nada.", de: "Nichts entfernt.", fr: "Aucun élément supprimé.", tr: "Hiçbir şey kaldırılmadı.", tw: "未移除任何項目。", uk: "Нічого не видалено.", pl: "Nic nie usunięto.")); Ok(()) };
+        let r = if line.trim() == "YES" { apply(has("--onedrive"), has("--edge"), has("--all"), only.as_ref()) } else { println!("{}", t!("Ничего не удалено.", "Nothing removed.", ar: "لم يُزَل شيء.", ja: "何も削除されませんでした。", pt: "Nada foi removido.", zh: "未移除任何内容。", es: "No se quitó nada.", de: "Nichts entfernt.", fr: "Aucun élément supprimé.", tr: "Hiçbir şey kaldırılmadı.", tw: "未移除任何項目。", uk: "Нічого не видалено.", pl: "Nic nie usunięto.")); Ok(()) };
         println!("{}", t!("
 Нажмите Enter, чтобы закрыть.", "
 Press Enter to close.", ar: "
@@ -273,9 +280,9 @@ Kapatmak için Enter'a basın.", pl: "\nNaciśnij Enter, aby zamknąć."));
         let _ = std::io::stdin().read_line(&mut line);
         r
     } else if has("--apply") {
-        apply(has("--onedrive"), has("--edge"), has("--all"))
+        apply(has("--onedrive"), has("--edge"), has("--all"), only.as_ref())
     } else {
-        plan(has("--onedrive"), has("--edge"), has("--all"));
+        plan(has("--onedrive"), has("--edge"), has("--all"), only.as_ref());
         Ok(())
     };
     if let Err(e) = r {

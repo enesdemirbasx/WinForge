@@ -10,6 +10,7 @@ mod cli;
 mod history;
 mod install;
 mod notify_ui; #[allow(dead_code)] mod prefs; mod preflight; // both are read by the manager UI (1.5)
+mod recover;
 mod selection;
 mod task;
 #[allow(dead_code)] mod tx; // the journal records with it once the management UI lands (1.5)

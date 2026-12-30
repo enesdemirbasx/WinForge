@@ -33,6 +33,27 @@ pub(crate) fn shortcut(lnk: &Path, target: &Path, args: &str) -> Result<(), Stri
     .map_err(|e| format!("{}: {e}", lnk.display()))
 }
 
+/// Name of the shortcut on the user's desktop that runs `recover --yes`: the way back to a working shell when ours
+/// does not come up (M16).
+pub(crate) const RECOVERY_LNK: &str = "WinRust Recovery.lnk";
+
+/// `<desktop>\<name>` when the Desktop folder is known; None when Windows could not tell us where it is.
+pub(crate) fn desktop_lnk(desktop: &str, name: &str) -> Option<std::path::PathBuf> {
+    (!desktop.is_empty()).then(|| Path::new(desktop).join(name))
+}
+
+/// Writes the desktop recovery shortcut pointing at `exe` (the installer/launcher in Program Files).
+pub(crate) fn recovery_shortcut(desktop: &str, exe: &Path) -> Result<(), String> {
+    let lnk = desktop_lnk(desktop, RECOVERY_LNK).ok_or_else(|| "Desktop folder unknown".to_string())?;
+    shortcut(&lnk, exe, "recover --yes")
+}
+
+/// The installed exe a shortcut can call: `WinRust.exe`, else `WinRust Updater.exe`.
+pub(crate) fn installed_launcher() -> Option<std::path::PathBuf> {
+    let dir = Path::new(&winrust_common::launch::program_files_dir()).join("WinRust");
+    ["WinRust.exe", "WinRust Updater.exe"].iter().map(|n| dir.join(n)).find(|p| p.is_file())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -74,5 +95,21 @@ mod tests {
         assert_eq!(got_args, args);
         assert!(shortcut(&dir.join("no such dir").join("x.lnk"), &target, "").is_err());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn recovery_shortcut_runs_recover_yes_from_the_desktop_folder() {
+        let desktop = std::env::temp_dir().join(format!("winrust-desktop-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&desktop);
+        std::fs::create_dir_all(&desktop).unwrap();
+        let exe = desktop.join("WinRust.exe");
+        recovery_shortcut(&desktop.display().to_string(), &exe).unwrap();
+        let lnk = desktop.join(RECOVERY_LNK);
+        assert!(desktop_lnk("", RECOVERY_LNK).is_none());
+        assert_eq!(recovery_shortcut("", &exe).unwrap_err(), "Desktop folder unknown");
+        let (file, args) = read(&lnk).expect("the shell reads the recovery link back");
+        assert!(file.eq_ignore_ascii_case(&exe.display().to_string()), "{file}");
+        assert_eq!(args, "recover --yes");
+        let _ = std::fs::remove_dir_all(&desktop);
     }
 }

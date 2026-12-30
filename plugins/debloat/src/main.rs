@@ -11,56 +11,163 @@
 //   vbs        virtualization-based security and memory integrity off (opt-in: faster games, weaker protection; after a reboot)
 // debloat --status <group>...  prints on/off; exit code 0 = all applied (their undo files exist)
 //
+// One item or one category at a time (the Performance Center GUI calls these):
+// debloat --items              every item as `key<TAB>state<TAB>description` (svc:, reg:, task:, def:, hosts:block)
+// debloat --item <key> [--apply|--undo]   one item's state, or switch it on / undo only that item
+// debloat --cat <key> [--apply|--undo]    one category's state, or switch it on / undo only that category
+// debloat --values             current and wanted DWORD of every registry item
+// debloat --allowlist          domains left out of the hosts block
+// debloat --allow <domain> | --unallow <domain>   keep a blocked domain reachable / block it again
+// debloat --flush              flush the DNS resolver cache
+//
 // Only reversible things. Not touched on purpose: Windows Update, Print Spooler, Xbox/Game services, SysMain, installed apps,
 // browser updaters (a browser must patch itself quickly), Microsoft domains in hosts (Defender flags that as hijacking).
 // Side effect worth knowing: Edge shows "managed by your organization" while its two policies below are set.
 mod apply;
 mod catalog;
+mod dns;
+mod items;
+mod journal;
 mod probe;
 mod undo;
 
-use apply::{apply, plan};
-use catalog::Group;
-use probe::undo_path;
-use undo::undo;
+use apply::{apply, apply_cat, plan};
+use catalog::{Cat, Group};
+use dns::set_allowed;
+use probe::{dns_allow_path, flush_dns, journal_path, read_allowlist, undo_path};
+use undo::{undo, undo_file};
 use winrust_common::{t, tf};
+
+fn state_word(on: bool) -> &'static str {
+    if on {
+        t!("включено", "on", ar: "تشغيل", ja: "オン", pt: "ligado", zh: "开", es: "activado", de: "an", fr: "activé", tr: "açık", tw: "開啟", uk: "увімкнено", pl: "włączone")
+    } else {
+        t!("выключено", "off", ar: "إيقاف", ja: "オフ", pt: "desligado", zh: "关", es: "desactivado", de: "aus", fr: "désactivé", tr: "kapalı", tw: "關閉", uk: "вимкнено", pl: "wyłączone")
+    }
+}
+
+fn report(r: Result<(), String>, failed: &mut bool) {
+    if let Err(e) = r {
+        eprintln!("{e}");
+        *failed = true;
+    }
+}
+
+fn usage(msg: String) -> ! {
+    eprintln!("{msg}");
+    std::process::exit(2); // before anything is changed
+}
 
 fn main() {
     winrust_common::launch::trust_env();
     winrust_common::utf8_console();
     let args: Vec<String> = winrust_common::launch::args().skip(1).collect();
-    let names: Vec<&String> = args.iter().filter(|a| !a.starts_with("--")).collect();
-    let mut groups = vec![];
-    for g in &names {
-        let Some(group) = Group::parse(g) else {
-            eprintln!("{}", tf!("неизвестная группа '{g}' (updaters, defender, ntfs, dns, background, vbs)", "unknown group '{g}' (updaters, defender, ntfs, dns, background, vbs)", ar: "مجموعة غير معروفة '{g}' (updaters, defender, ntfs, dns, background, vbs)", ja: "不明なグループ '{g}' (updaters、defender、ntfs、dns、background、vbs)", pt: "grupo desconhecido '{g}' (updaters, defender, ntfs, dns, background, vbs)", zh: "未知的组 '{g}'（updaters、defender、ntfs、dns、background、vbs）", es: "grupo desconocido '{g}' (updaters, defender, ntfs, dns, background, vbs)", de: "unbekannte Gruppe '{g}' (updaters, defender, ntfs, dns, background, vbs)", fr: "groupe inconnu '{g}' (updaters, defender, ntfs, dns, background, vbs)", tr: "'{g}' grubu bilinmiyor (updaters, defender, ntfs, dns, background, vbs)", tw: "未知的群組 '{g}'（updaters、defender、ntfs、dns、background、vbs）", uk: "невідома група '{g}' (updaters, defender, ntfs, dns, background, vbs)", pl: "nieznana grupa '{g}' (updaters, defender, ntfs, dns, background, vbs)"));
-            std::process::exit(2); // before anything is changed
-        };
-        groups.push(group);
+    let (mut names, mut flags, mut item, mut cat) = (vec![], vec![], None, None);
+    let (mut allow, mut unallow) = (vec![], vec![]);
+    let mut i = 0;
+    while i < args.len() {
+        let a = args[i].as_str();
+        match a {
+            "--item" | "--cat" | "--allow" | "--unallow" => {
+                let Some(v) = args.get(i + 1) else {
+                    usage(tf!("для {a} нужно значение", "{a} needs a value", ar: "{a} يحتاج إلى قيمة", ja: "{a} には値が必要です", pt: "{a} precisa de um valor", zh: "{a} 需要一个值", es: "{a} necesita un valor", de: "{a} braucht einen Wert", fr: "{a} attend une valeur", tr: "{a} bir değer gerektirir", tw: "{a} 需要一個值", uk: "{a} потребує значення", pl: "{a} wymaga wartości"));
+                };
+                match a {
+                    "--item" => item = Some(v.clone()),
+                    "--cat" => cat = Some(v.clone()),
+                    "--allow" => allow.push(v.clone()),
+                    _ => unallow.push(v.clone()),
+                }
+                i += 2;
+            }
+            "--apply" | "--undo" | "--status" | "--items" | "--values" | "--flush" | "--allowlist" => {
+                flags.push(a.to_string());
+                i += 1;
+            }
+            _ if a.starts_with("--") => usage(tf!("неизвестный параметр '{a}'", "unknown option '{a}'", ar: "خيار غير معروف '{a}'", ja: "不明なオプション '{a}'", pt: "opção desconhecida '{a}'", zh: "未知的选项 '{a}'", es: "opción desconocida '{a}'", de: "unbekannte Option '{a}'", fr: "option inconnue '{a}'", tr: "bilinmeyen seçenek '{a}'", tw: "未知的選項 '{a}'", uk: "невідомий параметр '{a}'", pl: "nieznana opcja '{a}'")),
+            _ => {
+                names.push(a.to_string());
+                i += 1;
+            }
+        }
     }
-    if groups.is_empty() {
-        groups.push(Group::Base);
-    }
-    let has = |f: &str| args.iter().any(|a| a == f);
+    let has = |f: &str| flags.iter().any(|x| x == f);
     let mut failed = false;
-    for (i, &group) in groups.iter().enumerate() {
-        let r = if has("--status") {
-            let on = undo_path(group).is_file();
-            let state = if on { t!("включено", "on", ar: "تشغيل", ja: "オン", pt: "ligado", zh: "开", es: "activado", de: "an", fr: "activé", tr: "açık", tw: "開啟", uk: "увімкнено", pl: "włączone") } else { t!("выключено", "off", ar: "إيقاف", ja: "オフ", pt: "desligado", zh: "关", es: "desactivado", de: "aus", fr: "désactivé", tr: "kapalı", tw: "關閉", uk: "вимкнено", pl: "wyłączone") };
-            println!("{}{state}", if groups.len() > 1 { format!("{}: ", names[i]) } else { String::new() });
-            failed |= !on;
-            Ok(())
-        } else if has("--apply") {
-            apply(group)
-        } else if has("--undo") {
-            undo(group)
-        } else {
-            plan(group);
-            Ok(())
+
+    let standalone = has("--items") || has("--values") || has("--flush") || has("--allowlist") || !allow.is_empty() || !unallow.is_empty();
+    if standalone {
+        if has("--items") {
+            print!("{}", items::list());
+        }
+        if has("--values") {
+            print!("{}", items::values());
+        }
+        if has("--flush") {
+            flush_dns();
+        }
+        if has("--allowlist") {
+            for d in read_allowlist(&dns_allow_path()) {
+                println!("{d}");
+            }
+        }
+        for d in &allow {
+            report(set_allowed(d, true), &mut failed);
+        }
+        for d in &unallow {
+            report(set_allowed(d, false), &mut failed);
+        }
+    } else if item.is_some() && cat.is_some() {
+        usage(t!("элемент и категория не могут использоваться вместе", "item and category cannot be used together", ar: "لا يمكن استخدام العنصر والفئة معًا", ja: "項目とカテゴリは同時に指定できません", pt: "item e categoria não podem ser usados juntos", zh: "项目和类别不能同时使用", es: "elemento y categoría no pueden usarse juntos", de: "Element und Kategorie können nicht zusammen verwendet werden", fr: "un élément et une catégorie ne peuvent pas être utilisés ensemble", tr: "öğe ve kategori birlikte kullanılamaz", tw: "項目與類別不能同時使用", uk: "елемент і категорія не можуть використовуватися разом", pl: "elementu i kategorii nie można użyć razem").into());
+    } else if let Some(key) = &item {
+        let Some(t) = items::parse(key) else {
+            usage(tf!("неизвестный элемент '{key}'", "unknown item '{key}'", ar: "عنصر غير معروف '{key}'", ja: "不明な項目 '{key}'", pt: "item desconhecido '{key}'", zh: "未知的项目 '{key}'", es: "elemento desconocido '{key}'", de: "unbekanntes Element '{key}'", fr: "élément inconnu '{key}'", tr: "bilinmeyen öğe '{key}'", tw: "未知的項目 '{key}'", uk: "невідомий елемент '{key}'", pl: "nieznany element '{key}'"));
         };
-        if let Err(e) = r {
-            eprintln!("{e}");
-            failed = true;
+        if has("--apply") {
+            report(items::apply(&t), &mut failed);
+        } else if has("--undo") {
+            report(items::undo(&t), &mut failed);
+        } else {
+            println!("{}\t{}", t.key(), items::state(&t));
+        }
+    } else if let Some(key) = &cat {
+        let Some(c) = Cat::parse(key) else {
+            usage(tf!("неизвестная категория '{key}'", "unknown category '{key}'", ar: "فئة غير معروفة '{key}'", ja: "不明なカテゴリ '{key}'", pt: "categoria desconhecida '{key}'", zh: "未知的类别 '{key}'", es: "categoría desconocida '{key}'", de: "unbekannte Kategorie '{key}'", fr: "catégorie inconnue '{key}'", tr: "bilinmeyen kategori '{key}'", tw: "未知的類別 '{key}'", uk: "невідома категорія '{key}'", pl: "nieznana kategoria '{key}'"));
+        };
+        if has("--apply") {
+            report(apply_cat(c), &mut failed);
+        } else if has("--undo") {
+            report(undo_file(&journal_path(c.file())), &mut failed);
+        } else {
+            let on = journal_path(c.file()).is_file();
+            println!("{}\t{}", c.key(), state_word(on));
+            failed |= !on;
+        }
+    } else {
+        let mut groups = vec![];
+        for g in &names {
+            let Some(group) = Group::parse(g) else {
+                usage(tf!("неизвестная группа '{g}' (updaters, defender, ntfs, dns, background, vbs)", "unknown group '{g}' (updaters, defender, ntfs, dns, background, vbs)", ar: "مجموعة غير معروفة '{g}' (updaters, defender, ntfs, dns, background, vbs)", ja: "不明なグループ '{g}' (updaters、defender、ntfs、dns、background、vbs)", pt: "grupo desconhecido '{g}' (updaters, defender, ntfs, dns, background, vbs)", zh: "未知的组 '{g}'（updaters、defender、ntfs、dns、background、vbs）", es: "grupo desconocido '{g}' (updaters, defender, ntfs, dns, background, vbs)", de: "unbekannte Gruppe '{g}' (updaters, defender, ntfs, dns, background, vbs)", fr: "groupe inconnu '{g}' (updaters, defender, ntfs, dns, background, vbs)", tr: "'{g}' grubu bilinmiyor (updaters, defender, ntfs, dns, background, vbs)", tw: "未知的群組 '{g}'（updaters、defender、ntfs、dns、background、vbs）", uk: "невідома група '{g}' (updaters, defender, ntfs, dns, background, vbs)", pl: "nieznana grupa '{g}' (updaters, defender, ntfs, dns, background, vbs)"));
+            };
+            groups.push(group);
+        }
+        if groups.is_empty() {
+            groups.push(Group::Base);
+        }
+        for (i, &group) in groups.iter().enumerate() {
+            let r = if has("--status") {
+                let on = undo_path(group).is_file();
+                println!("{}{}", if groups.len() > 1 { format!("{}: ", names[i]) } else { String::new() }, state_word(on));
+                failed |= !on;
+                Ok(())
+            } else if has("--apply") {
+                apply(group)
+            } else if has("--undo") {
+                undo(group)
+            } else {
+                plan(group);
+                Ok(())
+            };
+            report(r, &mut failed);
         }
     }
     std::process::exit(failed as i32);

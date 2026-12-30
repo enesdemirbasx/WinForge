@@ -160,7 +160,15 @@ pub(crate) fn restore_entry(entry: UndoEntry<'_>) -> bool {
     }
 }
 
-pub(crate) fn undo_journal(path: &Path, read: io::Result<String>, mut restore: impl FnMut(UndoEntry<'_>) -> bool) -> Result<(), String> {
+/// Replays the entries `pick` chooses, newest first. With `whole` the file is removed afterwards and the summary is
+/// printed; otherwise the chosen lines are dropped and the rest of the file is kept in its original order.
+fn undo_selected(
+    path: &Path,
+    read: io::Result<String>,
+    pick: impl Fn(&UndoEntry<'_>) -> bool,
+    mut restore: impl FnMut(UndoEntry<'_>) -> bool,
+    whole: bool,
+) -> Result<(), String> {
     let text = match read {
         Ok(text) => text,
         Err(error) if error.kind() == io::ErrorKind::NotFound => {
@@ -170,17 +178,31 @@ pub(crate) fn undo_journal(path: &Path, read: io::Result<String>, mut restore: i
         Err(error) => return Err(tf!("Не удалось прочитать файл отмены {}: {error}", "Could not read undo file {}: {error}", ar: "تعذر قراءة ملف التراجع {}: {error}", ja: "元に戻すファイル {} を読み取れませんでした: {error}", pt: "Não foi possível ler o arquivo de desfazer {}: {error}", zh: "无法读取撤销文件 {}：{error}", es: "No se pudo leer el archivo para deshacer {}: {error}", de: "Rückgängig-Datei {} konnte nicht gelesen werden: {error}", fr: "Impossible de lire le fichier d’annulation {} : {error}", tr: "{} geri alma dosyası okunamadı: {error}", tw: "無法讀取還原檔案 {}：{error}", uk: "Не вдалося прочитати файл скасування {}: {error}", pl: "Nie można odczytać pliku wycofania {}: {error}", path.display())),
     };
     let invalid = |line| tf!("Неверная строка {line} в файле отмены {}; файл сохранён", "Invalid line {line} in undo file {}; the file was kept", ar: "سطر غير صالح {line} في ملف التراجع {}؛ تم الاحتفاظ بالملف", ja: "元に戻すファイル {} の {line} 行目が無効です。ファイルは保持されました", pt: "Linha {line} inválida no arquivo de desfazer {}; o arquivo foi mantido", zh: "撤销文件 {} 的第 {line} 行无效，文件已保留", es: "Línea {line} no válida en el archivo para deshacer {}; el archivo se conservó", de: "Ungültige Zeile {line} in der Rückgängig-Datei {}; die Datei wurde beibehalten", fr: "Ligne {line} invalide dans le fichier d’annulation {} ; le fichier a été conservé", tr: "Geri alma dosyasında geçersiz satır {line}: {}; dosya korundu", tw: "還原檔案 {} 的第 {line} 行無效；檔案已保留", uk: "Неправильний рядок {line} у файлі скасування {}; файл збережено", pl: "Nieprawidłowy wiersz {line} w pliku wycofania {}; plik zachowano", path.display());
-    let entries: Vec<_> = text.lines().enumerate().map(|(index, line)| {
-        parse_undo_line(line).map(|entry| (line, entry)).ok_or_else(|| invalid(index + 1))
-    }).collect::<Result<_, _>>()?;
+    let lines: Vec<&str> = text.lines().collect();
+    for (index, line) in lines.iter().enumerate() {
+        if parse_undo_line(line).is_none() {
+            return Err(invalid(index + 1));
+        }
+    }
     // The writer terminates each record before applying its change. A torn final record can still look valid.
     if !text.is_empty() && !text.ends_with('\n') {
-        return Err(invalid(entries.len()));
+        return Err(invalid(lines.len()));
+    }
+    let selected: Vec<usize> = lines
+        .iter()
+        .enumerate()
+        .filter(|(_, line)| parse_undo_line(line).is_some_and(|entry| pick(&entry)))
+        .map(|(index, _)| index)
+        .collect();
+    if selected.is_empty() && !whole {
+        return Ok(());
     }
 
     let mut failed = 0;
     // The first entry for each item holds the original value, so play later entries back first.
-    for (line, entry) in entries.into_iter().rev() {
+    for &index in selected.iter().rev() {
+        let line = lines[index];
+        let entry = parse_undo_line(line).expect("validated above");
         let ok = restore(entry);
         failed += !ok as u32;
         println!("{}", tf!("{0}  {1}", "{0}  {1}", ar: "{0}  {1}", ja: "{0}  {1}", pt: "{0}  {1}", zh: "{0}  {1}", es: "{0}  {1}", tw: "{0}  {1}", uk: "{0}  {1}", pl: "{0}  {1}", restored(ok), line));
@@ -188,13 +210,33 @@ pub(crate) fn undo_journal(path: &Path, read: io::Result<String>, mut restore: i
     if failed > 0 {
         return Err(tf!("{failed} элемент(ов) не восстановлено; файл отмены сохранён в {}", "{failed} item(s) not restored; the undo file is kept at {}", ar: "لم تُستعد {failed} عنصر(ات)؛ يُحتفظ بملف التراجع في {}", ja: "{failed} 件を元に戻せませんでした。元に戻すファイルは {} に残っています", pt: "{failed} item(ns) não restaurado(s); o arquivo de desfazer foi mantido em {}", zh: "{failed} 项未能恢复；撤销文件保留在 {}", es: "{failed} elemento(s) sin restaurar; el archivo para deshacer se conserva en {}", de: "{failed} Element(e) nicht wiederhergestellt; die Rückgängig-Datei bleibt unter {} erhalten", fr: "{failed} élément(s) non restauré(s) ; le fichier d’annulation est conservé dans {}", tr: "{failed} öğe geri yüklenemedi; geri alma dosyası burada: {}", tw: "{failed} 個項目未能還原；還原檔案已保留於 {}", uk: "{failed} ел. не відновлено; файл скасування збережено в {}", pl: "Nie przywrócono elementów: {failed}; plik wycofania zachowano w {}", path.display()));
     }
-    fs::remove_file(path).map_err(|e| e.to_string())?;
-    println!("{}", t!("\nВсё восстановлено (службы снова запустятся после перезагрузки или вручную).", "\nRestored (services start again after a reboot or by hand).", ar: "\nتمت الاستعادة (تبدأ الخدمات مجددًا بعد إعادة التشغيل أو يدويًا).", ja: "\n復元しました (サービスは再起動後、または手動で再び開始されます)。", pt: "\nRestaurado (os serviços voltam a iniciar após reiniciar ou manualmente).", zh: "\n已恢复（服务会在重启后或手动启动时重新运行）。", es: "\nRestaurado (los servicios vuelven a iniciarse tras reiniciar o a mano).", de: "\nWiederhergestellt (Dienste starten nach einem Neustart oder von Hand wieder).", fr: "\nRestauré (les services redémarreront après un redémarrage ou manuellement).", tr: "\nGeri yüklendi (hizmetler yeniden başlatınca veya elle çalışır).", tw: "\n已全部還原（服務將在重新啟動或手動啟動後再次執行）。", uk: "\nУсе відновлено (служби знову запустяться після перезавантаження або вручну).", pl: "\nPrzywrócono (usługi uruchomią się ponownie po ponownym uruchomieniu lub ręcznie)."));
+    let keep: Vec<&str> = lines.iter().enumerate().filter(|(index, _)| !selected.contains(index)).map(|(_, line)| *line).collect();
+    if keep.is_empty() {
+        fs::remove_file(path).map_err(|e| e.to_string())?;
+    } else {
+        fs::write(path, format!("{}\n", keep.join("\n"))).map_err(|e| e.to_string())?;
+    }
+    if whole {
+        println!("{}", t!("\nВсё восстановлено (службы снова запустятся после перезагрузки или вручную).", "\nRestored (services start again after a reboot or by hand).", ar: "\nتمت الاستعادة (تبدأ الخدمات مجددًا بعد إعادة التشغيل أو يدويًا).", ja: "\n復元しました (サービスは再起動後、または手動で再び開始されます)。", pt: "\nRestaurado (os serviços voltam a iniciar após reiniciar ou manualmente).", zh: "\n已恢复（服务会在重启后或手动启动时重新运行）。", es: "\nRestaurado (los servicios vuelven a iniciarse tras reiniciar o a mano).", de: "\nWiederhergestellt (Dienste starten nach einem Neustart oder von Hand wieder).", fr: "\nRestauré (les services redémarreront après un redémarrage ou manuellement).", tr: "\nGeri yüklendi (hizmetler yeniden başlatınca veya elle çalışır).", tw: "\n已全部還原（服務將在重新啟動或手動啟動後再次執行）。", uk: "\nУсе відновлено (служби знову запустяться після перезавантаження або вручну).", pl: "\nPrzywrócono (usługi uruchomią się ponownie po ponownym uruchomieniu lub ręcznie)."));
+    }
     Ok(())
 }
 
+pub(crate) fn undo_journal(path: &Path, read: io::Result<String>, restore: impl FnMut(UndoEntry<'_>) -> bool) -> Result<(), String> {
+    undo_selected(path, read, |_| true, restore, true)
+}
+
+/// Undoes everything in one undo file.
+pub(crate) fn undo_file(path: &Path) -> Result<(), String> {
+    undo_journal(path, fs::read_to_string(path), restore_entry)
+}
+
+/// Undoes only the entries `pick` chooses, keeping the other entries in the file.
+pub(crate) fn undo_item(path: &Path, pick: impl Fn(&UndoEntry<'_>) -> bool) -> Result<(), String> {
+    undo_selected(path, fs::read_to_string(path), pick, restore_entry, false)
+}
+
 pub(crate) fn undo(g: Group) -> Result<(), String> {
-    let path = undo_path(g);
-    undo_journal(&path, fs::read_to_string(&path), restore_entry)
+    undo_file(&undo_path(g))
 }
 

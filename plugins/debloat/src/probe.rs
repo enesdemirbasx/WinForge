@@ -1,4 +1,4 @@
-use crate::catalog::{BLOCK, Group, HOSTS_BEGIN, HOSTS_END};
+use crate::catalog::{BLOCK, DEF_PROCS, Group, HOSTS_BEGIN, HOSTS_END};
 use std::{
     env,
     fs,
@@ -52,8 +52,42 @@ pub(crate) fn reg_set(key: &str, value: &str, data: u32) -> bool {
     reg::set_dword(&reg::user_path(key), value, data)
 }
 
+pub(crate) fn journal_path(file: &str) -> PathBuf {
+    PathBuf::from(env::var("ProgramData").unwrap_or_else(|_| r"C:\ProgramData".into())).join("winrust-debloat").join(file)
+}
+
 pub(crate) fn undo_path(g: Group) -> PathBuf {
-    PathBuf::from(env::var("ProgramData").unwrap_or_else(|_| r"C:\ProgramData".into())).join("winrust-debloat").join(g.file())
+    journal_path(g.file())
+}
+
+/// Domains the person chose to keep reachable: left out of the hosts block until removed from here.
+pub(crate) fn dns_allow_path() -> PathBuf {
+    journal_path("dns-allow.txt")
+}
+
+/// Domain names, lower case, no blanks, sorted and unique.
+pub(crate) fn parse_allowlist(text: &str) -> Vec<String> {
+    let mut v: Vec<String> = text.lines().map(|l| l.trim().to_lowercase()).filter(|l| !l.is_empty()).collect();
+    v.sort();
+    v.dedup();
+    v
+}
+
+pub(crate) fn read_allowlist(path: &Path) -> Vec<String> {
+    fs::read_to_string(path).map(|t| parse_allowlist(&t)).unwrap_or_default()
+}
+
+pub(crate) fn write_allowlist(path: &Path, list: &[String]) -> io::Result<()> {
+    if list.is_empty() {
+        return match fs::remove_file(path) {
+            Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e),
+            _ => Ok(()),
+        };
+    }
+    if let Some(dir) = path.parent() {
+        fs::create_dir_all(dir)?;
+    }
+    fs::write(path, format!("{}\n", list.join("\n")))
 }
 
 pub(crate) fn hosts_path() -> PathBuf {
@@ -92,27 +126,71 @@ pub(crate) fn has_winget() -> bool {
     run("where.exe", &["winget"]).0
 }
 
-/// Folders where a build or a game reads thousands of files: caches of cargo, rustup, npm, pip, NuGet, and game libraries.
-pub(crate) fn defender_paths() -> Vec<String> {
-    let mut v = vec![];
+/// One Defender exclusion the GUI can switch on its own: `kind` is `path` or `proc`, `key` is one of `DEF_KEYS`.
+pub(crate) struct DefItem {
+    pub(crate) key: &'static str,
+    pub(crate) kind: &'static str,
+    pub(crate) values: Vec<String>,
+}
+
+pub(crate) const DEF_KEYS: &[&str] = &["cargo", "rustup", "nuget", "gradle", "m2", "npm", "pip", "yarn", "pnpm", "epic", "steam", "cargo.exe", "rustc.exe"];
+
+/// Every folder and process debloat knows about, with a short key, whether or not the folder exists on this PC.
+fn raw_defender_paths() -> Vec<(&'static str, String)> {
+    let mut v: Vec<(&'static str, String)> = vec![];
     if let Some(home) = env::var_os("USERPROFILE").map(PathBuf::from) {
-        for d in [".cargo", ".rustup", r".nuget\packages", r".gradle\caches", r".m2\repository"] {
-            v.push(home.join(d));
+        for (k, d) in [("cargo", ".cargo"), ("rustup", ".rustup"), ("nuget", r".nuget\packages"), ("gradle", r".gradle\caches"), ("m2", r".m2\repository")] {
+            v.push((k, home.join(d).display().to_string()));
         }
     }
     if let Some(la) = env::var_os("LOCALAPPDATA").map(PathBuf::from) {
-        v.push(la.join("npm-cache"));
-        v.push(la.join(r"pip\cache"));
-        v.push(la.join(r"Yarn\Cache"));
-        v.push(la.join(r"pnpm\store"));
+        for (k, d) in [("npm", "npm-cache"), ("pip", r"pip\cache"), ("yarn", r"Yarn\Cache"), ("pnpm", r"pnpm\store")] {
+            v.push((k, la.join(d).display().to_string()));
+        }
     }
     if let Some(pf) = env::var_os("ProgramFiles").map(PathBuf::from) {
-        v.push(pf.join("Epic Games"));
+        v.push(("epic", pf.join("Epic Games").display().to_string()));
     }
-    v.extend(steam_libraries());
+    for l in steam_libraries() {
+        v.push(("steam", l.display().to_string()));
+    }
     // SteamPath is stored with forward slashes and in lower case: one spelling per folder
+    v.into_iter().map(|(k, p)| (k, p.replace('/', "\\"))).collect()
+}
+
+/// Folders where a build or a game reads thousands of files that exist here (one item per cache), plus the build processes.
+pub(crate) fn defender_items() -> Vec<DefItem> {
     let mut seen = std::collections::HashSet::new();
-    v.into_iter().filter(|p| p.is_dir()).map(|p| p.display().to_string().replace('/', "\\")).filter(|p| seen.insert(p.to_lowercase())).collect()
+    let mut items: Vec<DefItem> = vec![];
+    for (key, path) in raw_defender_paths() {
+        if !Path::new(&path).is_dir() || !seen.insert(path.to_lowercase()) {
+            continue;
+        }
+        match items.iter_mut().find(|i| i.key == key) {
+            Some(i) => i.values.push(path),
+            None => items.push(DefItem { key, kind: "path", values: vec![path] }),
+        }
+    }
+    for p in DEF_PROCS {
+        items.push(DefItem { key: p, kind: "proc", values: vec![p.to_string()] });
+    }
+    items
+}
+
+/// Every value of one item, whether or not the folder exists now: an undo file may hold one from an earlier run.
+pub(crate) fn defender_item_values(key: &str) -> Vec<String> {
+    if let Some(proc) = DEF_PROCS.iter().find(|p| p.eq_ignore_ascii_case(key)) {
+        return vec![proc.to_string()];
+    }
+    raw_defender_paths().into_iter().filter(|(k, _)| k.eq_ignore_ascii_case(key)).map(|(_, p)| p).collect()
+}
+
+pub(crate) fn defender_paths() -> Vec<String> {
+    defender_items().into_iter().filter(|i| i.kind == "path").flat_map(|i| i.values).collect()
+}
+
+pub(crate) fn flush_dns() {
+    let _ = run("ipconfig.exe", &["/flushdns"]);
 }
 
 pub(crate) fn steam_libraries() -> Vec<PathBuf> {
@@ -161,12 +239,17 @@ pub(crate) fn write_hosts(path: &Path, text: &str) -> io::Result<()> {
     done
 }
 
-pub(crate) fn hosts_block() -> String {
+pub(crate) fn hosts_block_for(allow: &[String]) -> String {
     let mut s = format!("{HOSTS_BEGIN}\r\n");
-    for d in BLOCK {
+    for d in BLOCK.iter().filter(|d| !allow.iter().any(|a| a.eq_ignore_ascii_case(d))) {
         s += &format!("0.0.0.0 {d}\r\n");
     }
     s + HOSTS_END + "\r\n"
+}
+
+#[cfg(test)]
+pub(crate) fn hosts_block() -> String {
+    hosts_block_for(&[])
 }
 
 /// The hosts text without our block (and without the empty line we put before it).

@@ -1,16 +1,16 @@
 # WinRust Ultimate — Çalışma Durumu
 
 > Bu dosya mevcut geliştirme durumunun anlık görüntüsüdür. Tamamlanmayan işler tamamlandı olarak gösterilmez.
-> Son güncelleme: 2026-12-30 · Son kayıt (commit): `76777e99` · Dal: `work/w0-m0`
+> Son güncelleme: 2026-12-30 · Son kayıt (commit): `a4c81284` + M7 · Dal: `work/w0-m0`
 
 ## 1. Özet
 
 | Alan | Durum |
 |---|---|
 | Hedef | HuhDept/WinRust v0.9.0 eşdeğeri + M0–M21 "Ultimate" masaüstü ekosistemi |
-| Aktif milestone | **2.5 Performans Merkezi UI** (kodlandı, test yeşil, `a4c81284`) → **2.4 kalan kalemler** |
+| Aktif milestone | **2.5 Performans Merkezi UI** + **M7 tetikleyici** (test yeşil) → **2.4 kalan kalemler** |
 | Son yeşil derleme ve test | `rtaskmgr-win32` clippy temiz, **209 geçti / 0 başarısız / 2 yok sayıldı**; `debloat` clippy temiz, 27/27 test; ADR 0 ihlal, çeviri 0 hata |
-| Çalışma ağacı | Temiz (2.5 kaydı `a4c81284`) |
+| Çalışma ağacı | M7 tetikleyici değişiklikleri (kayıt sonrası temiz) |
 
 ## 2. Tamamlanan Milestone'lar
 
@@ -45,7 +45,7 @@ Kod yazıldı ve test edildi (209/209 test, clippy temiz); kayıt `a4c81284`.
 - `app/{clicks,actions,mouse,menus,row_actions}.rs` Center dalları: Measure seçili satır gerektirmez; profil Apply'da eylemlerde `EXPLICIT_ONLY` (`defender`, `vbs`) varsa 13 dilli açık onay; Revert tüm açık boost eylemlerini kapatıp `Default` kaydeder; başarıda "Готово" / hatada hata toast'ı.
 - Satır menüsü: optimizasyon satırı → Aç/Kapat; profil → Uygula/Geri al; metrik → Ölç.
 - `draw/table.rs` initial-frame testi Center'ın başlık, `sys:cpu`, `prof:default` satırlarını ürettiğini doğrular.
-- **Eklenmeyen**: Tetikleyici (M7) satırı — periyodik çalıştırıcı yok, yanıltıcı olmasın diye sonraki işe bırakıldı.
+- **M7 tetikleyici (bu oturumda eklendi)**: `prof_rows` sonuna `trig:auto` satırı (13 dil; durum Açık/Kapalı, açıklamada yalnız listedeki oyun + batarya, varsayılan kapalı); satır menüsünde Etkinleştir / Devre dışı bırak (`Act::CenterTriggerOn/Off`); açarken 13 dilli onay (`self.confirm`); `center::act::set_triggers`, `trigger_check(names, is_admin)` (varsayılan kapalı, `trigger::decide`, yalnız `GAME_EXES` + pil, farklı profilde arka plan thread'de `apply_profile`, `TRIGGER_BUSY` çakışma kilidi, sonuç `take_notes` ile toast); `app/keyboard.rs::ticked` her tikte `trigger_check` çağırır ve notları toast'a ekler. Varsayılan ayar dosyasında `triggers.enabled = false` olduğu için kullanıcı açmadan hiçbir şey çalışmaz.
 
 ## 4. Eksik Özellikler
 
@@ -73,6 +73,8 @@ Kod yazıldı ve test edildi (209/209 test, clippy temiz); kayıt `a4c81284`.
 
 ## 5. Değiştirilen Dosyalar
 
+M7 kapsamı: `src/center/{act,mod}.rs`, `src/app/{mod,actions,menus,row_actions,keyboard}.rs`.
+
 2.5 kapsamı (rtaskmgr-win32, `a4c81284`): yeni `src/center/{mod,meta,act}.rs`; değişen `src/boost/mod.rs`, `src/main.rs`, `src/model/{mod,build,rows}.rs`, `src/app/{mod,actions,clicks,menus,mouse,row_actions}.rs`, `src/draw/table.rs`. Bu dosya (`docs/WORK_STATE.md`) güncellendi.
 
 2.4 Commit A kapsamı (`plugins/debloat/` altında): `probe.rs`, `dns.rs`, `items.rs`, `main.rs`, `catalog.rs`, `journal.rs`, `undo.rs`, `apply.rs`.
@@ -83,7 +85,7 @@ Bu dosya: `docs/WORK_STATE.md` (yeni).
 ## 6. Son Başarılı Derleme ve Test Sonuçları
 
 - Son yeşil derleme: `rtaskmgr-win32` (clippy + test).
-- `rtaskmgr-win32` (2.5 sonrası): `cargo clippy -j 4 -p rtaskmgr-win32 --tests` 0 uyarı/0 hata; `cargo test -j 4 -p rtaskmgr-win32` → **209 geçti / 0 başarısız / 2 yok sayıldı**.
+- `rtaskmgr-win32` (M7 sonrası, 2.5 dahil): `cargo clippy -j 4 -p rtaskmgr-win32 --tests` 0 uyarı/0 hata; `cargo test -j 4 -p rtaskmgr-win32` → **209 geçti / 0 başarısız / 2 yok sayıldı**.
 - `debloat`: `cargo clippy -j 4 -p <paket> --tests` temiz; `cargo test -j 4 -p <paket>` → **27/27 geçti**.
 - `python -X utf8 scripts/check-adr-lines.py` → 0 ihlal.
 - `python -X utf8 scripts/check-zh-tw.py` → 0 hata.
@@ -97,9 +99,9 @@ Bu dosya: `docs/WORK_STATE.md` (yeni).
 
 ## 8. Bir Sonraki Yapılacak Üç Somut İşlem
 
-1. M7 tetikleyici satırı + periyodik çalıştırıcı: `profile::load().triggers` ve `trigger::decide` ile yalnız gerçek oyun/batarya tespitinde profil değişimi; varsayılan kapalı, Center'da aç/kapa satırı.
-2. 2.4 kalan kalemleri: DNS preset/custom, Purge öğe seçimi + dry-run + açık onay, Startup Manager genişletme, What's Slow yalnız ölçülebilenler, item-level kontroller (M6 §9.1–9.15).
-3. Rapor/ilerleme: kalan milestone'lar (M16–M21) ve sonda `git push mine work/w0-m0`.
+1. 2.4 kalan kalemleri: DNS preset/custom, Purge öğe seçimi + dry-run + açık onay, Startup Manager genişletme, What's Slow yalnız ölçülebilenler, item-level kontroller (M6 §9.1–9.15).
+2. M16–M21 kalan milestone'lar (rollback/recover, GUI-only, gerçek Windows testleri, tek EXE, raporlar).
+3. Sonda `git push mine work/w0-m0`.
 
 ---
 

@@ -174,6 +174,8 @@ pub enum Act {
     CenterApply,
     CenterRevert,
     CenterMeasure,
+    CenterTriggerOn,
+    CenterTriggerOff,
     Export,
     SetTheme(u8),
     ToggleTray,

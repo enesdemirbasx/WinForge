@@ -249,6 +249,9 @@ impl App {
         self.update_tray_meter();
         notes.extend(crate::boost::take_done()); // фоновые действия страницы «Ускорение»
         notes.extend(crate::restart::take_failed());
+        let names: Vec<String> = self.data.borrow().procs.iter().map(|p| p.name.clone()).collect();
+        crate::center::act::trigger_check(&names, self.data.borrow().is_admin);
+        notes.extend(crate::center::act::take_notes());
         if !notes.is_empty() {
             let msg = notes.join("; ");
             self.toast(&msg);

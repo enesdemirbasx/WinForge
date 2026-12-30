@@ -42,7 +42,7 @@ Durum sınıfları (talimat §24):
 | Wallpaper | Var | Var: Wallpaper Manager, Wallpaper Engine video abonelikleri (config.json + `-control openWallpaper`), kişisel video duvar kâğıdı (`rs-wallpaper`), hız/ses, oyunda duraklatma, per-monitor | ✅ birim, ⬜ canlı oynatma | Tamamlandı, canlı sistem testi eksik |
 | Spotify Integration | Var | Var (parçacık + sözler `rusty-lyrics`) | ✅ 42+ birim, ⬜ canlı | Tamamlandı, canlı sistem testi eksik |
 | Antigravity status | İstenen (M14) | **Yok**: Google Antigravity'nin belgelenmiş bir durum/hook arayüzü yok; sahte bir entegrasyon konulmadı | — | Desteklenmiyor (gerekçe aşağıda) |
-| Dosya etiketleri (tek tek dosya) | Kısmi (klasör renk etiketleri var) | Klasör renk etiketleri var (`labels.rs`); tek tek dosya etiketi yok | ✅ klasör etiketleri | Kısmen tamamlandı |
+| Dosya etiketleri (tek tek dosya) | Kısmi (klasör renk etiketleri var) | Var: klasör ve dosya renk etiketleri (`labels.rs`, 7 renk, aynı `folder-labels.txt`); dosya satırında ad etiket renginde, ikon görünümünde köşe noktası, menüde "Renk etiketi"; dosyalar sol pane "Favorites"e girmez | ✅ birim (`labels` 4 test) | Tamamlandı, canlı sistem testi eksik |
 | Sistem yönetimi: Startup/Boot/What's Slow | Var | Var (Logon/Boot Tasks, üçüncü taraf servisler, boot gecikmeleri, DPC/kesinti/yanıt vermeyen pencere) | ✅ birim | Tamamlandı, canlı sistem testi eksik |
 | Sistem kurtarma (M16) | Kısmi | Var: `recover --yes`, Center Recovery satırı, rapor dosyası, masaüstü `WinRust Recovery.lnk`, `ensure_explorer_shell` | ✅ birim (`recover_rules`), ⬜ VM kurtarma senaryosu | Tamamlandı, canlı sistem testi eksik |
 | Tek EXE kurulum | `plugin-launcher.exe` (gömülü payload) | **`WinRust Ultimate Installer.exe`** (`scripts/build-ultimate.ps1` → `dist\`, 47,8 MB, payload gömülü; imzasız olduğu açıkça yazılır) | ✅ derleme, ⬜ VM kurulum | Tamamlandı, canlı sistem testi eksik |
@@ -54,8 +54,6 @@ Durum sınıfları (talimat §24):
   belgelenmiş bir durum arayüzü yok. Kullanıcıdan süreç adı sezgisiyle "durum" uydurmak talimatın
   "sahte özellik koyma" kuralına aykırı olurdu; bu yüzden eklenmedi. Alternatif: Antigravity'nin
   belgelenmiş bir CLI/hook arayüzü yayımlandığında `topbar --hook` altyapısı üzerine eklenebilir.
-- **Tek tek dosya etiketleri (M9)**: Klasör düzeyinde renk etiketleri ve Favorites vardır; dosya satırına
-  etiket eklemek dosya listesi çizimi/menü/depo değişikliği gerektirir ve bu oturumda başlanmadı.
 - **RTL'in özel çizimli metin hizaları (M4)**: `WS_EX_LAYOUTRTL` tüm GUI pencerelerinde açık; ancak
   kendi GDI/D2D çizimini yapan metinlerin hizası ve topbar yüzeyi kapsam dışında kaldı.
 - **Canlı Windows testleri (M19)**: Ana bilgisayarda otomatik sistem değişikliği yapılmadı; VM + yönetici

@@ -180,3 +180,20 @@ pub(crate) mod checks {
         true
     }
 }
+
+/// A small colour dot on the corner of every labelled item in the picture views; the details view colours the name instead.
+pub(crate) unsafe fn draw_label_spots(list: HWND, dc: HDC, cr: RECT) {
+    let labeled: Vec<(usize, u32)> = ST.with(|c| {
+        let Ok(st) = c.try_borrow() else { return Vec::new() };
+        (0..st.rows.len()).filter_map(|i| {
+            let r = st.rows.get(i)?;
+            if r.hdr { return None; }
+            crate::labels::color(&st.dir.join(&r.name)).map(|col| (i, col))
+        }).collect()
+    });
+    for (i, color) in labeled {
+        let Some(r) = picture(list, i, cr) else { continue };
+        let d = sc(11);
+        fill(dc, rc(r.left + sc(3), r.top + sc(3), r.left + sc(3) + d, r.top + sc(3) + d), color, d / 2);
+    }
+}

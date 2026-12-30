@@ -13,7 +13,7 @@ Tarih: 30.12.2026. Bu belge talimatın §20/§21 kurallarına göre **başarıs�
 
 | # | Test | Yöntem | Sonuç |
 |---|---|---|---|
-| 1 | Tek EXE üretimi | `scripts\build-ultimate.ps1` | ✅ 47,8 MB, SHA-256 `8b38270e…eda49` |
+| 1 | Tek EXE üretimi | `scripts\build-ultimate.ps1` | ✅ 47,7 MB, SHA-256 `480e9f49…1bc872` (31.12.2026 yeniden derleme) |
 | 2 | Bileşen seçimi ve bağımlılık sırası | birim `install-selection` | ✅ |
 | 3 | Kısayol yazma (`.lnk`, `IShellLinkW`) | birim `installer-lnk` (gerçek `.lnk` yazıp shell'den geri okur) | ✅ |
 | 4 | wintools araç bazlı seçim / yönlendirme | `wintools-links` | ✅ |

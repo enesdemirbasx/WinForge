@@ -49,6 +49,13 @@ impl Lang {
             Lang::Pl => "Polski",
         }
     }
+    /// The languages the pickers offer: those with a complete translation (Russian is the source text,
+    /// English the fallback). The other languages show English for most texts and are not offered.
+    pub const OFFERED: [Lang; 3] = [Lang::En, Lang::Ru, Lang::Tr];
+    /// True when the language is offered in the pickers (a complete translation).
+    pub fn is_offered(self) -> bool {
+        Self::OFFERED.contains(&self)
+    }
     /// Right-to-left script (Arabic).
     pub fn is_rtl(self) -> bool {
         self == Lang::Ar
@@ -144,10 +151,11 @@ pub fn lang() -> Lang {
     }
 }
 
-/// Until a language is picked (no lang.txt yet, e.g. the installer's first start): the Windows display language,
-/// English when we have no translation for it (#172).
+/// Until a language is picked (no lang.txt yet, e.g. the installer's first start): the Windows display language
+/// when it is one of `Lang::OFFERED` (a complete translation), English otherwise (#172).
 fn system_lang() -> Lang {
-    lang_of_langid(unsafe { windows_sys::Win32::Globalization::GetUserDefaultUILanguage() })
+    let l = lang_of_langid(unsafe { windows_sys::Win32::Globalization::GetUserDefaultUILanguage() });
+    if l.is_offered() { l } else { Lang::En }
 }
 
 /// The language of a Windows LANGID, by its primary language (the low 10 bits).
@@ -230,6 +238,18 @@ mod tests {
         assert_eq!(lang_of_langid(0x0422), Lang::Uk); // uk-UA
         assert_eq!(lang_of_langid(0x0401), Lang::Ar); // ar-SA
         assert_eq!(lang_of_langid(0x0415), Lang::Pl); // pl-PL
+    }
+
+    #[test]
+    fn pickers_offer_only_complete_translations() {
+        assert_eq!(Lang::OFFERED, [Lang::En, Lang::Ru, Lang::Tr]);
+        assert!(Lang::En.is_offered() && Lang::Ru.is_offered() && Lang::Tr.is_offered());
+        for l in [Lang::Cs, Lang::Ko, Lang::Ja, Lang::De, Lang::Ar, Lang::Pl, Lang::Uk, Lang::Zh, Lang::ZhTw, Lang::Fr, Lang::Es, Lang::Pt] {
+            assert!(!l.is_offered(), "{l:?} has a partial translation and must not be offered");
+        }
+        // a Windows language without a complete translation falls back to English, not to a half-English UI
+        assert!(!lang_of_langid(0x0411).is_offered()); // ja-JP: partial translation
+        assert!(lang_of_langid(0x041F).is_offered()); // tr-TR: complete translation
     }
 
     #[test]

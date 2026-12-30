@@ -9,8 +9,8 @@ Bu belge yalnız **gerçekten çalıştırılan** derleme ve denetim adımların
 |---|---|---|
 | Tüm eklentilerin release derlemesi + payload gömme | `scripts\build-plugins.ps1` (çağrı: `build-all.ps1`) | ✅ `payload\ refreshed` |
 | Kurucu (`plugin-launcher`, payload gömülü) | `scripts\build-all.ps1` | ✅ `target\release\plugin-launcher.exe` |
-| Ultimate adıyla paket | `scripts\build-ultimate.ps1` (yeni) | ✅ `dist\WinRust Ultimate Installer.exe` — **47,8 MB** |
-| SHA-256 | aynı betik | `8b38270ea520f318205f80e62d051df673319bc50bb720e46a6b8be0e18eda49` |
+| Ultimate adıyla paket | `scripts\build-ultimate.ps1` (yeni) | ✅ `dist\WinRust Ultimate Installer.exe` — **47,7 MB** (31.12.2026 yeniden derleme: dil seçici kısıtı dahil) |
+| SHA-256 | aynı betik | `480e9f490ad129cb9dee04d99068ce3664cffb21b7e6f221e5bb7f81e91bc872` |
 | Kod imzası | — | **İmzasız** (sertifika yok). Betik ve bu rapor bunu açıkça yazar; imzalı gibi gösterilmez (talimat §19). |
 
 `scripts\build-ultimate.ps1` yalnız mevcut paketleme akışını sarmalar; davranış değiştirmez, tek dosyayı

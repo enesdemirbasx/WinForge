@@ -208,9 +208,8 @@ pub(super) unsafe fn island_rows() -> Vec<Row> {
 }
 
 pub(super) unsafe fn language_rows() -> Vec<Row> {
-    use i18n::Lang::*;
     let mut v = vec![head(t!("Язык всех программ WinRust", "The language of every WinRust program", ar: "لغة كل برامج WinRust", ja: "すべての WinRust プログラムの言語", pt: "O idioma de todos os programas da WinRust", zh: "所有 WinRust 程序的语言", es: "El idioma de todos los programas de WinRust", de: "Die Sprache aller WinRust-Programme", fr: "Langue de tous les programmes WinRust", tr: "Tüm WinRust programlarının dili", tw: "所有 WinRust 程式的語言", ko: "모든 WinRust 프로그램의 언어", uk: "Мова всіх програм WinRust", pl: "Język wszystkich programów WinRust"))];
-    v.extend([En, Ru, Ja, Pt, Zh, Cs, Es, De, Fr, Tr, ZhTw, Ko, Uk, Ar].into_iter().map(|l| {
+    v.extend(i18n::Lang::OFFERED.into_iter().map(|l| {
         radio(l.name(), l == lang!(), move || {
             i18n::set_lang(l);
             InvalidateRect(BAR.load(Relaxed) as HWND, null(), 0);

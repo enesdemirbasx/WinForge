@@ -34,7 +34,7 @@ Durum sınıfları (talimat §24):
 | WinTools | Var (8 araç) | Var: Notepad, Calculator, Registry Editor, Event Viewer, Device Manager, Disk Management, Media Player, Notification + **Disk Cleaner GUI** (`rs-du --clean --gui`), **Services ekranı** (`rtaskmgr --services`, topbar menüsünde "Hizmetler") | ✅ wintools 116, rs-du 27 birim, ⬜ canlı GUI | Tamamlandı, canlı sistem testi eksik |
 | Settings | Var (16 bölüm) | Var (18 bölüm; System + Privacy eklendi) | ✅ 238 birim, ✅ açık/koyu ekran görüntüsü | Tamamlandı, canlı sistem testi eksik |
 | Temalar | 14 stil | 14 stil, özel stil okuma, açık/koyu menüler | ✅ `winrust-common` stil testleri, ⬜ tüm stiller görsel kıyas | Tamamlandı, canlı sistem testi eksik |
-| Dil sistemi | 14 dil | 15 dil (`cs`, `pl` dahil), `t!`/`tf!`, `tables.rs`, `check-zh-tw.py` 0 hata, kısmi RTL (`WS_EX_LAYOUTRTL`); tr kolları tam (kalan 55 satır teknik birim/test), cs/ko kapsamı sınırlı → `docs/I18N_AUDIT.md` | ✅ statik denetim (`scripts/i18n-scan.py`), ⬜ Arapça düzen ekran görüntüsü | Kısmen tamamlandı (RTL özel çizimli metinler; cs/ko kol kapsamı) |
+| Dil sistemi | 14 dil | Seçicide **En, Ru, Tr** (`Lang::OFFERED`, tam kalite çeviri); kısmi çevrili 12 dil (cs, ko, ja, pt, zh, zh-TW, es, de, fr, uk, ar, pl) seçicide sunulmaz; Windows dili sunulanlardan değilse İngilizceye düşer; `t!`/`tf!`, `tables.rs`, `check-zh-tw.py` 0 hata → `docs/I18N_AUDIT.md` | ✅ birim (`pickers_offer_only_complete_translations`), ✅ statik denetim (`scripts/i18n-scan.py`) | Tamamlandı |
 | Desktop Fences | Var | Var (çitler, Sheets, Folder Mirrors) | ✅ birim | Tamamlandı, canlı sistem testi eksik |
 | Mod Store | Var | Var (`common::store`, manifest doğrulama, imzalı mod listesi) | ✅ `check-store-manifest.py`, birim | Tamamlandı, canlı sistem testi eksik |
 | Screenshot / Recording | Var | Var (topbar içinde: bölge, OCR, Win+Shift+R, ekran kaydı) | ✅ birim, ⬜ canlı yakalama | Tamamlandı, canlı sistem testi eksik |
@@ -45,7 +45,7 @@ Durum sınıfları (talimat §24):
 | Dosya etiketleri (tek tek dosya) | Kısmi (klasör renk etiketleri var) | Var: klasör ve dosya renk etiketleri (`labels.rs`, 7 renk, aynı `folder-labels.txt`); dosya satırında ad etiket renginde, ikon görünümünde köşe noktası, menüde "Renk etiketi"; dosyalar sol pane "Favorites"e girmez | ✅ birim (`labels` 4 test) | Tamamlandı, canlı sistem testi eksik |
 | Sistem yönetimi: Startup/Boot/What's Slow | Var | Var (Logon/Boot Tasks, üçüncü taraf servisler, boot gecikmeleri, DPC/kesinti/yanıt vermeyen pencere) | ✅ birim | Tamamlandı, canlı sistem testi eksik |
 | Sistem kurtarma (M16) | Kısmi | Var: `recover --yes`, Center Recovery satırı, rapor dosyası, masaüstü `WinRust Recovery.lnk`, `ensure_explorer_shell` | ✅ birim (`recover_rules`), ⬜ VM kurtarma senaryosu | Tamamlandı, canlı sistem testi eksik |
-| Tek EXE kurulum | `plugin-launcher.exe` (gömülü payload) | **`WinRust Ultimate Installer.exe`** (`scripts/build-ultimate.ps1` → `dist\`, 47,8 MB, payload gömülü; imzasız olduğu açıkça yazılır) | ✅ derleme, ⬜ VM kurulum | Tamamlandı, canlı sistem testi eksik |
+| Tek EXE kurulum | `plugin-launcher.exe` (gömülü payload) | **`WinRust Ultimate Installer.exe`** (`scripts/build-ultimate.ps1` → `dist\`, 47,7 MB, SHA-256 `480e9f49…1bc872`, payload gömülü; imzasız olduğu açıkça yazılır) | ✅ derleme, ⬜ VM kurulum | Tamamlandı, canlı sistem testi eksik |
 | Kod imzalama | Sertifika yok | İmzasız; imzalı gibi gösterilmez | — | Desteklenmiyor (sertifika yok, dürüst beyan) |
 
 ## 2. Desteklenmeyen / eksik kalanlar ve gerekçeleri

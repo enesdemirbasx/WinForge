@@ -7,16 +7,9 @@
 use crate::*;
 
 const WINLOGON: &str = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon";
-/// Defender real-time protection policy, Defender itself, and SmartScreen's policy switch (0 = off).
-const SECURITY: [(&str, &str, &str); 3] = [
-    (r"HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection", "DisableRealtimeMonitoring", "Defender real-time protection"),
-    (r"HKLM\SOFTWARE\Policies\Microsoft\Windows Defender", "DisableAntiSpyware", "Defender"),
-    (r"HKLM\SOFTWARE\Policies\Microsoft\Windows\System", "EnableSmartScreen", "SmartScreen"),
-];
-
 #[path = "recover_rules.rs"]
 mod rules;
-use rules::{disabled_switches, report_path, shell_is_ours};
+use rules::{SECURITY, disabled_switches, report_path, shell_is_ours};
 
 /// Best effort: keep the report for the task manager's Recovery row.
 fn save_report(text: &str) {

@@ -95,7 +95,7 @@ mod tests {
             proc(21, "svchost.exe", None), proc(22, "svchost.exe", None),
             proc(31, "host.exe", None), Proc { ppid: 31, ..proc(32, "msedgewebview2.exe", None) },
         ];
-        let svc = |name: &str, display: &str, pid| sys::Svc { name: name.into(), display: display.into(), pid, running: pid != 0 };
+        let svc = |name: &str, display: &str, pid| sys::Svc { name: name.into(), display: display.into(), pid, running: pid != 0, start: 2 };
         d.svcs = vec![svc("wuauserv", "Update service", 21), svc("Audiosrv", "Sound", 22), svc("Fax", "Fax", 0)];
         d
     }

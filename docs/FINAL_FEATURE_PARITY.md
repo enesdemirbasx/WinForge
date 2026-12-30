@@ -1,0 +1,70 @@
+# WinRust Ultimate — Son Özellik Eşdeğerliği (M21)
+
+Tarih: 30.12.2026. Karşılaştırma temeli: HuhDept/WinRust v0.9.0 (`b2ee254`) ile bu depodaki **WinRust Ultimate**.
+Bu belge talimatın §21 kuralına uyar: **bütün özellikler gerçek Windows'ta test edilmeden birebir aynı olduğu onaylanmaz.**
+
+Durum sınıfları (talimat §24):
+- **Tamamlandı ve test edildi** — birim/entegrasyon testi geçti ve canlı Windows'ta doğrulandı.
+- **Tamamlandı, canlı sistem testi eksik** — kod + otomatik test var; gerçek Windows uçtan uca testi (VM + yönetici) yapılmadı.
+- **Kısmen tamamlandı** — bir kısmı eksik ya da belirsiz.
+- **Eksik** — yok.
+- **Desteklenmiyor** — teknik olarak kapsam dışı (gerekçesi yazılı).
+
+"İşlev testi" sütunu: ✅ birim/entegrasyon testi geçti · ⬜ canlı Windows (VM) testi yapılmadı.
+
+## 1. Zorunlu özellik tablosu
+
+| Özellik | WinRust v0.9.0 | Yeni uygulama | İşlev testi | Durum |
+|---|---|---|---|---|
+| Grafik kurulum | Var | Var (`plugin-launcher`, 3 sayfa, 11 kart) | ✅ birim, ⬜ VM | Tamamlandı, canlı sistem testi eksik |
+| Bileşen seçimi | Var | Var (`selection.rs`, bağımlılık sırası, wintools araç bazlı seçim) | ✅ `install-selection`, `wintools-links` | Tamamlandı, canlı sistem testi eksik |
+| Bileşen kaldırma | Var | Var (modüler kaldırma, her bileşenin geri alma işlevi) | ✅ birim, ⬜ VM | Tamamlandı, canlı sistem testi eksik |
+| Otomatik güncelleme | Var | Var (imzalı manifest ed25519, Auto/Notify) | ✅ `update-*`, ⬜ gerçek sürüm güncellemesi | Tamamlandı, canlı sistem testi eksik |
+| 15 dakika deneme | Var (`trial.rs`) | Var | ✅ birim, ⬜ canlı süre | Tamamlandı, canlı sistem testi eksik |
+| Topbar | Var | Var (Start, tepsi, önizleme, çoklu monitör, ekran görüntüsü/kayıt) | ✅ birim, ⬜ görsel/etkileşim (çalıştırmak görev çubuğunu gizler) | Tamamlandı, canlı sistem testi eksik |
+| Explorer | Var | Var (sekmeler, kopyala/taşı/sil/geri al, ZIP/7z/TAR/RAR, önizleme, SHA-256, terminal/VS Code'da açma) | ✅ 601 birim, ⬜ canlı kopyalama/arşiv | Tamamlandı, canlı sistem testi eksik |
+| Search | Var | Var (MFT/USN, ReFS yürüyüşü, içerik araması, mod mağazası) | ✅ birim, ⬜ yönetici MFT araması (bu oturumda yönetici yok) | Tamamlandı, canlı sistem testi eksik |
+| Task Manager | Var | Var (7 sekme + 4 ek: Center, Purge, Performans profilleri) | ✅ 213 birim, ⬜ canlı IFEO/VM | Tamamlandı, canlı sistem testi eksik |
+| Speed | Var | Var (12 satır Speed + 7 profil + Custom + otomatik tetikleyici, varsayılan kapalı) | ✅ birim (`perf::*`), ⬜ oyun sırasında canlı | Tamamlandı, canlı sistem testi eksik |
+| Gaming Mode | Var | Var (profil + tetikleyici; yalnız `GAME_EXES` + pil, tahmin üzerine müdahale yok) | ✅ birim, ⬜ canlı | Tamamlandı, canlı sistem testi eksik |
+| Work Mode | Var | Var (profil) | ✅ birim | Tamamlandı, canlı sistem testi eksik |
+| Debloat | Var | Var (7 grup, dry-run, kategori bazlı, undo) | ✅ 27 test, ⬜ canlı | Tamamlandı, canlı sistem testi eksik |
+| Purge | Var | Var (öğe bazlı seçim, dry-run, açık onay, asla otomatik değil, geri alınamaz işaretli) | ✅ birim | Tamamlandı, canlı sistem testi eksik |
+| Rollback | Var | Var (merkezî journal + transaction ID + `tx::Tx::rollback`, yalnız kendi değiştirdiğini geri alır) | ✅ `install-journal` 15, `installer-tx` 6, `installer-history` | Tamamlandı, canlı sistem testi eksik |
+| WinTools | Var (8 araç) | Var: Notepad, Calculator, Registry Editor, Event Viewer, Device Manager, Disk Management, Media Player, Notification + **Disk Cleaner GUI** (`rs-du --clean --gui`, topbar menüsünden) | ✅ wintools 116, rs-du 27 birim, ⬜ canlı GUI | Tamamlandı, canlı sistem testi eksik |
+| Settings | Var (16 bölüm) | Var (18 bölüm; System + Privacy eklendi) | ✅ 238 birim, ✅ açık/koyu ekran görüntüsü | Tamamlandı, canlı sistem testi eksik |
+| Temalar | 14 stil | 14 stil, özel stil okuma, açık/koyu menüler | ✅ `winrust-common` stil testleri, ⬜ tüm stiller görsel kıyas | Tamamlandı, canlı sistem testi eksik |
+| Dil sistemi | 14 dil | 15 dil (`pl` eklendi), `t!`/`tf!`, `tables.rs`, `check-zh-tw.py` 0 hata, kısmi RTL (`WS_EX_LAYOUTRTL`) | ✅ statik denetim, ⬜ Arapça düzen ekran görüntüsü | Kısmen tamamlandı (RTL özel çizimli metinler) |
+| Desktop Fences | Var | Var (çitler, Sheets, Folder Mirrors) | ✅ birim | Tamamlandı, canlı sistem testi eksik |
+| Mod Store | Var | Var (`common::store`, manifest doğrulama, imzalı mod listesi) | ✅ `check-store-manifest.py`, birim | Tamamlandı, canlı sistem testi eksik |
+| Screenshot / Recording | Var | Var (topbar içinde: bölge, OCR, Win+Shift+R, ekran kaydı) | ✅ birim, ⬜ canlı yakalama | Tamamlandı, canlı sistem testi eksik |
+| Multi Monitor | Var | Var (per-monitor duvar kâğıdı, düzen, DPI) | ✅ birim, ⬜ çoklu ekran canlı | Tamamlandı, canlı sistem testi eksik |
+| Wallpaper | Var | Var: Wallpaper Manager, Wallpaper Engine video abonelikleri (config.json + `-control openWallpaper`), kişisel video duvar kâğıdı (`rs-wallpaper`), hız/ses, oyunda duraklatma, per-monitor | ✅ birim, ⬜ canlı oynatma | Tamamlandı, canlı sistem testi eksik |
+| Spotify Integration | Var | Var (parçacık + sözler `rusty-lyrics`) | ✅ 42+ birim, ⬜ canlı | Tamamlandı, canlı sistem testi eksik |
+| Antigravity status | İstenen (M14) | **Yok**: Google Antigravity'nin belgelenmiş bir durum/hook arayüzü yok; sahte bir entegrasyon konulmadı | — | Desteklenmiyor (gerekçe aşağıda) |
+| Dosya etiketleri (tek tek dosya) | Kısmi (klasör renk etiketleri var) | Klasör renk etiketleri var (`labels.rs`); tek tek dosya etiketi yok | ✅ klasör etiketleri | Kısmen tamamlandı |
+| Sistem yönetimi: Startup/Boot/What's Slow | Var | Var (Logon/Boot Tasks, üçüncü taraf servisler, boot gecikmeleri, DPC/kesinti/yanıt vermeyen pencere) | ✅ birim | Tamamlandı, canlı sistem testi eksik |
+| Sistem kurtarma (M16) | Kısmi | Var: `recover --yes`, Center Recovery satırı, rapor dosyası, masaüstü `WinRust Recovery.lnk`, `ensure_explorer_shell` | ✅ birim (`recover_rules`), ⬜ VM kurtarma senaryosu | Tamamlandı, canlı sistem testi eksik |
+| Tek EXE kurulum | `plugin-launcher.exe` (gömülü payload) | **`WinRust Ultimate Installer.exe`** (`scripts/build-ultimate.ps1` → `dist\`, 47,8 MB, payload gömülü; imzasız olduğu açıkça yazılır) | ✅ derleme, ⬜ VM kurulum | Tamamlandı, canlı sistem testi eksik |
+| Kod imzalama | Sertifika yok | İmzasız; imzalı gibi gösterilmez | — | Desteklenmiyor (sertifika yok, dürüst beyan) |
+
+## 2. Desteklenmeyen / eksik kalanlar ve gerekçeleri
+
+- **Antigravity status integration (M14)**: Google Antigravity için Claude Code'un hook sistemine benzer
+  belgelenmiş bir durum arayüzü yok. Kullanıcıdan süreç adı sezgisiyle "durum" uydurmak talimatın
+  "sahte özellik koyma" kuralına aykırı olurdu; bu yüzden eklenmedi. Alternatif: Antigravity'nin
+  belgelenmiş bir CLI/hook arayüzü yayımlandığında `topbar --hook` altyapısı üzerine eklenebilir.
+- **Tek tek dosya etiketleri (M9)**: Klasör düzeyinde renk etiketleri ve Favorites vardır; dosya satırına
+  etiket eklemek dosya listesi çizimi/menü/depo değişikliği gerektirir ve bu oturumda başlanmadı.
+- **RTL'in özel çizimli metin hizaları (M4)**: `WS_EX_LAYOUTRTL` tüm GUI pencerelerinde açık; ancak
+  kendi GDI/D2D çizimini yapan metinlerin hizası ve topbar yüzeyi kapsam dışında kaldı.
+- **Canlı Windows testleri (M19)**: Ana bilgisayarda otomatik sistem değişikliği yapılmadı; VM + yönetici
+  oturumu bu oturumda yoktu. `docs/FINAL_INSTALLER_TESTS.md` bunu açıkça belirtir.
+
+## 3. Sonuç
+
+Uygulama, **oryantasyon (orientation) ve işlev kapsamı bakımından** v0.9.0'a ek olarak Ultimate katmanını
+(merkezî günlük + transaction ID + rollback, performans merkezi, kurtarma, Disk Cleaner GUI, ultra yükleyici adı,
+6 kabul raporu) içerir. **Gerçek Windows uçtan uca testler yapılmadığı için talimatın istediği "tamamlandı ve test
+edildi" sınıfına giren özellik sayısı sınırlıdır**; büyük çoğunluk "tamamlandı, canlı sistem testi eksik" sınıfındadır
+ve birebir eşdeğerlik onayı verilmez.

@@ -1,16 +1,16 @@
 # WinRust Ultimate — Çalışma Durumu
 
 > Bu dosya mevcut geliştirme durumunun anlık görüntüsüdür. Tamamlanmayan işler tamamlandı olarak gösterilmez.
-> Son güncelleme: 2026-12-30 · Son kayıt (commit): `05cd5697` (recover güvenlik denetim testi) · Dal: `work/w0-m0`
+> Son güncelleme: 2026-12-30 · Son kayıt (commit): `3d01910f` + M20/M21 paketi (tek EXE betiği + 6 kabul raporu) · Dal: `work/w0-m0`
 
 ## 1. Özet
 
 | Alan | Durum |
 |---|---|
 | Hedef | HuhDept/WinRust v0.9.0 eşdeğeri + M0–M21 "Ultimate" masaüstü ekosistemi |
-| Aktif milestone | **M16 tamam (kod + test); M17 büyük ölçüde tamam**; kalan: rtaskmgr `CREATE_NO_WINDOW` çağrıları (PowerShell/CMD değil, kendi eklentileri), Öncelik 3 boşlukları, M19–M21 |
-| Son yeşil derleme ve test | `installer-lnk` 2/2, `installer-recover` 4/4, `install-journal` 15/15, `installer-tx` 6/6, `winrust-common journal` 8/8, `installer-history` 3/3, `install-shell` 6/6, `wintools-links` 1/1; ADR 0 ihlal, çeviri 0 hata; clippy yeni uyarı yok (önceden var: `src/update/net.rs:2 unused import`) |
-| Çalışma ağacı | temiz (son kayıt `05cd5697`; `mine` ucuna push bekliyor) |
+| Aktif milestone | **M20 tek EXE üretildi** (`dist\WinRust Ultimate Installer.exe`, 47,8 MB, SHA-256 `8b38270e…eda49`, imzasız) · **M21 altı kabul raporu yazıldı** (`FINAL_FEATURE_PARITY`, `FINAL_BUILD_REPORT`, `FINAL_PERFORMANCE_REPORT`, `FINAL_SECURITY_REPORT`, `FINAL_ROLLBACK_REPORT`, `FINAL_INSTALLER_TESTS`) · kalan: M19 canlı VM testleri (VM + yönetici yok), rtaskmgr `CREATE_NO_WINDOW` denetim kararı, Öncelik 3 boşlukları (tek tek dosya etiketleri, WinTools Services ayrı ekran) |
+| Son yeşil derleme ve test | `scripts\build-ultimate.ps1` tüm workspace + `rust-search` + `plugin-launcher` release derledi, `payload\ refreshed`; referans tam test 3109 geçti / 0 başarısız / 55 yok sayıldı (`target/check-msvc.log`); rs-du 27/27, rtaskmgr-win32 213/0/2, debloat 27/27; ADR 0 ihlal, çeviri 0 hata; bilinen 2 uyarı (`rtaskmgr-win32` `selected_keys`, `src/update/net.rs:2`) |
+| Çalışma ağacı | M20/M21 paketi commit + `mine` ucuna push ediliyor |
 
 ## 2. Tamamlanan Milestone'lar
 
@@ -126,10 +126,9 @@ Bu dosya: `docs/WORK_STATE.md` (yeni).
 
 ## 8. Bir Sonraki Yapılacak Üç Somut İşlem
 
-1. Öncelik 3 kalan boşluklar (WinTools ayrı GUI ekranları, dosya etiketleri, Antigravity, video duvar kâğıdı vb.) ve M19–M21 (gerçek Windows testleri, tek EXE, raporlar).
-2. M17 kalan: rtaskmgr `boost`/`purge`/`startup`/`launch` çağrıları Win32 API'ye taşınacak mı kararı ve denetim tablosunun son hâli.
-3. Sonda `git push mine work/w0-m0`.
-3. Sonda `git push mine work/w0-m0`.
+1. M19 canlı VM testleri: VM + yönetici oturumu sağlandığında `docs/FINAL_INSTALLER_TESTS.md` §2'deki ⬜ satırlarını koş ve belgeyi güncelle; `scripts\bench.ps1` ile ⬜ performans kalemlerini ölç.
+2. Öncelik 3 kalan boşluklar: Explorer tek tek dosya etiketleri, WinTools Services ayrı GUI ekranı. Antigravity "Desteklenmiyor" olarak kaldı (belgelenmiş arayüz yok).
+3. M17 kalan: rtaskmgr `boost`/`purge`/`startup`/`launch` `CREATE_NO_WINDOW` çağrıları kendi eklenti exe'leri/`schtasks`; PowerShell/CMD değil — denetim tablosunda böyle kayıtlı.
 
 ---
 

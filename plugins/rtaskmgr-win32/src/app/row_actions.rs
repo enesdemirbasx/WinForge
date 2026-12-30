@@ -198,6 +198,12 @@ impl App {
                 crate::center::act::set_triggers(true)
             }
             Act::CenterTriggerOff => crate::center::act::set_triggers(false),
+            Act::CenterRecover => {
+                if !self.confirm(t!("Восстановление снимет установленные плагины, вернёт Проводник и покажет отчёт о безопасности. Потребуется подтверждение администратора (UAC). Продолжить?", "Recovery removes the installed plugins, brings Explorer back and shows a security report. Administrator approval (UAC) will be asked. Continue?", ar: "ستزيل الاستعادة الإضافات المثبّتة وتعيد المستكشف وتعرض تقرير الأمان. سيُطلب تأكيد المسؤول (UAC). المتابعة؟", ja: "復元はインストール済みプラグインを削除し、エクスプローラーを戻してセキュリティ レポートを表示します。管理者の承認 (UAC) が求められます。続行しますか?", pt: "A recuperação removerá os plugins instalados, trará o Explorer de volta e mostrará um relatório de segurança. A aprovação do administrador (UAC) será solicitada. Continuar?", zh: "恢复将移除已安装的插件、恢复资源管理器并显示安全报告。将请求管理员批准（UAC）。继续吗？", es: "La recuperación quitará los plugins instalados, devolverá el Explorador y mostrará un informe de seguridad. Se pedirá la aprobación del administrador (UAC). ¿Continuar?", de: "Die Wiederherstellung entfernt die installierten Plugins, bringt den Explorer zurück und zeigt einen Sicherheitsbericht. Die Zustimmung des Administrators (UAC) wird angefordert. Fortfahren?", fr: "Le rétablissement retire les plugins installés, rétablit l’Explorateur et affiche un rapport de sécurité. L’approbation de l’administrateur (UAC) sera demandée. Continuer ?", tr: "Kurtarma kurulu pluginleri kaldıracak, Explorer'ı geri getirecek ve güvenlik raporu gösterecek. Yönetici onayı (UAC) istenecek. Devam edilsin mi?", tw: "復原將移除已安裝的外掛程式、還原檔案總管並顯示安全性報告。將請求系統管理員核准（UAC）。要繼續嗎？", uk: "Відновлення зніме встановлені плагіни, поверне Провідник і покаже звіт про безпеку. Буде запитано підтвердження адміністратора (UAC). Продовжити?", pl: "Przywracanie usunie zainstalowane wtyczki, przywróci Eksplorator i pokaże raport zabezpieczeń. Zostanie poproszone o zgodę administratora (UAC). Kontynuować?")) {
+                    return;
+                }
+                crate::sys::run_recover()
+            }
             Act::PurgeScan | Act::PurgeDry | Act::PurgeApply | Act::PurgeToggle => return self.act_purge(Some(&row.key), act),
             _ => return,
         };

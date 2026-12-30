@@ -15,7 +15,7 @@ mod svcstart;
 mod usage;
 
 pub use diag::{Spi, cpu_times_each, core_load, dpc_share, fold_cpu_times, hung_windows, totals, window_titles};
-pub use launch::{is_admin, properties, relaunch_as_admin, run_elevated_task, run_task, run_unelevated, start_real_taskmgr, taskmgr_args};
+pub use launch::{is_admin, properties, relaunch_as_admin, run_elevated_task, run_recover, run_task, run_unelevated, start_real_taskmgr, taskmgr_args};
 pub use process::{PRIORITIES, end, end_and_wait, ensure_priority, kill, half_the_cores, priority_class, priority_name, process_user, set_affinity, set_efficiency, set_priority, suspend};
 pub use svcstart::{UNKNOWN as START_UNKNOWN, has_undo, label as start_label, pop_undo, record_undo, service_start, set_start as set_service_start};
 pub use usage::{Usage, process_usage, started};

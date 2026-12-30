@@ -93,6 +93,8 @@ impl App {
                             vec![MI::Check(t!("Отметить для удаления", "Tick for removal", ar: "علّم للإزالة", ja: "削除対象としてチェック", pt: "Marcar para remoção", zh: "勾选以移除", es: "Marcar para quitar", de: "Zum Entfernen markieren", fr: "Cocher pour suppression", tr: "Kaldırmak için işaretle", tw: "勾選以移除", uk: "Позначити для видалення", pl: "Zaznacz do usunięcia"), Act::PurgeToggle, crate::center::purge::is_selected(k))]
                         }
                     }
+                } else if key == "rec:run" {
+                    vec![MI::Item(t!("Вернуть систему как было", "Restore the system", ar: "إعادة النظام كما كان", ja: "システムを元に戻す", pt: "Restaurar o sistema", zh: "将系统恢复到原状", es: "Restaurar el sistema", de: "System wiederherstellen", fr: "Rétablir le système", tr: "Sistemi eski hâline getir", tw: "將系統還原為原狀", uk: "Повернути систему як була", pl: "Przywróć system"), Act::CenterRecover)]
                 } else if key == "trig:auto" {
                     vec![MI::Item(t!("Включить", "Enable", ar: "تمكين", ja: "有効にする", pt: "Ativar", zh: "启用", es: "Habilitar", de: "Aktivieren", fr: "Activer", tr: "Etkinleştir", tw: "啟用", uk: "Увімкнути", pl: "Włącz"), Act::CenterTriggerOn), MI::Item(t!("Выключить", "Disable", ar: "تعطيل", ja: "無効にする", pt: "Desativar", zh: "禁用", es: "Deshabilitar", de: "Deaktivieren", fr: "Désactiver", tr: "Devre dışı bırak", tw: "停用", uk: "Вимкнути", pl: "Wyłącz"), Act::CenterTriggerOff)]
                 } else {

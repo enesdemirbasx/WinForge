@@ -1,7 +1,7 @@
 # WinRust Ultimate — Çalışma Durumu
 
 > Bu dosya mevcut geliştirme durumunun anlık görüntüsüdür. Tamamlanmayan işler tamamlandı olarak gösterilmez.
-> Son güncelleme: 2026-12-30 · Son kayıt (commit): `388fccf2` (kurtarma raporu GUI'de) · Dal: `work/w0-m0`
+> Son güncelleme: 2026-12-30 · Son kayıt (commit): `0ed1d050` (journal `applied` satırı, kendi yazdığını geri al) · Dal: `work/w0-m0`
 
 ## 1. Özet
 
@@ -9,8 +9,8 @@
 |---|---|
 | Hedef | HuhDept/WinRust v0.9.0 eşdeğeri + M0–M21 "Ultimate" masaüstü ekosistemi |
 | Aktif milestone | **M16 kurtarma erişimi tamamlandı** (recover --yes + GUI satırı); Öncelik 3 kalan boşluklar duruyor |
-| Son yeşil derleme ve test | `rtaskmgr-win32` clippy temiz, **215 geçti / 0 başarısız / 2 yok sayıldı**; `winrust-common` 377 geçti / 5 yok sayıldı; `debloat` 27/27; ADR 0 ihlal, çeviri 0 hata |
-| Çalışma ağacı | temiz (son kayıtlar `94fc6fc3`, `ae720fdd`; `mine` ucuna push bekliyor) |
+| Son yeşil derleme ve test | `install-journal` 14/14, `installer-tx` 5/5, `winrust-common journal` 7/7, `debloat` 27/27; ADR 0 ihlal, çeviri 0 hata; clippy yeni uyarı yok |
+| Çalışma ağacı | temiz (son kayıtlar `0ed1d050`, `bb266c3a`, `cf66c6cc`; `mine` ucuna push bekliyor) |
 
 ## 2. Tamamlanan Milestone'lar
 
@@ -51,7 +51,9 @@
 - **`recover --yes` CLI** (`94fc6fc3`): `src/recover.rs` `rollback()` → `fix_shell()` (HKCU/HKLM Winlogon `Shell` değeri yalnız `rs-shell.exe`/`rust-explorer.exe` ise silinir, sonra `ensure_explorer_shell()`) → `security_note()` (salt okunur rapor: Defender Real-Time Protection, Defender DisableAntiSpyware, SmartScreen değerleri; hiçbir şey değiştirmez). Saf kurallar `src/recover_rules.rs`'te (`shell_is_ours`, `disabled_switches`), `Cargo.toml`'da `[[test]] name = "installer-recover"`. Hata olursa `Err(join("\n"))`.
 - **rtaskmgr Center "Восстановление / Recovery" bölümü** (`ae720fdd`): `center/mod.rs::rec_rows()` → `section:rec` bölümü, `rec:run` satırı (Risk Low). Sağ tık menüsü (`app/menus.rs`) `Act::CenterRecover` → `app/row_actions.rs` 13 dilli onay → `sys::run_recover()` (`sys/launch.rs`: `%ProgramFiles%\WinRust\WinRust.exe` ya da `WinRust Updater.exe`'yi `ShellExecuteW("runas", "recover --yes")` ile başlatır).
 - **Raporun GUI'de görünmesi** (`388fccf2`): `recover` raporu `%ProgramData%\WinRust\recover-report.txt` dosyasına yazar (`recover_rules::report_path`, test eklendi); Center `rec:run` satır açıklamasına son rapor eklenir (`center/mod.rs::last_report`).
-- **M16/M17 kod düzeyi denetim**: `docs/M16_M17_AUDIT.md`. Kalan M16 boşluğu: `src/tx.rs` yazılı ve testli ama `#[allow(dead_code)]`; journal kayıtları transaction ID taşımıyor ve `install::rollback` / debloat undo eski değeri koşulsuz geri yazıyor (kullanıcı sonradan değiştirdiyse atlama yok). M17 kısmen: kurucu iç komutları `CREATE_NO_WINDOW` kullanıyor.
+- **M16/M17 kod düzeyi denetim** (`cf66c6cc`): `docs/M16_M17_AUDIT.md`. Kalan M16 boşluğu: `src/tx.rs` yazılı ve testli ama `#[allow(dead_code)]`; journal kayıtları transaction ID taşımıyor. M17 kısmen: kurucu iç komutları `CREATE_NO_WINDOW` kullanıyor.
+- **Debloat undo'su elle değişen değere dokunmaz** (`bb266c3a`): `plugins/debloat/src/ours.rs` (`reg_verdict`, `svc_verdict`, `applied_reg_data`) — kendi yazdığı değeri geri alır, eski değerdeyse geçer, kullanıcı sonradan değiştirdiyse `LeaveAlone`; `undo.rs` bu kararı kullanır; 5 birim testi (debloat 27/27).
+- **Kurulum journal'ı kendi yazdığını geri alır** (`0ed1d050`): `common/src/journal.rs` `Applied`, `Record`, `old_state`, `same`, `applied_line`, `parse_applied` (opsiyonel `applied|...` satırı); `src/tx.rs` bunları common'dan kullanır; `src/install/journal/ops.rs` `restore_checked_with` (bizim değerse geri yaz, eski değerdeyse geç, elle değişmişse `soft` uyarısı); `src/install/journal.rs` `set_reg`/`set_svc` yazılanı kaydeder (`as_written` DWORD ondalık), `svc_now` (`svc::start_mode`). Testler: `winrust-common journal` 7/7, `install-journal` 14/14, `installer-tx` 5/5. Eski journal'lar (`applied` yok) eskisi gibi koşulsuz geri yazılır.
 - Testler: `cargo test -j 4 --test installer-recover` 2/2; `rtaskmgr-win32` 215/215 (2 yok sayıldı); `check-adr-lines.py` 0 ihlal; `check-zh-tw.py` 0 hata. Kök crate manifesti yönetici istediği için `cargo test --bin plugin-launcher` os error 740 verir; saf mantık testi ayrı hedefte.
 
 ## 3. Tamamlanan Milestone: 2.5 Performans Merkezi UI

@@ -9,8 +9,8 @@ Canlı Windows testleri M19 kapsamındadır; burada yalnız kodda karşılığı
 |---|---|---|
 | Merkezi işlem günlüğü | Var | `src/history.rs` (`%ProgramData%\plugin-launcher\history.txt`, `KEEP = 50`, satır başına bir çalıştırma) |
 | Transaction ID | Var (kurulumcu işlemleri) | `history::new_id` (`<unix-sn>`), `save_history` çağrıları `src/ui/actions.rs:129`, `src/ui/manage.rs:64` |
-| Transaction ID (kayıt defteri/servis günlüğü) | **Boşluk** | `src/tx.rs` (`Tx`, `Change`, `Applied`, `rollback`, `left_alone`) yazılı ve testli ama `src/main.rs:16` içinde `#[allow(dead_code)]`; `src/install/journal/` kayıtları ID taşımıyor, geri alma yalnız eski değeri geri yazar |
-| Rollback yalnız kendi değiştirdiğini geri alsın | Kısmen | `tx::rollback` bunu yapar ve testlidir (`rollback_skips_a_value_the_user_changed_and_leaves_it_alone`), ancak kullanılmıyor; `install::rollback` ve debloat undo eski değeri koşulsuz geri yazar |
+| Transaction ID (kayıt defteri/servis günlüğü) | **Boşluk** | `src/tx.rs` (`Tx`, `Change`, `Applied`, `rollback`, `left_alone`) yazılı ve testli ama `src/main.rs:16` içinde `#[allow(dead_code)]`; `src/install/journal/` kayıtları ID taşımıyor (`applied|...` satırı ne yazıldığını taşır, kimliği değil); `Applied`/`same`/`old_state` artık `winrust_common::journal` içinde |
+| Rollback yalnız kendi değiştirdiğini geri alsın | Var (journal + debloat) | Journal `applied|...` satırı yazılanı taşır; `ops::restore_checked_with` yalnız güncel değer hâlâ bizim yazdığımızsa eski değeri yazar, eski değerdeyse sessizce geçer, elle değişmişse `soft` uyarısıyla dokunmaz (`0ed1d050`, `install-journal` 14 test). Debloat undo'su aynı kuralı `plugins/debloat/src/ours.rs` ile uygular (`bb266c3a`, 27 test). `applied` satırı olmayan eski journal'lar koşulsuz geri yazılır |
 | Kaldırılınca orijinal değerler | Var | `src/install/mod.rs:198` `rollback()`, her eklentinin `actions.1` geri alma işlevi; journal eski değerleri saklar |
 | Explorer çökerse kurtarma | Var | `winrust_common::settings::ensure_explorer_shell()` (`src/recover.rs::fix_shell`) |
 | topbar çökerse görev çubuğu geri | Var (kod okuma) | `ensure_explorer_shell()` Explorer kabuğunu ve görev çubuğunu başlatır; `fix_shell` Winlogon `Shell` değerinde yalnız `rs-shell.exe`/`rust-explorer.exe` varsa siler (`recover_rules::shell_is_ours`) |
@@ -21,7 +21,7 @@ Canlı Windows testleri M19 kapsamındadır; burada yalnız kodda karşılığı
 
 ### Sıradaki M16 işi
 
-1. `src/install/journal` kayıtlarına transaction ID ekle ve `tx::Tx::rollback` ile `install::rollback` / debloat undo'nun kullanıcının sonradan değiştirdiği değerleri atlamasını sağla (`#![allow(dead_code)]` kaldır).
+1. `src/install/journal` kayıtlarına transaction ID ekle ve `tx::Tx::rollback`'i `install::rollback` içine bağla (`#![allow(dead_code)]` kaldır). Değer koruma kuralı journal (`applied`) ve debloat undo'sunda hazır.
 2. Bağımsız kurtarma penceresi ya da `WinRust.exe recover` için masaüstünden erişilebilir kısayol (GUI).
 
 ## M17 — yalnız GUI yönetimi

@@ -103,12 +103,16 @@ Hyper-V Yöneticisi'nde **sağ paneldeki "New → Virtual Machine…"** (veya ü
 |---|---|
 | Before You Begin | Next |
 | Specify Name and Location | Ad: `WinRustTest` (konum varsayılan kalsın) → Next |
-| Specify Generation | **Generation 2** → Next |
+| Specify Generation | **Generation 2** → Next (Generation 1'de TPM olmadığı için Windows 11 kurulamaz) |
 | Assign Memory | **4096 MB**; "Use Dynamic Memory for this virtual machine" kutusunu **boş bırak** (8 GB varsa 8192) → Next |
 | Configure Networking | **Default Switch** → Next |
 | Connect Virtual Hard Disk | Varsayılan: yeni disk, **60 GB** → Next |
 | Installation Options | **"Install an operating system from a bootable image file"** → Browse → indirdiğin `Win11.iso` → Next |
 | Summary | Finish |
+
+**Kuruluma başlamadan önce (önerilir):** VM'i başlatmadan, VM'e sağ tık → **Settings → Security →
+"Enable Trusted Platform Module"** kutusunu işaretle → Apply → OK. Windows 11 kurulumu TPM 2.0 ister;
+Gen 2 VM'de bu kutu varsayılan olarak kapalıdır.
 
 Sonra VM listesinde `WinRustTest` satırına **çift tık** (Virtual Machine Connection penceresi açılır)
 → **Action → Start** (ya da açılan pencerede Start düğmesi). Pencereye tıkla, klavye/fare VM'e geçer;
@@ -119,9 +123,17 @@ geri dönmek için pencere araç çubuğundaki **Release** (ya da Ctrl+Alt dış
 1. Dil/klavye: Türkçe seç; kurulum ekranı bir süre "Windows kuruluyor" diye çalışır.
 2. Ürün anahtarı: **"Ürün anahtarım yok"** seç. (Test için lisans gerekmez.)
 3. Sürüm: **Windows 11 Pro** seç → kabul → yükleme devam eder, VM birkaç kez yeniden başlar.
-4. Kurulumda **"Bu bilgisayar Windows 11'i çalıştıramaz"** gibi bir hata çıkarsa, VM kapalıyken VM'e
-   sağ tık → **Settings → Security → "Enable Trusted Platform Module"** kutusunu işaretle → Apply → OK,
-   VM'i yeniden başlat. (Gen 2 VM'lerde Secure Boot zaten açıktır.)
+4. Kurulumda **"Bu bilgisayar TPM 2.0'ı desteklemiyor / çalıştıramaz"** ya da **"Bu bilgisayar Windows
+   11'i çalıştıramaz"** hatası çıkarsa (Gen 2 VM'de vTPM varsayılan kapalıdır; Windows 11 bunu şart
+   koşar): Virtual Machine Connection penceresini kapat, VM'i kapat (Hyper-V Yöneticisi → VM sağ tık →
+   **Turn Off**, zorla kapat). Sonra VM'e **sağ tık → Settings → Security** → **"Enable Trusted
+   Platform Module"** kutusunu işaretle → **Apply → OK** → VM'i **Start** et; kurulum ISO'dan yeniden
+   başlar, bu kez TPM 2.0 görünür. (Gen 2 VM'lerde Secure Boot zaten açıktır; TPM kutusu yalnız
+   Generation 2'de görünür.)
+   *Kutu pasifse ya da hata verirse (ör. "key protector" hatası):* yönetici PowerShell'de
+   `Enable-VMTPM -VMName WinRustTest` çalıştır; VM kapalı olmalı. Hâlâ olmuyorsa Hyper-V Yöneticisi'nde
+   ana makine adına sağ tık → Settings → "Enhanced Session Mode" açık mı bak ve VM'i silip Generation 2
+   olarak yeniden oluştur (Generation 1'de TPM yoktur).
 5. Bölge/düzen: Türkiye / Türkçe klavye.
 6. Ağ: "İnternet'e bağlan" ekranında **Microsoft hesabı istemezsen** (yerel hesap için): ekranda
    **Shift+F10** → açılan siyah pencerede `start ms-cxh:localonly` yaz → Enter → ad: `Test`,

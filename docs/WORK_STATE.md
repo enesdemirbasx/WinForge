@@ -92,7 +92,7 @@ Kod yazıldı ve test edildi (209/209 test, clippy temiz); kayıt `a4c81284`.
 
 ### Öncelik 4
 
-- **M16**: `recover --yes` + Center Recovery satırı + rapor + journal transaction ID + `Tx::rollback` geri oynatma + masaüstü `WinRust Recovery.lnk` + Defender denetim testi tamam. Kalan: Explorer/topbar çökerse otomatik kurtarma (kısmen `ensure_explorer_shell`), canlı test (M19).
+- **M16**: `recover --yes` + Center Recovery satırı + rapor + journal transaction ID + `Tx::rollback` geri oynatma + masaüstü `WinRust Recovery.lnk` + Defender denetim testi tamam. Explorer/topbar çökerse otomatik kurtarma kodda mevcut: `plugins/rs-shell/src/overlay.rs::overlay_watch` topbar'ı ~3 sn'de geri başlatır, 2 dk içinde 3 ölümcül çökmede sistem kabuğunu geri verir (`restarts.rs`, `restore_and_exit`); rust-explorer masaüstü ölünce `--desktop` ile yeniden başlatılır; `ensure_explorer_shell` kaldırmada/`recover --yes` sırasında kabuğu döndürür. Kalan: canlı VM testi (M19) — `docs/M19_VM_TEST_GUIDE.md`.
 - **M17**: GUI-only (ekleme/kaldırma GUI'den, §9.7). Kurucu kısayol/geri yükleme noktası Win32 API'ye taşındı. Karar verildi (denetim tablosu, `docs/FINAL_SECURITY_REPORT.md` §3): rtaskmgr'ın `CREATE_NO_WINDOW` çağrıları kendi eklenti exe'leri ve `schtasks`'tır — PowerShell/CMD açmaz, bu yüzden §M17 "gizli PowerShell/CMD penceresi açma" kuralına aykırı değildir; gizli sistem görevi oluşturmaz.
 - **M19**: Gerçek Windows testleri.
 - **M20**: Tek EXE `WinRust Ultimate Installer.exe`.
@@ -128,8 +128,8 @@ Bu dosya: `docs/WORK_STATE.md` (yeni).
 
 ## 8. Bir Sonraki Yapılacak Üç Somut İşlem
 
-1. M19 canlı VM testleri: VM + yönetici oturumu sağlandığında `docs/FINAL_INSTALLER_TESTS.md` §2'deki ⬜ satırlarını koş ve belgeyi güncelle; `scripts\bench.ps1` ile ⬜ performans kalemlerini ölç.
-2. Öncelik 3 kalanı: cs/ko çeviri kolları (`scripts/i18n-scan.py <dil>` listesini kapat); çeviri taraması raporu `docs/I18N_AUDIT.md`'de, wallpaper video abonelikleri kodda doğrulandı. Antigravity "Desteklenmiyor" olarak kaldı (belgelenmiş arayüz yok).
+1. M19 canlı VM testleri: VM + yönetici oturumu sağlandığında `docs/FINAL_INSTALLER_TESTS.md` §2'deki ⬜ satırlarını koş ve belgeyi güncelle; `scripts\bench.ps1` ile ⬜ performans kalemlerini ölç. Kullanıcı için adım adım kılavuz: `docs/M19_VM_TEST_GUIDE.md` (VM kurulumu, 10 test adımı, rapor biçimi, çeviri seçenekleri).
+2. Öncelik 3 kalanı: cs/ko çeviri kolları (`scripts/i18n-scan.py <dil>` listesini kapat); çeviri taraması raporu `docs/I18N_AUDIT.md`'de, wallpaper video abonelikleri kodda doğrulandı. Antigravity "Desteklenmiyor" olarak kaldı (belgelenmiş arayüz yok). Çeviri için seçenekler `docs/M19_VM_TEST_GUIDE.md` §3'te.
 3. M17: karar verildi — rtaskmgr `boost`/`purge`/`startup`/`launch` `CREATE_NO_WINDOW` çağrıları kendi eklenti exe'leri/`schtasks`; PowerShell/CMD değil, gizli görev yok (denetim tablosu: `docs/FINAL_SECURITY_REPORT.md` §3).
 
 ---

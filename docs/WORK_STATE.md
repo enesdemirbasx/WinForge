@@ -8,7 +8,7 @@
 | Alan | Durum |
 |---|---|
 | Hedef | HuhDept/WinRust v0.9.0 eşdeğeri + M0–M21 "Ultimate" masaüstü ekosistemi |
-| Aktif milestone | **M20 tek EXE üretildi** (`dist\WinRust Ultimate Installer.exe`, 47,8 MB, SHA-256 `8b38270e…eda49`, imzasız) · **M21 altı kabul raporu yazıldı** (`FINAL_FEATURE_PARITY`, `FINAL_BUILD_REPORT`, `FINAL_PERFORMANCE_REPORT`, `FINAL_SECURITY_REPORT`, `FINAL_ROLLBACK_REPORT`, `FINAL_INSTALLER_TESTS`) · **Öncelik 3: tek tek dosya etiketleri eklendi** (rust-explorer, birim test 4) · **Öncelik 3: Services ayrı ekranı eklendi** (topbar menüsü "Hizmetler" → `rtaskmgr --services`) · kalan: M19 canlı VM testleri (VM + yönetici yok), rtaskmgr `CREATE_NO_WINDOW` denetim kararı |
+| Aktif milestone | **M20 tek EXE üretildi** (`dist\WinRust Ultimate Installer.exe`, 47,8 MB, SHA-256 `8b38270e…eda49`, imzasız) · **M21 altı kabul raporu yazıldı** (`FINAL_FEATURE_PARITY`, `FINAL_BUILD_REPORT`, `FINAL_PERFORMANCE_REPORT`, `FINAL_SECURITY_REPORT`, `FINAL_ROLLBACK_REPORT`, `FINAL_INSTALLER_TESTS`) · **Öncelik 3: tek tek dosya etiketleri eklendi** (rust-explorer, birim test 4) · **Öncelik 3: Services ayrı ekranı eklendi** (topbar menüsü "Hizmetler" → `rtaskmgr --services`) · **Öncelik 3: çeviri denetimi** (`docs/I18N_AUDIT.md`, `scripts/i18n-scan.py`; tr'nin kalan 55 satırı teknik birim/test, cs/ko kol kapsamı sınırlı) · kalan: M19 canlı VM testleri (VM + yönetici yok), cs/ko kol kapsamı (İngilizceye düşer) |
 | Son yeşil derleme ve test | `scripts\build-ultimate.ps1` tüm workspace + `rust-search` + `plugin-launcher` release derledi, `payload\ refreshed`; referans tam test 3109 geçti / 0 başarısız / 55 yok sayıldı (`target/check-msvc.log`); rs-du 27/27, rtaskmgr-win32 213/0/2, debloat 27/27; ADR 0 ihlal, çeviri 0 hata; bilinen 2 uyarı (`rtaskmgr-win32` `selected_keys`, `src/update/net.rs:2`) |
 | Çalışma ağacı | M20/M21 paketi commit + `mine` ucuna push ediliyor |
 
@@ -88,12 +88,12 @@ Kod yazıldı ve test edildi (209/209 test, clippy temiz); kayıt `a4c81284`.
 
 ### Öncelik 3: Bileşen derinleştirme
 
-- Kalan gerçek boşluklar: Antigravity entegrasyonu; wallpaper video aboneliği; hardcoded metin taraması + yeni metinlerin tüm dillere eklenmesi. (Services ayrı ekranı, Disk Cleaner GUI, PDF/Office içerik araması, NPU/Wi-Fi/Ethernet, Fences Sheets / Folder Mirrors, Explorer tek tek dosya etiketleri tamamlandı — yukarı bak.)
+- Kalan gerçek boşluklar: Antigravity entegrasyonu (Desteklenmiyor: belgelenmiş arayüz yok); cs/ko çeviri kolları (kullanıcı metinleri İngilizceye düşer — `docs/I18N_AUDIT.md`, `scripts/i18n-scan.py <dil>`); M19 canlı VM testleri. Wallpaper Engine video abonelikleri kodda mevcut (`plugins/rust-settings/src/live/engine.rs`, `-control openWallpaper`, `config.json`) — doğrulandı. Çeviri taraması bu oturumda yapıldı: 4301 çağrı, tr kalan 55 satır teknik birim/test; `rs-du`, `rs-shell`, `wintools notepad` tr cümleleri eklendi. (Services ayrı ekranı, Disk Cleaner GUI, PDF/Office içerik araması, NPU/Wi-Fi/Ethernet, Fences Sheets / Folder Mirrors, Explorer tek tek dosya etiketleri tamamlandı — yukarı bak.)
 
 ### Öncelik 4
 
 - **M16**: `recover --yes` + Center Recovery satırı + rapor + journal transaction ID + `Tx::rollback` geri oynatma + masaüstü `WinRust Recovery.lnk` + Defender denetim testi tamam. Kalan: Explorer/topbar çökerse otomatik kurtarma (kısmen `ensure_explorer_shell`), canlı test (M19).
-- **M17**: GUI-only (ekleme/kaldırma GUI'den, §9.7). Kurucu kısayol/geri yükleme noktası Win32 API'ye taşındı; kalan: rtaskmgr `CREATE_NO_WINDOW` çağrıları (kendi eklenti exe'leri ve `schtasks`, PowerShell/CMD değil).
+- **M17**: GUI-only (ekleme/kaldırma GUI'den, §9.7). Kurucu kısayol/geri yükleme noktası Win32 API'ye taşındı. Karar verildi (denetim tablosu, `docs/FINAL_SECURITY_REPORT.md` §3): rtaskmgr'ın `CREATE_NO_WINDOW` çağrıları kendi eklenti exe'leri ve `schtasks`'tır — PowerShell/CMD açmaz, bu yüzden §M17 "gizli PowerShell/CMD penceresi açma" kuralına aykırı değildir; gizli sistem görevi oluşturmaz.
 - **M19**: Gerçek Windows testleri.
 - **M20**: Tek EXE `WinRust Ultimate Installer.exe`.
 - **M21**: Karşılaştırma tablosu + 6 rapor: `docs/FINAL_FEATURE_PARITY.md`, `FINAL_INSTALLER_TESTS.md`, `FINAL_PERFORMANCE_REPORT.md`, `FINAL_SECURITY_REPORT.md`, `FINAL_ROLLBACK_REPORT.md`, `FINAL_BUILD_REPORT.md`.
@@ -129,8 +129,8 @@ Bu dosya: `docs/WORK_STATE.md` (yeni).
 ## 8. Bir Sonraki Yapılacak Üç Somut İşlem
 
 1. M19 canlı VM testleri: VM + yönetici oturumu sağlandığında `docs/FINAL_INSTALLER_TESTS.md` §2'deki ⬜ satırlarını koş ve belgeyi güncelle; `scripts\bench.ps1` ile ⬜ performans kalemlerini ölç.
-2. Öncelik 3 kalan boşluk: wallpaper video aboneliği ve hardcoded metin taraması. Antigravity "Desteklenmiyor" olarak kaldı (belgelenmiş arayüz yok).
-3. M17 kalan: rtaskmgr `boost`/`purge`/`startup`/`launch` `CREATE_NO_WINDOW` çağrıları kendi eklenti exe'leri/`schtasks`; PowerShell/CMD değil — denetim tablosunda böyle kayıtlı.
+2. Öncelik 3 kalanı: cs/ko çeviri kolları (`scripts/i18n-scan.py <dil>` listesini kapat); çeviri taraması raporu `docs/I18N_AUDIT.md`'de, wallpaper video abonelikleri kodda doğrulandı. Antigravity "Desteklenmiyor" olarak kaldı (belgelenmiş arayüz yok).
+3. M17: karar verildi — rtaskmgr `boost`/`purge`/`startup`/`launch` `CREATE_NO_WINDOW` çağrıları kendi eklenti exe'leri/`schtasks`; PowerShell/CMD değil, gizli görev yok (denetim tablosu: `docs/FINAL_SECURITY_REPORT.md` §3).
 
 ---
 

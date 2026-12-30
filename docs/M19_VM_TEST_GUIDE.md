@@ -92,36 +92,70 @@ için VirtualBox'ın "Shared Folders" (paylaşılan klasör) özelliğini kullan
 ### 2.2 Windows 11 ISO indir (resmî kaynak)
 
 https://www.microsoft.com/software-download/windows11 → "Windows 11 Diski İndir (ISO)" → dil Türkçe
-veya İngilizce → 64-bit. Başka bir yerden ISO indirme.
+veya İngilizce → 64-bit → indir (yaklaşık 6 GB). İndirdiğin `.iso` dosyasını bir klasöre kaydet
+(ör. `C:\Users\enesd\Downloads\Win11.iso`). Başka bir yerden ISO indirme.
 
-### 2.3 VM oluştur ve kur
+### 2.3 VM oluştur ve Windows 11'i kur (sihirbaz sayfa sayfa)
 
-1. Hyper-V Yöneticisi → **New → Virtual Machine**.
-2. Ad: `WinRustTest`; **Generation 2**.
-3. Bellek: **4096 MB** (8 GB verebilirsen 8192), Dynamic Memory kapat.
-4. Ağ: **Default Switch** (internet için).
-5. Sanal disk: 60 GB (varsayılan).
-6. "Install an operating system from a bootable image file" → indirdiğin ISO'yu seç.
-7. Finish et → VM'e bağlan (Connect / Bağlan) → Start → Windows kurulumu:
-   - "Ürün anahtarım yok" seç, sürüm **Windows 11 Pro**.
-   - Yerel hesap oluştur (ilk hesap yöneticidir); adı basit olsun (ör. `Test`).
-8. Kurulum bitince: VM Ayarları → **Security → Enable Trusted Platform Module (vTPM)** açık olsun
-   (Windows 11 için gerekir; Hyper-V bunu kendisi hazırlar).
-9. Windows Update'i bir kez çalıştır, masaüstüne gelecek şekilde bekle.
-10. VM'e sağ tık → **Checkpoint** → adı `temiz`. Her test tamamına dönebilmek için bu checkpoint'i koru.
+Hyper-V Yöneticisi'nde **sağ paneldeki "New → Virtual Machine…"** (veya üst menü Action → New) tıkla:
 
-### 2.4 Dosyaları VM'e kopyala
+| Sihirbaz sayfası | Ne seçeceksin |
+|---|---|
+| Before You Begin | Next |
+| Specify Name and Location | Ad: `WinRustTest` (konum varsayılan kalsın) → Next |
+| Specify Generation | **Generation 2** → Next |
+| Assign Memory | **4096 MB**; "Use Dynamic Memory for this virtual machine" kutusunu **boş bırak** (8 GB varsa 8192) → Next |
+| Configure Networking | **Default Switch** → Next |
+| Connect Virtual Hard Disk | Varsayılan: yeni disk, **60 GB** → Next |
+| Installation Options | **"Install an operating system from a bootable image file"** → Browse → indirdiğin `Win11.iso` → Next |
+| Summary | Finish |
 
-**A yol (en kolay — Enhanced Session):** VM açıkken araç çubuğu → **Enhanced Session** → "Local
-Resources" → "Drives" → "More…" → ana makinenin `C:` sürücüsünü işaretle → Connect. VM'in Dosya
-Gezgini'nde artık ana makinenin diskleri görünür; iki dosyayı VM masaüstüne kopyala:
+Sonra VM listesinde `WinRustTest` satırına **çift tık** (Virtual Machine Connection penceresi açılır)
+→ **Action → Start** (ya da açılan pencerede Start düğmesi). Pencereye tıkla, klavye/fare VM'e geçer;
+geri dönmek için pencere araç çubuğundaki **Release** (ya da Ctrl+Alt dışı tuşlarla) kullan.
 
-- `C:\Users\enesd\Projeler\winrust\dist\WinRust Ultimate Installer.exe` → VM'de
-  `C:\Users\Public\Desktop\WinRust Ultimate Installer.exe`
-- `C:\Users\enesd\Projeler\winrust\scripts\vm-collect.ps1` → VM'de
-  `C:\Users\Public\Desktop\vm-collect.ps1`
+**Windows 11 kurulumu (ekranda ne çıkarsa):**
 
-**B yol (PowerShell Direct — ana makinede yönetici PowerShell):**
+1. Dil/klavye: Türkçe seç; kurulum ekranı bir süre "Windows kuruluyor" diye çalışır.
+2. Ürün anahtarı: **"Ürün anahtarım yok"** seç. (Test için lisans gerekmez.)
+3. Sürüm: **Windows 11 Pro** seç → kabul → yükleme devam eder, VM birkaç kez yeniden başlar.
+4. Kurulumda **"Bu bilgisayar Windows 11'i çalıştıramaz"** gibi bir hata çıkarsa, VM kapalıyken VM'e
+   sağ tık → **Settings → Security → "Enable Trusted Platform Module"** kutusunu işaretle → Apply → OK,
+   VM'i yeniden başlat. (Gen 2 VM'lerde Secure Boot zaten açıktır.)
+5. Bölge/düzen: Türkiye / Türkçe klavye.
+6. Ağ: "İnternet'e bağlan" ekranında **Microsoft hesabı istemezsen** (yerel hesap için): ekranda
+   **Shift+F10** → açılan siyah pencerede `start ms-cxh:localonly` yaz → Enter → ad: `Test`,
+   şifre: kendin belirle (not et). Bu pencere açılmıyorsa normal yoldan Microsoft hesabıyla devam et;
+   ilk hesap her iki durumda da yöneticidir.
+7. Gizlilik seçenekleri → **Kabul** → masaüstü gelir.
+8. **Virtual Machine Connection** penceresinde **Enhanced Session**'a geç: araç çubuğu → "Enhanced
+   Session" → çözünürlük/ekran ayarları sorulur → Connect. (Gerekirse VM Ayarları → Integration
+   Services → **Guest Service Interface** kutusunu işaretle.)
+
+**Kurulum sonrası (Windows'un içinde):**
+
+9. Başlat → Ayarlar → **Windows Update** → "Güncellemeleri denetle" → hepsi yüklenene kadar bekle
+   (bir kez; en fazla 20-30 dk). Yeniden başlatma isterse yap.
+10. Başlat → çalıştır → `winver` → sürümün Windows 11 Pro olduğunu doğrula.
+11. **Checkpoint al (temiz anlık görüntü):** ana makinedeki Hyper-V Yöneticisi → `WinRustTest`'e
+    **sağ tık → Checkpoint** → **sağ tık → Rename → `temiz`**. VM açıkken de alınabilir. Bu andan
+    sonra her bozuk testten sonra `temiz` checkpoint'ine **Apply** diyerek saniyeler içinde
+    başlangıç durumuna dönebilirsin (test yaparken VM'i bu checkpoint'ten aç).
+
+### 2.4 Dosyaları VM'e kopyala (iki yol — birini seç)
+
+**A yol — Enhanced Session ile ana makinenin diskini paylaş (en kolay):**
+1. VM açık ve oturum açılmış haldeyken Virtual Machine Connection → **Local Resources** →
+   **Drives** → **More…** → **`C:`** sürücüsünü işaretle → OK → Connect.
+2. VM'in dosya gezgini → **Bu Bilgisayar**: ana makinenin `C:` sürücüsü ek bir sürücü (ör.
+   `C on enesd`) olarak görünür.
+3. Oradan şu iki dosyayı kopyala ve VM masaüstüne yapıştır:
+   - `C:\Users\enesd\Projeler\winrust\dist\WinRust Ultimate Installer.exe` → VM'de
+     `C:\Users\Public\Desktop\WinRust Ultimate Installer.exe`
+   - `C:\Users\enesd\Projeler\winrust\scripts\vm-collect.ps1` → VM'de
+     `C:\Users\Public\Desktop\vm-collect.ps1`
+
+**B yol — PowerShell Direct (ana makinede yönetici PowerShell; VM açık olmalı):**
 
 ```powershell
 $vm = 'WinRustTest'
@@ -131,15 +165,30 @@ Copy-VMFile -Name $vm -SourcePath 'C:\Users\enesd\Projeler\winrust\scripts\vm-co
   -DestinationPath 'C:\Users\Public\Desktop\vm-collect.ps1' -CreateFullPath -FileSource Host
 ```
 
-### 2.5 Metin/komut penceresini hazırla
+B yol "The guest service interface is not enabled" derse: Hyper-V Yöneticisi → VM kapalıyken **sağ tık
+→ Settings → Integration Services → Guest Service Interface** işaretle → OK → VM'i başlat.
 
-- VM içinde Başlat → PowerShell → **Yönetici olarak çalıştır** (UAC "Evet").
-- Her test penceresinde önce şunu yaz (oturumluk izin, kalıcı değişiklik yapmaz):
+### 2.5 Kurulumdan önce VM içinde PowerShell'i hazırla
+
+- VM içinde Başlat → **PowerShell** yaz → **Yönetici olarak çalıştır** (UAC "Evet").
+- Her test oturumunda (pencereyi yeniden açarsan) önce şunu yaz (oturumluk izin; kalıcı değişiklik
+  yapmaz):
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
 cd C:\Users\Public\Desktop
 ```
+
+- İlk raporu (kurulumdan önce durum) al ve **kurucuyu henüz çalıştırma**:
+
+```powershell
+.\vm-collect.ps1 -Label before -Installer 'C:\Users\Public\Desktop\WinRust Ultimate Installer.exe'
+```
+
+- Ekrana `report written: C:\Users\Public\Desktop\vm-report-before-…txt` yazmalı. Bu dosyayı not al;
+  içinde `sha256=` satırı `480e9f49…1bc872` olmalı (ana makinedeki exe ile aynı) ve `admin=True` yazmalı.
+  Sonra bölüm 4'teki Test 1'e geç (kurucuyu çift tıkla).
+
 
 ## 3. Veri toplama betiği `vm-collect.ps1`
 

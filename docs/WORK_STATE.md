@@ -44,6 +44,8 @@
 ## 2.6 Öncelik 3 (bileşen derinleştirme) — yapılanlar
 
 - **Caelestia stili** (`279472f3`): 15. stil — `Style::Caelestia` (ad `"caelestia"`, koyu menekşe palet `bg rgb(16,15,22)`, lavanta vurgu `rgb(186,140,255)`, üç yumuşak ışıma), `ALL` 15 öğe, `PALS` 15 öğe, `icons.rs` eşlemesi, backdrop doc güncellemesi, `caelestia_is_a_dark_glowing_style` birim testi. Tüm çalışma alanı `cargo check --workspace` temiz.
+- **Disk Cleaner GUI (`rs-du --clean --gui`)**: `plugins/rs-du/src/clean/gui.rs` yeni bağımsız Win32 penceresi (13 dil, öğe başına onay kutusu, riskli "Ask" öğeleri varsayılan işaretsiz, özet satırı, seçili öğe notu, 13 dilli uyarılı onay = dry-run özeti §9.13). `mod.rs` içinde `build_items`/`apply_items`/`Applied` CLI ve GUI arasında paylaşılır (`apply_items` yazdırmaz, `clean()` CLI çıktısını korur); `main.rs` `--gui` bayrağı; topbar `launch::open_cleaner` `rs-du.exe "C: --clean --gui"` çağırır. 3 birim testi + mevcut 24 = 27 test geçti; clippy temiz. **Canlı GUI testi yapılmadı** (M19).
+- **Daha önce "eksik" sanılan, kodda mevcut olanlar (doğrulandı)**: PDF/Office içerik araması (`common/src/content/mod.rs`, `common/src/extract.rs`; `content` 16, `extract` 8 test), NPU/Wi-Fi/Ethernet (`plugins/rtaskmgr-win32/src/draw/perf_npu.rs`, `PerfKind::Nic`, `perf/mod.rs` `nics`), Fences Sheets / Folder Mirrors (`plugins/rust-explorer/src/fences/sheet_menu.rs`, `mirror.rs`).
 - **Services Manager başlangıç türü** (`ea6901fb`): `sys/svcstart.rs` (QueryServiceConfigW okuma, ChangeServiceConfigW değiştirme, `%ProgramData%` altında `winrust-svc-undo/undo.txt` geri alma kaydı, 13 dil etiket), `Svc.start` alanı, Services tablosu 5 sütun (başlangıç türü), satır menüsünde Otomatik/El ile/Devre dışı + Geri al, devre dışı bırakmada onay, `app/svc_actions.rs` ayrı modül, 2 birim testi. Yönetici değilse Win32 5 hatası toast'ı. **Canlı GUI testi yapılmadı** (M19 kapsamında).
 
 ## 2.7 M16 kurtarma erişimi (yapılanlar)
@@ -84,7 +86,7 @@ Kod yazıldı ve test edildi (209/209 test, clippy temiz); kayıt `a4c81284`.
 
 ### Öncelik 3: Bileşen derinleştirme
 
-- Kalan gerçek boşluklar: WinTools Disk Cleaner (ve Services) ayrı GUI ekranı; Explorer dosya bazlı etiketler; Antigravity entegrasyonu; wallpaper video aboneliği; Fences Sheets / Folder Mirrors; Search PDF/Office içerik araması; NPU/Wi-Fi/Ethernet sütunları; hardcoded metin taraması + yeni metinlerin tüm dillere eklenmesi.
+- Kalan gerçek boşluklar: WinTools Services ayrı GUI ekranı; Explorer dosya bazlı etiketler; Antigravity entegrasyonu; wallpaper video aboneliği; hardcoded metin taraması + yeni metinlerin tüm dillere eklenmesi. (Disk Cleaner GUI, PDF/Office içerik araması, NPU/Wi-Fi/Ethernet, Fences Sheets / Folder Mirrors tamamlandı — yukarı bak.)
 
 ### Öncelik 4
 

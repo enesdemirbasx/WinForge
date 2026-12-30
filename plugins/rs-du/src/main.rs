@@ -1,5 +1,6 @@
 // rs-du [X:] [--top N] [--depth D] [--logical] [--json]
-// rs-du [X:] --clean --ask       numbered list by risk, asks what to clean, waits for Enter at the end (used by the topbar menu)
+// rs-du [X:] --clean --gui       the same cleaner as a window: checkboxes per item, confirmation before anything is deleted
+// rs-du [X:] --clean --ask       numbered list by risk, asks what to clean, waits for Enter at the end
 // rs-du [X:] --clean [--apply [--all|--safe]]   list (or delete: default = green+yellow, --all = everything, --safe = green only)
 // rs-du [X:] --restore | --purge   bring quarantined files back | empty the quarantine now
 // rs-du [X:] --purge-old   delete what has been quarantined for 30 days (run by WinRust's hourly task)
@@ -99,7 +100,7 @@ fn scan_args<'a>(args: impl IntoIterator<Item = &'a str>) -> Option<(Option<char
                 let value = args.next()?.parse().ok()?;
                 (if arg == "--top" { &mut top } else { &mut depth }).get_or_insert(value);
             }
-            "--logical" | "--json" | "--clean" | "--apply" | "--ask" | "--all" | "--safe" | "--restore" | "--purge" | "--purge-old" => {}
+            "--logical" | "--json" | "--clean" | "--apply" | "--ask" | "--gui" | "--all" | "--safe" | "--restore" | "--purge" | "--purge-old" => {}
             _ => match arg.as_bytes() {
                 [c, b':'] | [c, b':', b'\\' | b'/'] if c.is_ascii_alphabetic() && drive.is_none() => drive = Some(c.to_ascii_uppercase() as char),
                 _ => return None,
@@ -114,7 +115,7 @@ fn main() {
     let a: Vec<String> = winrust_common::launch::args().skip(1).collect();
     let flag = |f: &str| a.iter().any(|x| x == f);
     let Some((drive, top, depth)) = scan_args(a.iter().map(String::as_str)) else {
-        eprintln!("rs-du [X:] [--top N] [--depth N] [--logical] [--json] [--clean [--apply | --ask] [--all | --safe] | --restore | --purge | --purge-old]");
+        eprintln!("rs-du [X:] [--top N] [--depth N] [--logical] [--json] [--clean [--gui | --apply | --ask] [--all | --safe] | --restore | --purge | --purge-old]");
         std::process::exit(2);
     };
     let (logical, json) = (flag("--logical"), flag("--json"));
@@ -132,6 +133,7 @@ fn main() {
     for issue in &out.issues { eprintln!("{}", issue.message()); }
     let recs = out.recs; // warnings go to stderr, keeping --json stdout valid
     let tot = totals(&recs, logical);
+    if flag("--clean") && flag("--gui") { clean::open_gui(&recs, &tot, drive); return; }
     if flag("--clean") { clean::clean(&recs, &tot, drive, flag("--apply"), flag("--ask"), flag("--all"), flag("--safe")); return; }
     let mut dirs: Vec<(u32, u64)> = vec![];
     let mut files: Vec<(u32, u64)> = vec![];

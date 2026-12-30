@@ -146,6 +146,50 @@ fn select(s: &str, sel: &mut [bool]) {
 }
 
 
+/// What applying the chosen items did: bytes freed, bytes moved to the 30-day quarantine, labels or paths that could
+/// not be removed, and (bytes left, label) for items that were only partly removed.
+pub(super) struct Applied { pub freed: u64, pub held: u64, pub failed: Vec<String>, pub partial: Vec<(String, String)> }
+
+/// Deletes the chosen items exactly as the command line does, without printing (the GUI calls this too).
+fn apply_items(items: &[Item], sel: &[bool], drive: char) -> Applied {
+    purge(drive, false);
+    let log = env::var_os("LOCALAPPDATA").map(|l| PathBuf::from(l).join("rs-du")).unwrap_or_default();
+    let _ = fs::create_dir_all(&log);
+    if !linked(&log) && let Ok(mut f) = fs::File::create(log.join("clean-log.txt")) {
+        for (i, _) in items.iter().zip(sel).filter(|(_, s)| **s) { for p in &i.paths { let _ = writeln!(f, "{}	{}", i.bytes, p.display()); } }
+    }
+    let (stamp, mut seq, mut freed, mut held) = (now(), 0, 0u64, 0u64);
+    let (mut failed, mut partial) = (vec![], vec![]);
+    for (i, _) in items.iter().zip(sel).filter(|(_, s)| **s) {
+        if matches!(i.how, How::Components | How::Hibernation) {
+            let before = free_space(drive);
+            let ok = if i.how == How::Components {
+                system_tool("dism.exe", &["/Online", "/Cleanup-Image", "/StartComponentCleanup"])
+            } else {
+                // a size somebody set by hand keeps the file full until it is reset
+                system_tool("powercfg.exe", &["/h", "/type", "reduced"]) || (system_tool("powercfg.exe", &["/h", "/size", "0"]) && system_tool("powercfg.exe", &["/h", "/type", "reduced"]))
+            };
+            if ok { freed += free_space(drive).saturating_sub(before); } else { failed.push(i.label.clone()); }
+            continue;
+        }
+        for p in &i.paths {
+            if linked(p) { continue; } // again: the answer above may have taken minutes
+            match i.how {
+                How::Components | How::Hibernation => {}
+                How::Wipe => wipe(p, i.min_age),
+                How::Remove => remove(p),
+                How::Quarantine => { seq += 1; if !quarantine(p, stamp, seq) { failed.push(p.display().to_string()); } }
+            }
+        }
+        let left: u64 = i.paths.iter().map(|p| measure(i.how, p)).sum();
+        let gone = i.bytes.saturating_sub(left);
+        if i.how == How::Quarantine { held += gone } else { freed += gone }
+        if left > 0 && i.how != How::Quarantine { partial.push((human(left), i.label.clone())); }
+    }
+    Applied { freed, held, failed, partial }
+}
+
+mod gui;
 mod own_bin;
 mod paths;
 mod quarantine;
@@ -154,6 +198,7 @@ use own_bin::own_bin;
 use paths::{idle, in_profile, linked, on_drive, quiet_for, size_of, subdirs};
 use system::{free_space, measure, records_access, system_items, system_tool};
 
+pub use gui::open_gui;
 pub use quarantine::{purge, quarantined, restore};
 #[cfg(test)]
 pub(crate) use quarantine::non_empty_list;
@@ -170,7 +215,8 @@ fn filter_items(items: &mut Vec<Item>, drive: char) {
     });
 }
 
-pub fn clean(recs: &HashMap<u32, Rec>, tot: &HashMap<u32, u64>, drive: char, apply: bool, ask: bool, all: bool, safe_only: bool) {
+/// Every item the cleaner offers for `drive`, filtered to what exists and sorted by risk, then size.
+fn build_items(recs: &HashMap<u32, Rec>, tot: &HashMap<u32, u64>, drive: char) -> Vec<Item> {
     let mut items = rules();
     // Portable programs ship node_modules next to package.json too and cannot be told from a project: never picked by default.
     let (node, target): (Vec<_>, Vec<_>) = projects(recs, tot, drive).into_iter().partition(|(p, _)| p.file_name().is_some_and(|n| n.eq_ignore_ascii_case("node_modules")));
@@ -188,6 +234,11 @@ pub fn clean(recs: &HashMap<u32, Rec>, tot: &HashMap<u32, u64>, drive: char, app
     items.extend(system_items(drive));
     filter_items(&mut items, drive);
     items.sort_by_key(|i| (i.risk as u8, Reverse(i.bytes)));
+    items
+}
+
+pub fn clean(recs: &HashMap<u32, Rec>, tot: &HashMap<u32, u64>, drive: char, apply: bool, ask: bool, all: bool, safe_only: bool) {
+    let items = build_items(recs, tot, drive);
 
     let c = vt();
     let (rst, col) = (if c { "\x1b[0m" } else { "" }, |r: Risk| if !c { "" } else { match r { Risk::Safe => "\x1b[32m", Risk::Rebuild => "\x1b[33m", Risk::Ask => "\x1b[31m" } });
@@ -214,40 +265,12 @@ pub fn clean(recs: &HashMap<u32, Rec>, tot: &HashMap<u32, u64>, drive: char, app
     }
     if !sel.contains(&true) { if ask { line(t!("Ничего не удалено. Нажмите Enter, чтобы закрыть.", "Nothing was deleted. Press Enter to close.", ja: "何も削除されませんでした。Enter キーを押すと閉じます。", pt: "Nada foi excluído. Pressione Enter para fechar.", zh: "未删除任何内容。按 Enter 关闭。", es: "No se eliminó nada. Pulsa Enter para cerrar.", de: "Es wurde nichts gelöscht. Drücken Sie Enter zum Schließen.", fr: "Aucun élément n’a été supprimé. Appuyez sur Entrée pour fermer.", tr: "Hiçbir şey silinmedi. Kapatmak için Enter'a basın.", tw: "未刪除任何項目。按 Enter 鍵關閉。", uk: "Нічого не видалено. Натисніть Enter, щоб закрити.", ar: "لم يُحذف شيء. اضغط Enter للإغلاق.", pl: "Nic nie usunięto. Naciśnij Enter, aby zamknąć.")); } return; }
 
-    purge(drive, false);
-    let log = env::var_os("LOCALAPPDATA").map(|l| PathBuf::from(l).join("rs-du")).unwrap_or_default();
-    let _ = fs::create_dir_all(&log);
-    if !linked(&log) && let Ok(mut f) = fs::File::create(log.join("clean-log.txt")) {
-        for (i, _) in items.iter().zip(&sel).filter(|(_, s)| **s) { for p in &i.paths { let _ = writeln!(f, "{}\t{}", i.bytes, p.display()); } }
-    }
-    let (stamp, mut seq, mut freed, mut held) = (now(), 0, 0u64, 0u64);
-    for (i, _) in items.iter().zip(&sel).filter(|(_, s)| **s) {
-        if matches!(i.how, How::Components | How::Hibernation) {
-            let before = free_space(drive);
-            let ok = if i.how == How::Components {
-                system_tool("dism.exe", &["/Online", "/Cleanup-Image", "/StartComponentCleanup"])
-            } else {
-                // a size somebody set by hand keeps the file full until it is reset
-                system_tool("powercfg.exe", &["/h", "/type", "reduced"]) || (system_tool("powercfg.exe", &["/h", "/size", "0"]) && system_tool("powercfg.exe", &["/h", "/type", "reduced"]))
-            };
-            if ok { freed += free_space(drive).saturating_sub(before); } else { println!("{}", tf!("не удалось убрать: {}", "could not remove: {}", ar: "تعذّرت إزالة: {}", ja: "削除できませんでした: {}", pt: "não foi possível remover: {}", zh: "无法移除：{}", es: "no se pudo eliminar: {}", de: "konnte nicht entfernt werden: {}", fr: "impossible de supprimer : {}", tr: "kaldırılamadı: {}", tw: "無法移除：{}", uk: "не вдалося прибрати: {}", pl: "nie udało się usunąć: {}", i.label)); }
-            continue;
-        }
-        for p in &i.paths {
-            if linked(p) { continue; } // again: the answer above may have taken minutes
-            match i.how {
-                How::Components | How::Hibernation => {}
-                How::Wipe => wipe(p, i.min_age),
-                How::Remove => remove(p),
-                How::Quarantine => { seq += 1; if !quarantine(p, stamp, seq) { println!("{}", tf!("не удалось убрать: {}", "could not remove: {}", ar: "تعذّرت إزالة: {}", ja: "削除できませんでした: {}", pt: "não foi possível remover: {}", zh: "无法移除：{}", es: "no se pudo eliminar: {}", de: "konnte nicht entfernt werden: {}", fr: "impossible de supprimer : {}", tr: "kaldırılamadı: {}", tw: "無法移除：{}", uk: "не вдалося прибрати: {}", pl: "nie udało się usunąć: {}", p.display())); } }
-            }
-        }
-        let left: u64 = i.paths.iter().map(|p| measure(i.how, p)).sum();
-        let gone = i.bytes.saturating_sub(left);
-        if i.how == How::Quarantine { held += gone } else { freed += gone }
-        if left > 0 && i.how != How::Quarantine { println!("{}", tf!("частично осталось {} (занято программой или нет прав): {}", "partially left {} (in use by a program or no rights): {}", ar: "بقي جزئيًا {} (قيد الاستخدام من برنامج أو بلا صلاحيات): {}", ja: "{} が残りました (プログラムが使用中、または権限がありません): {}", pt: "{} restaram parcialmente (em uso por um programa ou sem permissão): {}", zh: "部分残留 {}（被程序占用或没有权限）：{}", es: "quedó en parte {} (en uso por un programa o sin permisos): {}", de: "teilweise übrig geblieben: {} (von einem Programm verwendet oder keine Rechte): {}", fr: "{} partiellement conservé (utilisé par un programme ou droits insuffisants) : {}", tr: "{} kısmen kaldı (program kullanıyor veya izin yok): {}", tw: "部分殘留 {}（正被程式使用中或權限不足）：{}", uk: "частково залишилося {} (зайнято програмою або немає прав): {}", pl: "częściowo pozostawiono {} (używane przez program lub brak uprawnień): {}", human(left), i.label)); }
-    }
+    let r = apply_items(&items, &sel, drive);
+    let (freed, held) = (r.freed, r.held);
+    for label in &r.failed { println!("{}", tf!("не удалось убрать: {}", "could not remove: {}", ar: "تعذّرت إزالة: {}", ja: "削除できませんでした: {}", pt: "não foi possível remover: {}", zh: "无法移除：{}", es: "no se pudo eliminar: {}", de: "konnte nicht entfernt werden: {}", fr: "impossible de supprimer : {}", tr: "kaldırılamadı: {}", tw: "無法移除：{}", uk: "не вдалося прибрати: {}", pl: "nie udało się usunąć: {}", label)); }
+    for (left, label) in &r.partial { println!("{}", tf!("частично осталось {} (занято программой или нет прав): {}", "partially left {} (in use by a program or no rights): {}", ar: "بقي جزئيًا {} (قيد الاستخدام من برنامج أو بلا صلاحيات): {}", ja: "{} が残りました (プログラムが使用中、または権限がありません): {}", pt: "{} restaram parcialmente (em uso por um programa ou sem permissão): {}", zh: "部分残留 {}（被程序占用或没有权限）：{}", es: "quedó en parte {} (en uso por un programa o sin permisos): {}", de: "teilweise übrig geblieben: {} (von einem Programm verwendet oder keine Rechte): {}", fr: "{} partiellement conservé (utilisé par un programme ou droits insuffisants) : {}", tr: "{} kısmen kaldı (program kullanıyor veya izin yok): {}", tw: "部分殘留 {}（正被程式使用中或權限不足）：{}", uk: "частково залишилося {} (зайнято програмою або немає прав): {}", pl: "częściowo pozostawiono {} (używane przez program lub brak uprawnień): {}", left, label)); }
     println!("{}", tf!("\nОсвобождено: {}. В карантине: {} (место вернётся через {QUAR_DAYS} дней или после rs-du --purge).", "\nFreed: {}. In quarantine: {} (the space returns in {QUAR_DAYS} days or after rs-du --purge).", ja: "\n解放: {}。隔離中: {} ({QUAR_DAYS} 日後、または rs-du --purge の後に容量が戻ります)。", pt: "\nLiberado: {}. Em quarentena: {} (o espaço volta em {QUAR_DAYS} dias ou após rs-du --purge).", zh: "已释放：{}。隔离区中：{}（这部分空间将在 {QUAR_DAYS} 天后或执行 rs-du --purge 后收回）。", es: "\nLiberado: {}. En cuarentena: {} (el espacio vuelve en {QUAR_DAYS} días o tras rs-du --purge).", de: "\nFreigegeben: {}. In Quarantäne: {} (der Platz wird in {QUAR_DAYS} Tagen oder nach rs-du --purge frei).", fr: "\nEspace libéré : {}. En quarantaine : {} (l’espace sera récupéré dans {QUAR_DAYS} jours ou après rs-du --purge).", tr: "\nAçılan alan: {}. Karantinada: {} (alan {QUAR_DAYS} gün sonra veya rs-du --purge ile geri alınır).", tw: "\n已釋放：{}。隔離區中：{}（空間將於 {QUAR_DAYS} 天後或執行 rs-du --purge 後釋出）。", uk: "\nЗвільнено: {}. У карантині: {} (місце повернеться через {QUAR_DAYS} днів або після rs-du --purge).", ar: "\nحُرّرت: {}. في الحجر: {} (تعود المساحة بعد {QUAR_DAYS} يومًا أو بعد rs-du --purge).", pl: "\nZwolniono: {}. W kwarantannie: {} (miejsce wróci za {QUAR_DAYS} dni lub po rs-du --purge).", human(freed), human(held)));
+    let log = env::var_os("LOCALAPPDATA").map(|l| PathBuf::from(l).join("rs-du")).unwrap_or_default();
     println!("{}", tf!("Список: {}", "List: {}", ja: "一覧: {}", pt: "Lista: {}", zh: "列表：{}", es: "Lista: {}", de: "Liste: {}", fr: "Liste : {}", tr: "Liste: {}", tw: "清單：{}", uk: "Список: {}", ar: "القائمة: {}", pl: "Lista: {}", log.join("clean-log.txt").display()));
     if ask { line(t!("Нажмите Enter, чтобы закрыть.", "Press Enter to close.", ja: "Enter キーを押すと閉じます。", pt: "Pressione Enter para fechar.", zh: "按 Enter 关闭。", es: "Pulsa Enter para cerrar.", de: "Drücken Sie Enter zum Schließen.", fr: "Appuyez sur Entrée pour fermer.", tr: "Kapatmak için Enter'a basın.", tw: "按 Enter 鍵關閉。", uk: "Натисніть Enter, щоб закрити.", ar: "اضغط Enter للإغلاق.", pl: "Naciśnij Enter, aby zamknąć.")); }
 }

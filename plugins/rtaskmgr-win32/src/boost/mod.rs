@@ -9,6 +9,8 @@ use std::{
     sync::Mutex,
 };
 
+mod changes;
+pub use changes::tip as row_tip;
 mod profiles;
 mod shell;
 

@@ -116,7 +116,7 @@ fn opt_rows(d: &Data) -> Vec<Row> {
             let st = crate::boost::state(id, d.is_admin);
             let text = crate::boost::state_text(&st);
             let (comp, undo, risk) = opt_meta(id);
-            mk(id.key().into(), [id.title().into(), text, id.desc().into(), format!("{comp} · {undo}"), risk_text(risk).into()], id.desc())
+            mk(id.key().into(), [id.title().into(), text, id.desc().into(), format!("{comp} · {undo}"), risk_text(risk).into()], &crate::boost::row_tip(id))
         })
         .collect()
 }

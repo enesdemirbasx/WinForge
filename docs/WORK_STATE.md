@@ -1,16 +1,16 @@
 # WinRust Ultimate — Çalışma Durumu
 
 > Bu dosya mevcut geliştirme durumunun anlık görüntüsüdür. Tamamlanmayan işler tamamlandı olarak gösterilmez.
-> Son güncelleme: 2026-12-30 · Son kayıt (commit): `9b677817` (testteki ham NUL baytı düzeltmesi) · Dal: `work/w0-m0`
+> Son güncelleme: 2026-12-30 · Son kayıt (commit): `ea6901fb` (Services Manager başlangıç türü + undo) · Dal: `work/w0-m0`
 
 ## 1. Özet
 
 | Alan | Durum |
 |---|---|
 | Hedef | HuhDept/WinRust v0.9.0 eşdeğeri + M0–M21 "Ultimate" masaüstü ekosistemi |
-| Aktif milestone | **2.4 tamamlandı** (M6 §9.1–9.15 item-level denetimi bitti) → sıradaki: Öncelik 3 (M5, M8–M15) |
-| Son yeşil derleme ve test | `rtaskmgr-win32` clippy temiz, **213 geçti / 0 başarısız / 2 yok sayıldı**; `debloat` clippy temiz, 27/27 test; ADR 0 ihlal, çeviri 0 hata |
-| Çalışma ağacı | temiz (son kayıtlar `0ae6c424`, `250be7a7`, `9b677817`; `mine` ucuna push bekliyor) |
+| Aktif milestone | **Öncelik 3 sürüyor** (Caelestia stili + Services başlangıç türü tamamlandı) |
+| Son yeşil derleme ve test | `rtaskmgr-win32` clippy temiz, **215 geçti / 0 başarısız / 2 yok sayıldı**; `winrust-common` 377 geçti / 5 yok sayıldı; `debloat` 27/27; ADR 0 ihlal, çeviri 0 hata |
+| Çalışma ağacı | temiz (son kayıtlar `279472f3`, `ea6901fb`; `mine` ucuna push bekliyor) |
 
 ## 2. Tamamlanan Milestone'lar
 
@@ -41,6 +41,11 @@
 - **M6 §9.10 denetimi (kod okuma)**: her ayar ayrı açılıp kapanıyor — Boost'ta `Id` başına geçiş, Center satır menüsünde optimizasyon başına Aç/Kapat, debloat CLI'da `--item`/`--apply`/`--undo`, profillerde `EXPLICIT_ONLY` (`defender`, `vbs`) yalnız açık onayla.
 - **Purge öğe seçimi + dry-run + açık onay** (`24b9d2b2`, `a378c6ad`): `plugins/purge` CLI'ya `--only`, `--items`, `--ask` eklendi; rtaskmgr-win32 Performans Merkezi'nde "Удаление приложений / Remove apps" bölümü: `center/purge.rs` (durum, arka plan thread ile `--items` tarama, `--only` dry-run, `--apply` + yeniden tarama, `removed.txt` son satırı bildirim), `center/purge_rows.rs` (tarama / öğe satırları / dry-run / uygula satırları, 5 hücre, Risk Low/High, 13 dil), `center/purge_act.rs` (açık onay metni silinecekleri tek tek listeler, `Отменить это нельзя`, toggle). Varsayılan olarak hiçbir şey otomatik çalışmaz; `app/{mod,actions,row_actions,menus,keyboard}.rs` bağlantıları yapıldı. Test: `purge.rs` 2 + `purge_rows.rs` 1.
 
+## 2.6 Öncelik 3 (bileşen derinleştirme) — yapılanlar
+
+- **Caelestia stili** (`279472f3`): 15. stil — `Style::Caelestia` (ad `"caelestia"`, koyu menekşe palet `bg rgb(16,15,22)`, lavanta vurgu `rgb(186,140,255)`, üç yumuşak ışıma), `ALL` 15 öğe, `PALS` 15 öğe, `icons.rs` eşlemesi, backdrop doc güncellemesi, `caelestia_is_a_dark_glowing_style` birim testi. Tüm çalışma alanı `cargo check --workspace` temiz.
+- **Services Manager başlangıç türü** (`ea6901fb`): `sys/svcstart.rs` (QueryServiceConfigW okuma, ChangeServiceConfigW değiştirme, `%ProgramData%` altında `winrust-svc-undo/undo.txt` geri alma kaydı, 13 dil etiket), `Svc.start` alanı, Services tablosu 5 sütun (başlangıç türü), satır menüsünde Otomatik/El ile/Devre dışı + Geri al, devre dışı bırakmada onay, `app/svc_actions.rs` ayrı modül, 2 birim testi. Yönetici değilse Win32 5 hatası toast'ı. **Canlı GUI testi yapılmadı** (M19 kapsamında).
+
 ## 3. Tamamlanan Milestone: 2.5 Performans Merkezi UI
 
 Kod yazıldı ve test edildi (209/209 test, clippy temiz); kayıt `a4c81284`.
@@ -65,7 +70,7 @@ Kod yazıldı ve test edildi (209/209 test, clippy temiz); kayıt `a4c81284`.
 
 ### Öncelik 3: Bileşen derinleştirme
 
-- M5, M8–M15 kalanları.
+- Kalan gerçek boşluklar: WinTools Disk Cleaner (ve Services) ayrı GUI ekranı; Explorer dosya bazlı etiketler; Antigravity entegrasyonu; wallpaper video aboneliği; Fences Sheets / Folder Mirrors; Search PDF/Office içerik araması; NPU/Wi-Fi/Ethernet sütunları; hardcoded metin taraması + yeni metinlerin tüm dillere eklenmesi.
 
 ### Öncelik 4
 

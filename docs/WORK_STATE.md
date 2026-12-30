@@ -1,16 +1,16 @@
 # WinRust Ultimate — Çalışma Durumu
 
 > Bu dosya mevcut geliştirme durumunun anlık görüntüsüdür. Tamamlanmayan işler tamamlandı olarak gösterilmez.
-> Son güncelleme: 2026-12-30 · Son kayıt (commit): `e8484de2` (M6 §9.3 bellek uyarısı) · Dal: `work/w0-m0`
+> Son güncelleme: 2026-12-30 · Son kayıt (commit): `9b677817` (testteki ham NUL baytı düzeltmesi) · Dal: `work/w0-m0`
 
 ## 1. Özet
 
 | Alan | Durum |
 |---|---|
 | Hedef | HuhDept/WinRust v0.9.0 eşdeğeri + M0–M21 "Ultimate" masaüstü ekosistemi |
-| Aktif milestone | **2.4 kalan kalemler** (M6 §9.1–9.15 item-level denetimi) |
-| Son yeşil derleme ve test | `rtaskmgr-win32` clippy temiz, **212 geçti / 0 başarısız / 2 yok sayıldı**; `debloat` clippy temiz, 27/27 test; ADR 0 ihlal, çeviri 0 hata |
-| Çalışma ağacı | temiz (son kayıtlar `e501c45b`, `e8484de2`; `mine` ucuna push bekliyor) |
+| Aktif milestone | **2.4 tamamlandı** (M6 §9.1–9.15 item-level denetimi bitti) → sıradaki: Öncelik 3 (M5, M8–M15) |
+| Son yeşil derleme ve test | `rtaskmgr-win32` clippy temiz, **213 geçti / 0 başarısız / 2 yok sayıldı**; `debloat` clippy temiz, 27/27 test; ADR 0 ihlal, çeviri 0 hata |
+| Çalışma ağacı | temiz (son kayıtlar `0ae6c424`, `250be7a7`, `9b677817`; `mine` ucuna push bekliyor) |
 
 ## 2. Tamamlanan Milestone'lar
 
@@ -35,6 +35,10 @@
 - **What's Slow** (önceki çalışma): `rtaskmgr-win32/src/data/hints.rs::hints()` 8 tanılama maddesinin tamamını kapsıyor (yalnız ölçülebilen değerler). Tamamlandı.
 - **Startup Manager genişletme** (`e501c45b` çeviri eki): `src/startup/` Logon/Boot Tasks (`TASK=5`, `LogonTrigger`/`BootTrigger`, `\Microsoft` hariç, `schtasks /change /enable|/disable`), üçüncü taraf otomatik servisler (`SERVICE=6`, `third_party_image`, `sc.exe config start=`, `SVC_OFF` ile geri açma), boot gecikmeleri (`boot_log.rs`: Diagnostics-Performance EventID 100/101/103, `boot_impact` → "+{} s" sütunu) kodda ve testlerde mevcut; `model/build.rs:127` eksik `de`/`fr` çevirileri eklendi. Tamamlandı.
 - **M6 §9.3 bellek temizleme açıklaması** (`e8484de2`): `boost/mod.rs:78` `Id::MemNow` açıklaması 13 dilde "Windows dosyaları diskten yeniden okur, sistem bir süre yavaşlayabilir; gösterilen rakam yalnız gerçekten boşalan bellektir" uyarısını içeriyor. `MemNow` zaten `freed = b.free - a.free` gerçek farkı ölçüyor.
+- **M6 §9.8 eski yazılım uyumluluk uyarısı** (`0ae6c424`): `app/row_actions.rs::act_boost` içinde NTFS 8.3 kısa ad kapatılırken 13 dilli açık onay gösteriliyor ("çok eski programlar ve yükleyiciler düzgün çalışmayabilir; yeniden başlatmadan sonra geçerli").
+- **M6 §9.12 değişenlerin gösterimi** (`250be7a7`, düzeltme `9b677817`): yeni `boost/changes.rs` — `undo-<grup>.txt` içindeki `svc`/`reg`/`task`/`newtask`/`mpx`/`hosts` satırlarını 13 dilde etikete çevirir; `boost::row_tip(id)` açıklamaya "Değiştirilenler (kapatmak önceki değerleri geri yükler)" bölümünü ekler; Center (`center/mod.rs:119`) ve Boost (`model/build.rs`) tooltip'leri buna bağlı; geri alma aynı anahtarı kapatmak. Birim testi var.
+- **M6 §9.1 denetimi (kod okuma)**: `common/src/perf/trigger.rs` — oyun algılama yalnız 19 `GAME_EXES` adı (büyük/küçük harf duyarsız) + `on_battery()`; süreç listede yoksa `decide()` `None` döner, müdahale yok; Alt+Tab'da oyun süreci hâlâ çalıştığı için profil korunur, odak tahmini yapılmaz; tetikleyici varsayılan kapalı.
+- **M6 §9.10 denetimi (kod okuma)**: her ayar ayrı açılıp kapanıyor — Boost'ta `Id` başına geçiş, Center satır menüsünde optimizasyon başına Aç/Kapat, debloat CLI'da `--item`/`--apply`/`--undo`, profillerde `EXPLICIT_ONLY` (`defender`, `vbs`) yalnız açık onayla.
 - **Purge öğe seçimi + dry-run + açık onay** (`24b9d2b2`, `a378c6ad`): `plugins/purge` CLI'ya `--only`, `--items`, `--ask` eklendi; rtaskmgr-win32 Performans Merkezi'nde "Удаление приложений / Remove apps" bölümü: `center/purge.rs` (durum, arka plan thread ile `--items` tarama, `--only` dry-run, `--apply` + yeniden tarama, `removed.txt` son satırı bildirim), `center/purge_rows.rs` (tarama / öğe satırları / dry-run / uygula satırları, 5 hücre, Risk Low/High, 13 dil), `center/purge_act.rs` (açık onay metni silinecekleri tek tek listeler, `Отменить это нельзя`, toggle). Varsayılan olarak hiçbir şey otomatik çalışmaz; `app/{mod,actions,row_actions,menus,keyboard}.rs` bağlantıları yapıldı. Test: `purge.rs` 2 + `purge_rows.rs` 1.
 
 ## 3. Tamamlanan Milestone: 2.5 Performans Merkezi UI
@@ -56,8 +60,8 @@ Kod yazıldı ve test edildi (209/209 test, clippy temiz); kayıt `a4c81284`.
 
 ### 2.4 kalanı (M6 §9.1–9.15)
 
-- Şu kalemlerin item-level kontrolü: Game / Work / Memory / Quiet / Start-Widgets-PhoneLink / Updater / Defender (sonlandırma denetimi, kapsam açıkça yazılmalı) / NTFS / Background / VBS (varsayılan kapalı, ayrıntılı uyarı, ayrı manuel onay, yeniden başlatma bildirimi, önceki ayar kaydı, geri alma; Windows güvenlik arayüzünü gizlice geçme).
-- §9.1 Alt+Tab/oyun algılama: tespit yoksa müdahale yok; §9.8 eski uyumluluk uyarısı; §9.10 her ayar ayrı aç/kapa; §9.12 değişen servis/registry/görev gösterimi + her işlemde Undo.
+- Kod düzeyinde denetim tamamlandı (yukarıdaki §9.1/§9.3/§9.8/§9.10/§9.12 maddeleri). Canlı GUI/VM testi M19 kapsamında yapılacak.
+- §9.12 "her işlemde Undo": debloat undo dosyaları, Game/Work/MemAuto/Calm/Shell geri alma, Purge geri alınamaz olarak işaretli ve varsayılan kapalı — kodda mevcut.
 
 ### Öncelik 3: Bileşen derinleştirme
 
@@ -86,7 +90,7 @@ Bu dosya: `docs/WORK_STATE.md` (yeni).
 ## 6. Son Başarılı Derleme ve Test Sonuçları
 
 - Son yeşil derleme: `rtaskmgr-win32` (clippy + test).
-- `rtaskmgr-win32` (M7 sonrası, 2.5 dahil): `cargo clippy -j 4 -p rtaskmgr-win32 --tests` 0 uyarı/0 hata; `cargo test -j 4 -p rtaskmgr-win32` → **209 geçti / 0 başarısız / 2 yok sayıldı**.
+- `rtaskmgr-win32` (M6 §9.8/§9.12 sonrası): `cargo clippy -j 4 -p rtaskmgr-win32 --tests` 0 uyarı/0 hata; `cargo test -j 4 -p rtaskmgr-win32` → **213 geçti / 0 başarısız / 2 yok sayıldı**.
 - `debloat`: `cargo clippy -j 4 -p <paket> --tests` temiz; `cargo test -j 4 -p <paket>` → **27/27 geçti**.
 - `python -X utf8 scripts/check-adr-lines.py` → 0 ihlal.
 - `python -X utf8 scripts/check-zh-tw.py` → 0 hata.
@@ -100,7 +104,7 @@ Bu dosya: `docs/WORK_STATE.md` (yeni).
 
 ## 8. Bir Sonraki Yapılacak Üç Somut İşlem
 
-1. 2.4 kalan kalemleri: item-level kontroller (M6 §9.1–9.15).
+1. Öncelik 3: M5, M8–M15 bileşen derinleştirme.
 2. M16–M21 kalan milestone'lar (rollback/recover, GUI-only, gerçek Windows testleri, tek EXE, raporlar).
 3. Sonda `git push mine work/w0-m0`.
 

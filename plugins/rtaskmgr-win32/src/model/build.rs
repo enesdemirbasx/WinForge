@@ -143,16 +143,8 @@ pub fn build_rows(d: &Data, c: &BuildCtx) -> Vec<Row> {
         Page::Boost => crate::boost::ALL
             .iter()
             .map(|&id| {
-                use crate::boost::State;
                 let st = crate::boost::state(id, d.is_admin);
-                let text = match &st {
-                    State::On => t!("Включено", "On", ar: "مفعّل", ja: "オン", pt: "Ligado", zh: "开", es: "Activado", de: "Ein", fr: "Activé", tr: "Açık", tw: "開啟", uk: "Увімкнено", pl: "Wł.").to_string(),
-                    State::AlreadySet => t!("Включено (уже было)", "On (already set)", ar: "مفعّل (مضبوط مسبقًا)", ja: "オン (設定済み)", pt: "Ligado (já definido)", zh: "开（已设置）", es: "Activado (ya establecido)", de: "Ein (bereits gesetzt)", fr: "Activé (déjà configuré)", tr: "Açık (zaten ayarlı)", tw: "開啟（已設定）", uk: "Увімкнено (уже було)", pl: "Włączone (już ustawione)").to_string(),
-                    State::Off => t!("Выключено", "Off", ar: "إيقاف", ja: "オフ", pt: "Desligado", zh: "关", es: "Desactivado", de: "Aus", fr: "Désactivé", tr: "Kapalı", tw: "關閉", uk: "Вимкнено", pl: "Wył.").to_string(),
-                    State::Busy => t!("Выполняется…", "Running…", ar: "جارٍ التشغيل…", ja: "実行中…", pt: "Executando…", zh: "正在运行…", es: "En ejecución…", de: "Wird ausgeführt …", fr: "En cours d’exécution…", tr: "Çalışıyor…", tw: "執行中…", uk: "Виконується…", pl: "Uruchamianie…").to_string(),
-                    State::Info(s) => s.clone(),
-                    State::Unavailable(s) => tf!("Недоступно: {s}", "Unavailable: {s}", ar: "غير متوفر: {s}", ja: "利用できません: {s}", pt: "Indisponível: {s}", zh: "不可用：{s}", es: "No disponible: {s}", de: "Nicht verfügbar: {s}", fr: "Indisponible : {s}", tr: "Kullanılamıyor: {s}", tw: "無法使用：{s}", uk: "Недоступно: {s}", pl: "Niedostępne: {s}"),
-                };
+                let text = crate::boost::state_text(&st);
                 Row {
                     key: id.key().into(),
                     cells: vec![id.title().into(), text, id.desc().into()],
@@ -193,9 +185,10 @@ pub fn build_rows(d: &Data, c: &BuildCtx) -> Vec<Row> {
             })
             .filter(|r| q.is_empty() || r.cells.iter().any(|c| c.to_lowercase().contains(&q)))
             .collect(),
+        Page::Center => crate::center::rows(d),
         _ => vec![],
     };
-    if !matches!(c.page, Page::Processes | Page::Users | Page::Boost) {
+    if !matches!(c.page, Page::Processes | Page::Users | Page::Boost | Page::Center) {
         sort_rows(&mut rows, c.sort, |r| r);
     }
     rows

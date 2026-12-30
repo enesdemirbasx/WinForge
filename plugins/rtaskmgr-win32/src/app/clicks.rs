@@ -198,6 +198,9 @@ impl App {
             Btn::RuleDelete => self.do_act(Act::RuleDelete),
             Btn::BoostOn => self.do_act(Act::BoostOn),
             Btn::BoostOff => self.do_act(Act::BoostOff),
+            Btn::CenterApply => self.do_act(Act::CenterApply),
+            Btn::CenterRevert => self.do_act(Act::CenterRevert),
+            Btn::CenterMeasure => self.do_act(Act::CenterMeasure),
             Btn::More => {
                 let items = self.more_menu();
                 let r = self.ui.borrow().lay.as_ref().and_then(|l| l.buttons.iter().find(|x| x.1 == Btn::More).map(|x| x.0));

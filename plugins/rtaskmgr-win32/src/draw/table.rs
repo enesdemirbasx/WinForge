@@ -262,6 +262,11 @@ mod tests {
         }
         let boost = BuildCtx { page: Page::Boost, search: "", expanded: &expanded, sort: default_sort(Page::Boost) };
         assert!(!build_rows(&d, &boost).is_empty());
+        let center = BuildCtx { page: Page::Center, search: "", expanded: &expanded, sort: default_sort(Page::Center) };
+        let crows = build_rows(&d, &center);
+        assert!(crows.iter().any(|r| r.header && r.key.starts_with("section:")));
+        assert!(crows.iter().any(|r| r.key == "sys:cpu"));
+        assert!(crows.iter().any(|r| r.key == "prof:default"));
         for page in [Page::Startup, Page::History, Page::Rules] {
             let ctx = BuildCtx { page, search: "", expanded: &expanded, sort: default_sort(page) };
             let _ = build_rows(&d, &ctx);

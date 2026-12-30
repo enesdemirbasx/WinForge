@@ -181,6 +181,35 @@ impl App {
         self.rebuild();
     }
 
+    pub(super) fn act_measure(&self) {
+        match crate::center::act::start_measure() {
+            Ok(()) => self.toast(t!("Измерение запущено…", "Measurement started…", ar: "بدأ القياس…", ja: "測定を開始しました…", pt: "Medição iniciada…", zh: "测量已开始…", es: "Medición iniciada…", de: "Messung gestartet…", fr: "Mesure lancée…", tr: "Ölçüm başladı…", tw: "測量已開始…", uk: "Вимірювання розпочато…", pl: "Rozpoczęto pomiar…")),
+            Err(e) => self.toast(&e),
+        }
+        self.rebuild();
+    }
+
+    pub(super) fn act_center(&self, row: &Row, act: Act) {
+        use winrust_common::perf::profile::{self, ProfileId};
+        let is_admin = self.data.borrow().is_admin;
+        let res = match act {
+            Act::CenterApply => {
+                let Some(pid) = row.key.strip_prefix("prof:").and_then(ProfileId::from_key) else { return };
+                let explicit = profile::actions_of(&profile::load(), pid).iter().any(|k| profile::EXPLICIT_ONLY.contains(&k.as_str()));
+                if explicit && !self.confirm(t!("Профиль включает действия, которые снижают защиту: отключение проверки Defender или VBS. Изменения применяются сразу; кнопка «Вернуть как было» их отменяет. Продолжить?", "This profile includes actions that reduce protection: turning Defender scanning or VBS off. Changes apply immediately; Revert undoes them. Continue?", ar: "يتضمن الملف الشخصي إجراءات تقلل الحماية: إيقاف فحص Defender أو VBS. تُطبَّق التغييرات فورًا ويلغيها زر «تراجع». المتابعة؟", ja: "このプロファイルには保護を弱める操作（Defender のスキャンや VBS の無効化）が含まれます。変更はすぐに適用され、「元に戻す」で取り消せます。続行しますか?", pt: "Este perfil inclui ações que reduzem a proteção: desligar a verificação do Defender ou o VBS. As alterações são aplicadas imediatamente e o botão Reverter as desfaz. Continuar?", zh: "该配置文件包含降低保护的操作：关闭 Defender 扫描或 VBS。更改会立即生效，“还原”可撤销。继续吗？", es: "Este perfil incluye acciones que reducen la protección: desactivar el análisis de Defender o VBS. Los cambios se aplican de inmediato y Revertir los deshace. ¿Continuar?", de: "Dieses Profil enthält Aktionen, die den Schutz verringern: Defender-Prüfung oder VBS ausschalten. Änderungen gelten sofort; „Zurücksetzen“ macht sie rückgängig. Fortfahren?", fr: "Ce profil contient des actions qui réduisent la protection : désactiver l’analyse Defender ou VBS. Les modifications s’appliquent immédiatement ; Annuler les défait. Continuer ?", tr: "Bu profil korumayı azaltan eylemler içeriyor: Defender taramasını veya VBS'yi kapatmak. Değişiklikler hemen uygulanır; Geri al bunları geri çevirir. Devam edilsin mi?", tw: "此設定檔包含降低保護的動作：關閉 Defender 掃描或 VBS。變更會立即套用，「還原」可將其復原。要繼續嗎？", uk: "Профіль містить дії, що знижують захист: вимкнення перевірки Defender або VBS. Зміни застосовуються одразу, а «Скасувати» їх відкочує. Продовжити?", pl: "Profil zawiera działania obniżające ochronę: wyłączenie skanowania Defender lub VBS. Zmiany działają od razu, a Cofnij je cofa. Kontynuować?")) {
+                    return;
+                }
+                crate::center::act::apply_profile(pid, is_admin)
+            }
+            Act::CenterRevert => crate::center::act::revert_profile(is_admin),
+            _ => return,
+        };
+        match res {
+            Ok(()) => self.toast(t!("Готово", "Done", ar: "تم", ja: "完了", pt: "Concluído", zh: "完成", es: "Hecho", de: "Fertig", fr: "Terminé", tr: "Tamam", tw: "完成", uk: "Готово", pl: "Gotowe")),
+            Err(e) => self.toast(&e),
+        }
+        self.rebuild();
+    }
 }
 
 pub(super) fn filter_non_critical(procs: &[Proc], pids: &mut Vec<u32>) {

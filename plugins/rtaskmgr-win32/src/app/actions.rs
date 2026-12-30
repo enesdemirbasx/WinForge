@@ -141,6 +141,9 @@ impl App {
             let row = Row { key: "trig:auto".into(), ..Default::default() };
             return self.act_center(&row, act);
         }
+        if matches!(act, Act::PurgeScan | Act::PurgeDry | Act::PurgeApply) {
+            return self.act_purge(None, act); // очистка не требует выбранной строки
+        }
         let page = self.ui.borrow().page;
         let Some(row) = self.selected_row() else {
             self.toast(t!("Сначала выберите строку в списке", "Select a row in the list first", ja: "先にリストで行を選択してください", pt: "Selecione primeiro uma linha na lista", zh: "请先在列表中选择一行", es: "Primero selecciona una fila de la lista", de: "Wählen Sie zuerst eine Zeile in der Liste aus", fr: "Sélectionnez d’abord une ligne dans la liste", tr: "Önce listeden bir satır seçin", tw: "請先在清單中選取一列", uk: "Спочатку виберіть рядок у списку", ar: "حدّد صفًا في القائمة أولًا", pl: "Najpierw wybierz wiersz na liście"));
@@ -186,7 +189,7 @@ impl App {
     }
 
 
-    pub(super) fn confirm(&self, text: &str) -> bool {
+    pub(crate) fn confirm(&self, text: &str) -> bool {
         let p = nwg::MessageParams { title: t!("Подтверждение", "Confirmation", ar: "التأكيد", ja: "確認", pt: "Confirmação", zh: "确认", es: "Confirmación", de: "Bestätigung", tr: "Onay", tw: "確認", uk: "Підтвердження", pl: "Potwierdzenie"), content: text, buttons: nwg::MessageButtons::YesNo, icons: nwg::MessageIcons::Warning };
         nwg::modal_message(&self.win, &p) == nwg::MessageChoice::Yes
     }

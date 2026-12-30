@@ -252,6 +252,7 @@ impl App {
         let names: Vec<String> = self.data.borrow().procs.iter().map(|p| p.name.clone()).collect();
         crate::center::act::trigger_check(&names, self.data.borrow().is_admin);
         notes.extend(crate::center::act::take_notes());
+        notes.extend(crate::center::purge::take_done());
         if !notes.is_empty() {
             let msg = notes.join("; ");
             self.toast(&msg);

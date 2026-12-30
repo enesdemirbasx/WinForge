@@ -4,6 +4,21 @@ Tarih: 30.12.2026. Bu belge, kod tarafında yapılamayan kalan işler için kull
 adım adım anlatır. Ana bilgisayarda otomatik sistem değişikliği yapılmadığı için canlı testler sanal
 makinede (VM) yapılır (talimat §"Geliştirme ve ilk testler sanal makinede yapılmalıdır").
 
+## Hızlı başlangıç: sırasıyla yapılacaklar
+
+1. **Yönetici PowerShell aç** (Başlat → "PowerShell" → sağ tık → Yönetici olarak çalıştır → Evet).
+2. Şunu çalıştır, sonra bilgisayarı yeniden başlat:
+   `Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All`
+3. Başlat → **Hyper-V Yöneticisi** → New → Virtual Machine → Generation 2 → 4096 MB RAM → 60 GB disk
+   → Windows 11 ISO'su. Windows'u kur, bir kez Update çalıştır, **Checkpoint** al (`temiz`).
+4. İki dosyayı VM masaüstüne kopyala: `dist\WinRust Ultimate Installer.exe` ve `scripts\vm-collect.ps1`.
+5. VM'de yönetici PowerShell aç → `Set-ExecutionPolicy -Scope Process Bypass` →
+   `cd C:\Users\Public\Desktop` → `.\vm-collect.ps1 -Label before -Installer 'C:\Users\Public\Desktop\WinRust Ultimate Installer.exe'`
+6. Bölüm 4'teki 10 testi sırayla koş; her testin sonunda o testin yazdığı `-Label` ile `vm-collect.ps1` çalıştır.
+7. `vm-report-*.txt` dosyalarını ana makinedeki `docs\vm-reports\` klasörüne kopyala, bana haber ver.
+
+Ayrıntı, hata çözümleri ve her testin "Beklenen" sonucu aşağıdaki bölümlerde.
+
 ## 0. Kim ne yapıyor?
 
 | İş | Kim | Nasıl |
@@ -35,15 +50,44 @@ kapatılmaz, istisna eklenmez.
 
 ## 2. VM kurulumu (Hyper-V ile, Windows 11 Pro'da hazır gelir)
 
-### 2.1 Hyper-V'yi aç (ana makinede, yönetici PowerShell)
+> **En sık yapılan hata:** Komutu normal (yönetici olmayan) PowerShell'e yapıştırmak.
+> O zaman şu hata çıkar: `Enable-WindowsOptionalFeature : İstenen işlem için yükseltme gerekiyor.`
+> Bu, komutun yanlış olduğu anlamına gelmez; **pencere yönetici olarak açılmamış** demektir
+> ("yükseltme" = yönetici izni, UAC). Çözümü 2.1'deki 1. adım: pencereyi yönetici olarak aç.
 
-```powershell
-Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All
-```
+### 2.1 Hyper-V'yi aç — 6 adım
 
-Bilgisayarı yeniden başlat. Sonra Başlat → "Hyper-V Yöneticisi" (`virtmgmt.msc`) aç.
-(Hyper-V kullanamıyorsan: VirtualBox kur, "New → Windows 11 ISO → 8 GB RAM → 60 GB disk" sihirbazı
-aynı işi görür; adımlar birebir aynıdır, sadece menü adları farklıdır.)
+1. **Yönetici PowerShell aç:** Başlat düğmesine bas, "PowerShell" yaz → çıkan "Windows PowerShell"
+   sonucuna **sağ tık → Yönetici olarak çalıştır** → "Bu uygulamanın cihazınızda değişiklik yapmasına
+   izin verilsin mi?" sorusuna **Evet**. (Kısayol: **Win+X** → **Terminal (Yönetici)**.)
+   Pencere başlığında **"Yönetici"** yazıyorsa doğru penceredesin. Yazmıyorsa kapat, tekrar dene.
+2. **Windows sürümünü kontrol et** (Hyper-V yalnız Pro, Enterprise, Education'da vardır; Home'da yoktur):
+   aynı pencerede `winver` yaz → çıkan pencerede "Windows 11 Pro" yazmalı. "Home" yazıyorsa
+   Hyper-V'yi atla, 2.1'in sonundaki **VirtualBox** yoluna geç.
+3. **Komutu çalıştır** (her şeyi tek satırda kopyala, Enter):
+
+   ```powershell
+   Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All
+   ```
+
+   Sonuçta `RestartNeeded : True` ya da işlemin tamamlandığını söyleyen bir çıktı gelir.
+   Komut birkaç dakika sürebilir.
+4. **Bilgisayarı yeniden başlat** (komut bunu kendisi yapmaz; sen Başlat → Yeniden başlat yap).
+5. **Hyper-V Yöneticisi'ni aç:** Başlat → "Hyper-V Yöneticisi" yaz → aç (`virtmgmt.msc`).
+   Açılıyorsa kurulum tamam. Açılmıyorsa 3. adımdaki komutun çıktısında hata olup olmadığına bak.
+6. **Kontrol etmek istersen** (isteğe bağlı, yönetici PowerShell): `Get-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-All | Select-Object State`
+   → `State : Enabled` yazmalı.
+
+**"İstenen işlem için yükseltme gerekiyor" hatası yine çıkarsa:** pencere hâlâ yönetici değildir
+(UAC'de "Hayır" denmiş olabilir). 1. adımı tekrarla ve pencerenin başlığında "Yönetici" yazdığından emin ol.
+Kurumsal/okul hesabı olan bir bilgisayarda BT yöneticisi Hyper-V'yi kapatmış olabilir; o durumda
+VirtualBox'a geç.
+
+**VirtualBox yolu (Hyper-V yoksa veya Home sürümüyse):** https://www.virtualbox.org → Windows yükleyicisi
+→ New → ad `WinRustTest` → ISO: Windows 11 ISO'su → RAM 4096 MB → disk 60 GB → Start. Windows'u kur,
+sonra menüdeki "Snapshot" ile `temiz` anlık görüntüsü al. Sonraki bölümlerdeki adımlar aynıdır; yalnız
+"Hyper-V Yöneticisi" yerine VirtualBox penceresi, "Checkpoint" yerine "Snapshot" kullanılır. Dosya kopyalama
+için VirtualBox'ın "Shared Folders" (paylaşılan klasör) özelliğini kullan.
 
 ### 2.2 Windows 11 ISO indir (resmî kaynak)
 

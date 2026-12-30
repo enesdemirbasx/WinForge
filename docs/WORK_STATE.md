@@ -1,16 +1,16 @@
 # WinRust Ultimate — Çalışma Durumu
 
 > Bu dosya mevcut geliştirme durumunun anlık görüntüsüdür. Tamamlanmayan işler tamamlandı olarak gösterilmez.
-> Son güncelleme: 2026-12-30 · Son kayıt (commit): `ea6901fb` (Services Manager başlangıç türü + undo) · Dal: `work/w0-m0`
+> Son güncelleme: 2026-12-30 · Son kayıt (commit): `ae720fdd` (Center sayfasında Recovery satırı) · Dal: `work/w0-m0`
 
 ## 1. Özet
 
 | Alan | Durum |
 |---|---|
 | Hedef | HuhDept/WinRust v0.9.0 eşdeğeri + M0–M21 "Ultimate" masaüstü ekosistemi |
-| Aktif milestone | **Öncelik 3 sürüyor** (Caelestia stili + Services başlangıç türü tamamlandı) |
+| Aktif milestone | **M16 kurtarma erişimi tamamlandı** (recover --yes + GUI satırı); Öncelik 3 kalan boşluklar duruyor |
 | Son yeşil derleme ve test | `rtaskmgr-win32` clippy temiz, **215 geçti / 0 başarısız / 2 yok sayıldı**; `winrust-common` 377 geçti / 5 yok sayıldı; `debloat` 27/27; ADR 0 ihlal, çeviri 0 hata |
-| Çalışma ağacı | temiz (son kayıtlar `279472f3`, `ea6901fb`; `mine` ucuna push bekliyor) |
+| Çalışma ağacı | temiz (son kayıtlar `94fc6fc3`, `ae720fdd`; `mine` ucuna push bekliyor) |
 
 ## 2. Tamamlanan Milestone'lar
 
@@ -46,6 +46,13 @@
 - **Caelestia stili** (`279472f3`): 15. stil — `Style::Caelestia` (ad `"caelestia"`, koyu menekşe palet `bg rgb(16,15,22)`, lavanta vurgu `rgb(186,140,255)`, üç yumuşak ışıma), `ALL` 15 öğe, `PALS` 15 öğe, `icons.rs` eşlemesi, backdrop doc güncellemesi, `caelestia_is_a_dark_glowing_style` birim testi. Tüm çalışma alanı `cargo check --workspace` temiz.
 - **Services Manager başlangıç türü** (`ea6901fb`): `sys/svcstart.rs` (QueryServiceConfigW okuma, ChangeServiceConfigW değiştirme, `%ProgramData%` altında `winrust-svc-undo/undo.txt` geri alma kaydı, 13 dil etiket), `Svc.start` alanı, Services tablosu 5 sütun (başlangıç türü), satır menüsünde Otomatik/El ile/Devre dışı + Geri al, devre dışı bırakmada onay, `app/svc_actions.rs` ayrı modül, 2 birim testi. Yönetici değilse Win32 5 hatası toast'ı. **Canlı GUI testi yapılmadı** (M19 kapsamında).
 
+## 2.7 M16 kurtarma erişimi (yapılanlar)
+
+- **`recover --yes` CLI** (`94fc6fc3`): `src/recover.rs` `rollback()` → `fix_shell()` (HKCU/HKLM Winlogon `Shell` değeri yalnız `rs-shell.exe`/`rust-explorer.exe` ise silinir, sonra `ensure_explorer_shell()`) → `security_note()` (salt okunur rapor: Defender Real-Time Protection, Defender DisableAntiSpyware, SmartScreen değerleri; hiçbir şey değiştirmez). Saf kurallar `src/recover_rules.rs`'te (`shell_is_ours`, `disabled_switches`), `Cargo.toml`'da `[[test]] name = "installer-recover"`. Hata olursa `Err(join("\n"))`.
+- **rtaskmgr Center "Восстановление / Recovery" bölümü** (`ae720fdd`): `center/mod.rs::rec_rows()` → `section:rec` bölümü, `rec:run` satırı (Risk Low). Sağ tık menüsü (`app/menus.rs`) `Act::CenterRecover` → `app/row_actions.rs` 13 dilli onay → `sys::run_recover()` (`sys/launch.rs`: `%ProgramFiles%\WinRust\WinRust.exe` ya da `WinRust Updater.exe`'yi `ShellExecuteW("runas", "recover --yes")` ile başlatır).
+- **Bilinen sınırlama**: `run_recover()` yükseltilmiş konsol süreci başlatır; CLI raporu kendi konsolunda görünüp kapanır, rtaskmgr toast'ı yalnız "Done" der. İyileştirme adayı: `recover` raporunu `%APPDATA%\rtaskmgr` altına dosyaya yazıp GUI'de göstermek.
+- Testler: `cargo test -j 4 --test installer-recover` 2/2; `rtaskmgr-win32` 215/215 (2 yok sayıldı); `check-adr-lines.py` 0 ihlal; `check-zh-tw.py` 0 hata. Kök crate manifesti yönetici istediği için `cargo test --bin plugin-launcher` os error 740 verir; saf mantık testi ayrı hedefte.
+
 ## 3. Tamamlanan Milestone: 2.5 Performans Merkezi UI
 
 Kod yazıldı ve test edildi (209/209 test, clippy temiz); kayıt `a4c81284`.
@@ -74,7 +81,7 @@ Kod yazıldı ve test edildi (209/209 test, clippy temiz); kayıt `a4c81284`.
 
 ### Öncelik 4
 
-- **M16**: `tx::rollback` + `--recover` kurtarma paneli + masaüstü erişilebilirlik koruması + Defender kapatma denetim testi.
+- **M16**: `recover --yes` + Center Recovery satırı tamam. Kalan denetim: merkezi işlem günlüğü/transaction ID, Explorer/topbar çökerse otomatik kurtarma (kısmen `ensure_explorer_shell`), Defender kapatma denetim testi.
 - **M17**: GUI-only (ekleme/kaldırma GUI'den, §9.7).
 - **M19**: Gerçek Windows testleri.
 - **M20**: Tek EXE `WinRust Ultimate Installer.exe`.
@@ -105,12 +112,13 @@ Bu dosya: `docs/WORK_STATE.md` (yeni).
 ## 7. Mevcut Hatalar
 
 - Bilinen kayıtlı hata yok.
+- Önceden var olan uyarılar: `plugin-launcher` `src/update/net.rs:2` kullanılmayan `super::*` importu; `rtaskmgr-win32` `selected_keys is never used`.
 - Önceki oturumda düzeltilenler (arşiv için): `merge_hosts` testi işaretçisiz başarısızdı → test gerçek işaretçili blok üretti; `probe::hosts_block` hiç kullanılmıyordu → `#[cfg(test)]`; `catalog::of_task` → `items.rs::Target::file` içinde kullanıldı; clippy `useless_format` ve `assert_eq!(false)` düzeltildi.
 
 ## 8. Bir Sonraki Yapılacak Üç Somut İşlem
 
-1. Öncelik 3: M5, M8–M15 bileşen derinleştirme.
-2. M16–M21 kalan milestone'lar (rollback/recover, GUI-only, gerçek Windows testleri, tek EXE, raporlar).
+1. M16 kalan denetimi: merkezi işlem günlüğü/transaction ID, Defender kapatma denetim testi; recover raporunun GUI'de gösterilmesi.
+2. M17 GUI-only denetimi, ardından M19–M21 (gerçek Windows testleri, tek EXE, raporlar).
 3. Sonda `git push mine work/w0-m0`.
 
 ---

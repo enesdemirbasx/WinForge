@@ -30,6 +30,10 @@ name = "installer-tx"
 path = "src/tx.rs"
 
 [[test]]
+name = "installer-recover"
+path = "src/recover_rules.rs"
+
+[[test]]
 name = "installer-prefs"
 path = "src/prefs.rs"
 

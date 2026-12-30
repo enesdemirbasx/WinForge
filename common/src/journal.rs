@@ -7,8 +7,10 @@
 //!   applied|reg|<key>|<name>|-      what the plugin wrote instead: the value was removed
 //!   applied|reg|<key>|<name>|<TYPE>|<data>  what the plugin wrote instead
 //!   applied|svc|<name>|<mode>       the start mode the plugin wrote instead
+//!   tx|<id>                         the transaction (history id, e.g. `6790a1b2-0`) the lines after it belong to
 //! The `applied` line is optional (journals from before it have none): with it an undo restores only while the value
-//! still holds what the plugin wrote, and leaves a value changed by hand since alone.
+//! still holds what the plugin wrote, and leaves a value changed by hand since alone. The `tx` line is optional too:
+//! records before any `tx` line (and in journals from before it) carry no transaction id.
 
 #[derive(Debug, PartialEq, Clone)]
 pub enum Entry {
@@ -25,11 +27,18 @@ pub enum Applied {
     Svc(String),
 }
 
-/// One journal change: the old state to put back and (when known) what was written in its place.
+/// One journal change: the old state to put back, (when known) what was written in its place and the transaction
+/// that last wrote it.
 #[derive(Debug, PartialEq, Clone)]
 pub struct Record {
     pub entry: Entry,
     pub applied: Option<Applied>,
+    pub tx: Option<String>,
+}
+
+/// The journal line naming the transaction the following records belong to; None when the id cannot be stored.
+pub fn tx_line(id: &str) -> Option<String> {
+    (!id.is_empty() && !id.contains(['\r', '\n', '|'])).then(|| format!("tx|{id}"))
 }
 
 /// The old value of a journal entry as a state to compare a current reading with.
@@ -131,17 +140,27 @@ fn parse_applied(l: &str) -> Option<(Entry, Applied)> {
     }
 }
 
-/// Every record, oldest first, with the last `applied` line for an entry attached to it. Returns the one-based line
-/// number if a record is malformed or an `applied` line names no entry before it.
+/// Every record, oldest first, with the last `applied` line for an entry attached to it and the `tx` line that was
+/// open when it was last written. Returns the one-based line number if a record is malformed, a `tx` line is bad or
+/// an `applied` line names no entry before it.
 pub fn parse_all(text: &str) -> Result<Vec<Record>, usize> {
     let mut out: Vec<Record> = Vec::new();
+    let mut cur_tx: Option<String> = None;
     for (i, line) in text.split_inclusive('\n').enumerate() {
         let l = line.strip_suffix('\n').ok_or(i + 1)?; // a record without its newline may be half written
-        if let Some(entry) = Entry::parse(l) {
-            out.push(Record { entry, applied: None });
+        if let Some(id) = l.strip_prefix("tx|") {
+            if tx_line(id).as_deref() != Some(l) {
+                return Err(i + 1);
+            }
+            cur_tx = Some(id.to_string());
+        } else if let Some(entry) = Entry::parse(l) {
+            out.push(Record { entry, applied: None, tx: cur_tx.clone() });
         } else if let Some((target, applied)) = parse_applied(l) {
             let r = out.iter_mut().rev().find(|r| r.entry.same(&target)).ok_or(i + 1)?;
             r.applied = Some(applied);
+            if cur_tx.is_some() {
+                r.tx = cur_tx.clone();
+            }
         } else {
             return Err(i + 1);
         }
@@ -176,7 +195,26 @@ mod tests {
     }
 
     fn rec(entry: Entry, applied: Option<Applied>) -> Record {
-        Record { entry, applied }
+        Record { entry, applied, tx: None }
+    }
+
+    #[test]
+    fn a_tx_line_tags_the_records_after_it_and_the_last_applied_line() {
+        let text = "reg|K|A|-\ntx|1-0\nreg|K|B|-\napplied|reg|K|A|REG_SZ|x\ntx|1-1\napplied|reg|K|B|REG_SZ|y\nsvc|S|auto\n";
+        // a record before any tx line carries none
+        assert_eq!(parse_all("reg|K|A|-\n").unwrap()[0].tx, None);
+        let got = parse_all(text).unwrap();
+        assert_eq!(got.iter().map(|r| r.tx.as_deref()).collect::<Vec<_>>(), vec![Some("1-0"), Some("1-1"), Some("1-1")]);
+        assert_eq!(got[1].applied, Some(Applied::Reg(Some(("REG_SZ".into(), "y".into())))));
+        assert_eq!(got[2].applied, None);
+        assert_eq!(tx_line("1-0"), Some("tx|1-0".into()));
+        assert_eq!(tx_line(""), None);
+        assert_eq!(tx_line("a|b"), None);
+        assert_eq!(tx_line("a\nb"), None);
+        assert_eq!(parse_all("tx|\n"), Err(1));
+        assert_eq!(parse_all("tx|a|b\n"), Err(1));
+        assert_eq!(parse_all("tx|1-0"), Err(1));
+        assert_eq!(parse_all("tx|1-0\ngarbage\n"), Err(2));
     }
 
     #[test]

@@ -4,6 +4,11 @@
 //!   reg|<key>|<name>|-              the value did not exist: undo deletes it
 //!   reg|<key>|<name>|<TYPE>|<data>  undo writes it back (reg add /t TYPE /d data)
 //!   svc|<name>|<mode>               undo: sc config <name> start= <mode>
+//!   applied|reg|<key>|<name>|-      what the plugin wrote instead: the value was removed
+//!   applied|reg|<key>|<name>|<TYPE>|<data>  what the plugin wrote instead
+//!   applied|svc|<name>|<mode>       the start mode the plugin wrote instead
+//! The `applied` line is optional (journals from before it have none): with it an undo restores only while the value
+//! still holds what the plugin wrote, and leaves a value changed by hand since alone.
 
 #[derive(Debug, PartialEq, Clone)]
 pub enum Entry {
@@ -11,8 +16,44 @@ pub enum Entry {
     Svc { name: String, mode: String },
 }
 
+/// What a plugin wrote for one entry; a rollback restores only while the current state still equals this.
+#[derive(Debug, PartialEq, Clone, Eq)]
+pub enum Applied {
+    /// Registry value: (type, data); None = the value was removed.
+    Reg(Option<(String, String)>),
+    /// Service start mode (`auto`, `delayed-auto`, `demand`, `disabled`).
+    Svc(String),
+}
+
+/// One journal change: the old state to put back and (when known) what was written in its place.
+#[derive(Debug, PartialEq, Clone)]
+pub struct Record {
+    pub entry: Entry,
+    pub applied: Option<Applied>,
+}
+
+/// The old value of a journal entry as a state to compare a current reading with.
+pub fn old_state(e: &Entry) -> Applied {
+    match e {
+        Entry::Reg { old, .. } => Applied::Reg(old.clone()),
+        Entry::Svc { mode, .. } => Applied::Svc(mode.clone()),
+    }
+}
+
+/// Same value or service state. Registry types and service modes compare without case; data exactly.
+pub fn same(a: &Applied, b: &Applied) -> bool {
+    match (a, b) {
+        (Applied::Reg(None), Applied::Reg(None)) => true,
+        (Applied::Reg(Some((ta, da))), Applied::Reg(Some((tb, db)))) => ta.eq_ignore_ascii_case(tb) && da == db,
+        (Applied::Svc(a), Applied::Svc(b)) => a.eq_ignore_ascii_case(b),
+        _ => false,
+    }
+}
+
 /// Types reg.exe writes back exactly from what `reg query` printed (DWORD data is kept as decimal).
 const TYPES: [&str; 3] = ["REG_SZ", "REG_EXPAND_SZ", "REG_DWORD"];
+/// Service start modes `sc config start=` accepts.
+const MODES: [&str; 4] = ["auto", "delayed-auto", "demand", "disabled"];
 
 impl Entry {
     /// The journal line; None when the entry cannot be stored faithfully (then the change must not be made).
@@ -30,7 +71,7 @@ impl Entry {
                     Some(_) => None,
                 }
             }
-            Entry::Svc { name, mode } => (ok(name) && !name.contains('|') && ["auto", "delayed-auto", "demand", "disabled"].contains(&mode.as_str())).then(|| format!("svc|{name}|{mode}")),
+            Entry::Svc { name, mode } => (ok(name) && !name.contains('|') && MODES.contains(&mode.as_str())).then(|| format!("svc|{name}|{mode}")),
         }
     }
 
@@ -45,6 +86,21 @@ impl Entry {
         }
     }
 
+    /// The `applied` line for what was written in place of this entry; None when the pair cannot be stored faithfully.
+    pub fn applied_line(&self, applied: &Applied) -> Option<String> {
+        let ok = |s: &str| !s.contains(['\r', '\n', '|']);
+        match (self, applied) {
+            (Entry::Reg { key, name, .. }, Applied::Reg(None)) if ok(key) && !name.is_empty() && ok(name) => {
+                Some(format!("applied|reg|{key}|{name}|-"))
+            }
+            (Entry::Reg { key, name, .. }, Applied::Reg(Some((ty, d)))) if ok(key) && !name.is_empty() && ok(name) && TYPES.contains(&ty.as_str()) && !d.contains(['\r', '\n']) => {
+                Some(format!("applied|reg|{key}|{name}|{ty}|{d}"))
+            }
+            (Entry::Svc { name, .. }, Applied::Svc(mode)) if ok(name) && MODES.contains(&mode.as_str()) => Some(format!("applied|svc|{name}|{mode}")),
+            _ => None,
+        }
+    }
+
     /// Both describe the same value or service: the later one is not recorded.
     pub fn same(&self, o: &Entry) -> bool {
         match (self, o) {
@@ -55,12 +111,42 @@ impl Entry {
     }
 }
 
-/// Every entry, oldest first. Returns the one-based line number if a record is malformed or incomplete.
-pub fn parse_all(text: &str) -> Result<Vec<Entry>, usize> {
-    text.split_inclusive('\n')
-        .enumerate()
-        .map(|(i, line)| line.strip_suffix('\n').and_then(Entry::parse).ok_or(i + 1))
-        .collect()
+/// The entry and what was written, from an `applied` line.
+fn parse_applied(l: &str) -> Option<(Entry, Applied)> {
+    let s = l.trim_end_matches(['\r', '\n']);
+    let f: Vec<&str> = s.splitn(6, '|').collect();
+    let e = |key: &str, name: &str, old| Entry::Reg { key: key.into(), name: name.into(), old };
+    match f.as_slice() {
+        ["applied", "reg", k, n, "-"] if !k.contains(['\r', '\n']) && !n.is_empty() && !n.contains(['\r', '\n']) => {
+            Some((e(k, n, None), Applied::Reg(None)))
+        }
+        ["applied", "reg", k, n, ty, d] if !n.is_empty() && !k.contains(['\r', '\n']) && !n.contains(['\r', '\n']) && TYPES.contains(ty) && !d.contains('\r') => {
+            Some((e(k, n, None), Applied::Reg(Some((ty.to_string(), d.to_string())))))
+        }
+        ["applied", "svc", n, m] => {
+            let entry = Entry::Svc { name: n.to_string(), mode: m.to_string() };
+            (!n.contains(['\r', '\n']) && entry.line().is_some()).then(|| (entry, Applied::Svc(m.to_string())))
+        }
+        _ => None,
+    }
+}
+
+/// Every record, oldest first, with the last `applied` line for an entry attached to it. Returns the one-based line
+/// number if a record is malformed or an `applied` line names no entry before it.
+pub fn parse_all(text: &str) -> Result<Vec<Record>, usize> {
+    let mut out: Vec<Record> = Vec::new();
+    for (i, line) in text.split_inclusive('\n').enumerate() {
+        let l = line.strip_suffix('\n').ok_or(i + 1)?; // a record without its newline may be half written
+        if let Some(entry) = Entry::parse(l) {
+            out.push(Record { entry, applied: None });
+        } else if let Some((target, applied)) = parse_applied(l) {
+            let r = out.iter_mut().rev().find(|r| r.entry.same(&target)).ok_or(i + 1)?;
+            r.applied = Some(applied);
+        } else {
+            return Err(i + 1);
+        }
+    }
+    Ok(out)
 }
 
 /// `sc config` start mode from a service's Start and DelayedAutostart values. None = boot/system driver or unknown: never touched.
@@ -89,13 +175,31 @@ mod tests {
         }
     }
 
+    fn rec(entry: Entry, applied: Option<Applied>) -> Record {
+        Record { entry, applied }
+    }
+
     #[test]
     fn reads_empty_journal_and_crlf_records_in_order() {
         assert_eq!(parse_all(""), Ok(vec![]));
         assert_eq!(parse_all("reg|K|V|REG_SZ|a|b\r\nsvc|S|auto\r\n").unwrap(), vec![
-            Entry::Reg { key: "K".into(), name: "V".into(), old: Some(("REG_SZ".into(), "a|b".into())) },
-            Entry::Svc { name: "S".into(), mode: "auto".into() },
+            rec(Entry::Reg { key: "K".into(), name: "V".into(), old: Some(("REG_SZ".into(), "a|b".into())) }, None),
+            rec(Entry::Svc { name: "S".into(), mode: "auto".into() }, None),
         ]);
+    }
+
+    #[test]
+    fn an_applied_line_rides_with_its_entry_and_the_last_one_wins() {
+        let text = "reg|K|V|REG_DWORD|1\napplied|reg|K|V|REG_DWORD|0\napplied|reg|K|V|REG_DWORD|2\nsvc|S|auto\napplied|svc|S|disabled\n";
+        let got = parse_all(text).unwrap();
+        assert_eq!(got.len(), 2);
+        assert_eq!(got[0].applied, Some(Applied::Reg(Some(("REG_DWORD".into(), "2".into())))));
+        assert_eq!(got[1].applied, Some(Applied::Svc("disabled".into())));
+        assert_eq!(reg(None).applied_line(&Applied::Reg(None)), Some("applied|reg|HKLM\\SOFTWARE\\X|Debugger|-".into()));
+        assert_eq!(parse_all("reg|K|V|-\napplied|reg|k|v|REG_SZ|a|b\n").unwrap()[0].applied, Some(Applied::Reg(Some(("REG_SZ".into(), "a|b".into())))));
+        assert_eq!(parse_all("reg|K|V|-\napplied|reg|K|V|REG_BINARY|00\n"), Err(2));
+        assert_eq!(parse_all("applied|svc|S|disabled\n"), Err(1));
+        assert_eq!(parse_all("applied|svc|S|boot\n"), Err(1));
     }
 
     #[test]

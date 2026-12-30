@@ -1,16 +1,8 @@
 //! Transactions: the changes one run makes under a single id, and rolling them back without overwriting what the
 //! user changed afterwards. Pure logic; a test target, `std` + `winrust-common`.
 
+pub use winrust_common::journal::{Applied, same, old_state};
 use winrust_common::journal::Entry;
-
-/// What a run wrote for one value or service; compared with the current state before a rollback.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Applied {
-    /// Registry value: (type, data); None = the value was removed.
-    Reg(Option<(String, String)>),
-    /// Service start mode (`auto`, `delayed-auto`, `demand`, `disabled`).
-    Svc(String),
-}
 
 /// One change of a transaction: the old value to restore and what was written in its place.
 #[derive(Debug, Clone, PartialEq)]
@@ -39,24 +31,6 @@ pub enum Outcome {
     Skipped(Applied),
     /// Reading the current value or restoring the old one failed.
     Failed(String),
-}
-
-/// The old value of a journal entry as a state to compare a current reading with.
-pub fn old_state(e: &Entry) -> Applied {
-    match e {
-        Entry::Reg { old, .. } => Applied::Reg(old.clone()),
-        Entry::Svc { mode, .. } => Applied::Svc(mode.clone()),
-    }
-}
-
-/// Same value or service state. Registry types and service modes compare without case; data exactly.
-pub fn same(a: &Applied, b: &Applied) -> bool {
-    match (a, b) {
-        (Applied::Reg(None), Applied::Reg(None)) => true,
-        (Applied::Reg(Some((ta, da))), Applied::Reg(Some((tb, db)))) => ta.eq_ignore_ascii_case(tb) && da == db,
-        (Applied::Svc(a), Applied::Svc(b)) => a.eq_ignore_ascii_case(b),
-        _ => false,
-    }
 }
 
 /// Name of the value or service a change touches, for a warning line.

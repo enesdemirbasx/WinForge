@@ -118,15 +118,24 @@ fn main() {
     // Без прав администратора диспетчер не закроет защищённые процессы (Malwarebytes и т.п.): перезапускаемся через
     // задачу планировщика — с правами и без UAC. "--tray" передаём файлом: у задачи нет аргументов.
     let tray_flag = store::dir().join("tray.flag");
+    // «Службы» — отдельный экран: запуск с `--services` открывает окно сразу на странице служб.
+    // Флаг переживает перезапуск через задачу планировщика (у задачи нет аргументов), как и `--tray`.
+    let services_flag = store::dir().join("services.flag");
+    let services_asked = args.iter().any(|a| a == "--services");
     if !sys::is_admin() {
         if args.iter().any(|a| a == "--tray") {
             let _ = std::fs::create_dir_all(store::dir());
             let _ = std::fs::write(&tray_flag, "");
         }
+        if services_asked {
+            let _ = std::fs::create_dir_all(store::dir());
+            let _ = std::fs::write(&services_flag, "");
+        }
         if sys::run_elevated_task() && single::appeared(Duration::from_secs(5)) {
             return;
         }
         let _ = std::fs::remove_file(&tray_flag);
+        let _ = std::fs::remove_file(&services_flag);
     }
     // Только один экземпляр: второй запуск (Ctrl+Shift+Esc, ярлык, «Параметры» → автозагрузка) поднимает уже
     // открытое окно. Из автозагрузки — молча выходим, чтобы вход в систему не открывал окно сам.
@@ -135,12 +144,14 @@ fn main() {
     if !single::claim() {
         // consumed here too: a flag left behind would keep every later launch hidden
         let from_tray = sys::is_admin() && std::fs::remove_file(&tray_flag).is_ok();
+        let _ = sys::is_admin() && std::fs::remove_file(&services_flag).is_ok(); // не оставлять флаг следующему запуску
         if !args.iter().any(|a| a == "--tray") && !from_tray && !tray_flag.exists() {
             single::activate_existing(title);
         }
         return;
     }
     let ifeo = sys::taskmgr_args(&args); // Some = нас запустили вместо taskmgr.exe
+    let services = services_asked || (sys::is_admin() && std::fs::remove_file(&services_flag).is_ok()) || ifeo.as_deref().is_some_and(|a| a.to_lowercase().contains("--services"));
     // Мы подменяем системный диспетчер: если упадём, Ctrl+Shift+Esc не должен остаться без ответа.
     // (panic = "abort" всё равно сначала вызывает этот хук.)
     let fallback_args = ifeo.clone().unwrap_or_default();
@@ -163,7 +174,7 @@ fn main() {
     let cfg = store::load();
     // `taskmgr /0 /startup` (так «Параметры» открывают автозагрузку) — сразу на эту страницу
     let startup_asked = ifeo.as_deref().is_some_and(|a| a.to_lowercase().contains("/startup"));
-    let page = if startup_asked { Page::Startup } else { NAV.get(cfg.view).map_or(Page::Processes, |n| n.0) };
+    let page = if startup_asked { Page::Startup } else if services { Page::Services } else { NAV.get(cfg.view).map_or(Page::Processes, |n| n.0) };
 
     // иконки из ресурса exe (id 1); если ресурса нет — системная
     let embed = nwg::EmbedResource::load(None).ok();

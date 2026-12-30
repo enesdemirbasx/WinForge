@@ -23,6 +23,17 @@ pub(super) unsafe fn open_cleaner() {
     }
 }
 
+/// The Services screen: our task manager opened straight on the Services page (`rtaskmgr --services`), its own window
+/// next to the normal one. Without our task manager the system one gets the same flag (our redirect passes it on).
+pub(super) unsafe fn open_services() {
+    let ours = std::env::var_os("ProgramFiles").map(|pf| PathBuf::from(pf).join(r"rtaskmgr\Task manager.exe")).filter(|p| p.is_file());
+    let (exe, verb) = match ours {
+        Some(exe) => (exe.to_string_lossy().into_owned(), "open"),
+        None => (format!(r"{}\System32\taskmgr.exe", std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into())), "open"),
+    };
+    ShellExecuteW(null_mut(), wide(verb).as_ptr(), wide(&exe).as_ptr(), wide("--services").as_ptr(), null(), SW_SHOWNORMAL);
+}
+
 pub(super) unsafe extern "system" fn find_launcher(h: HWND, lp: LPARAM) -> i32 {
     let mut cls = [0u16; 32];
     let n = GetClassNameW(h, cls.as_mut_ptr(), 32).max(0) as usize;

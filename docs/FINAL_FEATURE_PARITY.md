@@ -31,7 +31,7 @@ Durum sınıfları (talimat §24):
 | Debloat | Var | Var (7 grup, dry-run, kategori bazlı, undo) | ✅ 27 test, ⬜ canlı | Tamamlandı, canlı sistem testi eksik |
 | Purge | Var | Var (öğe bazlı seçim, dry-run, açık onay, asla otomatik değil, geri alınamaz işaretli) | ✅ birim | Tamamlandı, canlı sistem testi eksik |
 | Rollback | Var | Var (merkezî journal + transaction ID + `tx::Tx::rollback`, yalnız kendi değiştirdiğini geri alır) | ✅ `install-journal` 15, `installer-tx` 6, `installer-history` | Tamamlandı, canlı sistem testi eksik |
-| WinTools | Var (8 araç) | Var: Notepad, Calculator, Registry Editor, Event Viewer, Device Manager, Disk Management, Media Player, Notification + **Disk Cleaner GUI** (`rs-du --clean --gui`, topbar menüsünden) | ✅ wintools 116, rs-du 27 birim, ⬜ canlı GUI | Tamamlandı, canlı sistem testi eksik |
+| WinTools | Var (8 araç) | Var: Notepad, Calculator, Registry Editor, Event Viewer, Device Manager, Disk Management, Media Player, Notification + **Disk Cleaner GUI** (`rs-du --clean --gui`), **Services ekranı** (`rtaskmgr --services`, topbar menüsünde "Hizmetler") | ✅ wintools 116, rs-du 27 birim, ⬜ canlı GUI | Tamamlandı, canlı sistem testi eksik |
 | Settings | Var (16 bölüm) | Var (18 bölüm; System + Privacy eklendi) | ✅ 238 birim, ✅ açık/koyu ekran görüntüsü | Tamamlandı, canlı sistem testi eksik |
 | Temalar | 14 stil | 14 stil, özel stil okuma, açık/koyu menüler | ✅ `winrust-common` stil testleri, ⬜ tüm stiller görsel kıyas | Tamamlandı, canlı sistem testi eksik |
 | Dil sistemi | 14 dil | 15 dil (`pl` eklendi), `t!`/`tf!`, `tables.rs`, `check-zh-tw.py` 0 hata, kısmi RTL (`WS_EX_LAYOUTRTL`) | ✅ statik denetim, ⬜ Arapça düzen ekran görüntüsü | Kısmen tamamlandı (RTL özel çizimli metinler) |

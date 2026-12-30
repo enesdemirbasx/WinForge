@@ -34,7 +34,7 @@ Durum sınıfları (talimat §24):
 | WinTools | Var (8 araç) | Var: Notepad, Calculator, Registry Editor, Event Viewer, Device Manager, Disk Management, Media Player, Notification + **Disk Cleaner GUI** (`rs-du --clean --gui`), **Services ekranı** (`rtaskmgr --services`, topbar menüsünde "Hizmetler") | ✅ wintools 116, rs-du 27 birim, ⬜ canlı GUI | Tamamlandı, canlı sistem testi eksik |
 | Settings | Var (16 bölüm) | Var (18 bölüm; System + Privacy eklendi) | ✅ 238 birim, ✅ açık/koyu ekran görüntüsü | Tamamlandı, canlı sistem testi eksik |
 | Temalar | 14 stil | 14 stil, özel stil okuma, açık/koyu menüler | ✅ `winrust-common` stil testleri, ⬜ tüm stiller görsel kıyas | Tamamlandı, canlı sistem testi eksik |
-| Dil sistemi | 14 dil | 15 dil (`pl` eklendi), `t!`/`tf!`, `tables.rs`, `check-zh-tw.py` 0 hata, kısmi RTL (`WS_EX_LAYOUTRTL`) | ✅ statik denetim, ⬜ Arapça düzen ekran görüntüsü | Kısmen tamamlandı (RTL özel çizimli metinler) |
+| Dil sistemi | 14 dil | 15 dil (`cs`, `pl` dahil), `t!`/`tf!`, `tables.rs`, `check-zh-tw.py` 0 hata, kısmi RTL (`WS_EX_LAYOUTRTL`); tr kolları tam (kalan 55 satır teknik birim/test), cs/ko kapsamı sınırlı → `docs/I18N_AUDIT.md` | ✅ statik denetim (`scripts/i18n-scan.py`), ⬜ Arapça düzen ekran görüntüsü | Kısmen tamamlandı (RTL özel çizimli metinler; cs/ko kol kapsamı) |
 | Desktop Fences | Var | Var (çitler, Sheets, Folder Mirrors) | ✅ birim | Tamamlandı, canlı sistem testi eksik |
 | Mod Store | Var | Var (`common::store`, manifest doğrulama, imzalı mod listesi) | ✅ `check-store-manifest.py`, birim | Tamamlandı, canlı sistem testi eksik |
 | Screenshot / Recording | Var | Var (topbar içinde: bölge, OCR, Win+Shift+R, ekran kaydı) | ✅ birim, ⬜ canlı yakalama | Tamamlandı, canlı sistem testi eksik |

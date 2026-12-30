@@ -1,7 +1,8 @@
 use crate::catalog::{Group, UPD_TASKS, WINGET_TASK, regs, services, upd_services};
+use crate::ours::{self, Verdict};
 use crate::probe::{
-    hosts_path, ps, psq, read_hosts, reg_set, run, starts_with_any, strip_block, task_enabled, undo_path,
-    write_hosts,
+    hosts_path, ps, psq, read_hosts, reg_set, reg_val, run, start_mode, starts_with_any, strip_block, task_enabled,
+    undo_path, write_hosts,
 };
 use std::{
     fs,
@@ -131,10 +132,29 @@ pub(crate) fn restore_entry(entry: UndoEntry<'_>) -> bool {
     }
     match entry {
         // the program was uninstalled since and took its service along: nothing to put back
-        UndoEntry::Service { name, mode } => winrust_common::svc::set_start(name, mode) || !winrust_common::svc::exists(name),
-        UndoEntry::Registry { key, value, previous: "-" } => delete_saved_value(key, value),
+        UndoEntry::Service { name, mode } => match ours::svc_verdict(start_mode(name), mode) {
+            Verdict::LeaveAlone => left_alone("service", name),
+            Verdict::AlreadyOld => true,
+            Verdict::Restore => winrust_common::svc::set_start(name, mode) || !winrust_common::svc::exists(name),
+        },
+        UndoEntry::Registry { key, value, previous: "-" } => match ours::applied_reg_data(key, value) {
+            Some(applied) => match ours::reg_verdict(&reg_val(key, value), applied, "-") {
+                Verdict::LeaveAlone => left_alone("value", value),
+                Verdict::AlreadyOld => true,
+                Verdict::Restore => delete_saved_value(key, value),
+            },
+            None => delete_saved_value(key, value),
+        },
         UndoEntry::Registry { key, value, previous } => {
-            previous.parse().is_ok_and(|data| reg_set(key, value, data))
+            let Ok(old) = previous.parse::<u32>() else { return false };
+            match ours::applied_reg_data(key, value) {
+                Some(applied) => match ours::reg_verdict(&reg_val(key, value), applied, previous) {
+                    Verdict::LeaveAlone => left_alone("value", value),
+                    Verdict::AlreadyOld => true,
+                    Verdict::Restore => reg_set(key, value, old),
+                },
+                None => reg_set(key, value, old),
+            }
         }
         UndoEntry::EnableTask(name) => {
             run("schtasks.exe", &["/change", "/tn", name, "/enable"]).0 || task_enabled(name) == Some(true) || task_is_missing(name, ps)
@@ -158,6 +178,12 @@ pub(crate) fn restore_entry(entry: UndoEntry<'_>) -> bool {
             ok
         }
     }
+}
+
+/// A value or service someone changed after the run: not put back, not counted as a failure.
+fn left_alone(kind: &str, name: &str) -> bool {
+    println!("{}", tf!("оставлено (изменено вручную после применения): {} {}", "left alone (changed by hand after the run): {} {}", ar: "تُرك كما هو (عُدّل يدويًا بعد التطبيق): {} {}", ja: "そのまま (適用後に手動で変更): {} {}", pt: "mantido (alterado à mão após a aplicação): {} {}", zh: "保持不变（应用后已被手动更改）：{} {}", es: "se deja como está (cambiado a mano después de aplicar): {} {}", de: "unverändert (nach dem Anwenden von Hand geändert): {} {}", fr: "laissé tel quel (modifié à la main après l’application) : {} {}", tr: "dokunulmadı (uygulamadan sonra elle değiştirilmiş): {} {}", tw: "保持不變（套用後已被手動變更）：{} {}", uk: "залишено без змін (змінено вручну після застосування): {} {}", pl: "pozostawiono (zmienione ręcznie po zastosowaniu): {} {}", kind, name));
+    true
 }
 
 /// Replays the entries `pick` chooses, newest first. With `whole` the file is removed afterwards and the summary is

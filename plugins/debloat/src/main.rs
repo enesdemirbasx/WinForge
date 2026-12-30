@@ -28,6 +28,7 @@ mod catalog;
 mod dns;
 mod items;
 mod journal;
+mod ours;
 mod probe;
 mod undo;
 

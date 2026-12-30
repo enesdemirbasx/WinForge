@@ -8,9 +8,9 @@
 | Alan | Durum |
 |---|---|
 | Hedef | HuhDept/WinRust v0.9.0 eşdeğeri + M0–M21 "Ultimate" masaüstü ekosistemi |
-| Aktif milestone | **2.5 Performans Merkezi UI** (tasarım kesin, kodlanmadı) / **2.4 kalan kalemler** |
-| Son yeşil derleme ve test | `rtaskmgr-win32` clippy + test yeşil; `debloat` clippy temiz, 27/27 test geçti, ADR 0 ihlal, çeviri 0 hata |
-| Çalışma ağacı | Temiz (`git status --short` boş) |
+| Aktif milestone | **2.5 Performans Merkezi UI** (kodlandı, test yeşil, `a4c81284`) → **2.4 kalan kalemler** |
+| Son yeşil derleme ve test | `rtaskmgr-win32` clippy temiz, **209 geçti / 0 başarısız / 2 yok sayıldı**; `debloat` clippy temiz, 27/27 test; ADR 0 ihlal, çeviri 0 hata |
+| Çalışma ağacı | Temiz (2.5 kaydı `a4c81284`) |
 
 ## 2. Tamamlanan Milestone'lar
 
@@ -32,21 +32,20 @@
 - `common/src/tweaks.rs`: telemetri görevleri, ntfs/bg/vbs registry listeleri.
 - debloat: öğe bazlı durum/üret/geri al, DNS hosts yönetimi, günlük ve undo.
 
-## 3. Devam Eden Milestone: 2.5 Performans Merkezi UI
+## 3. Tamamlanan Milestone: 2.5 Performans Merkezi UI
 
-Tasarım kararlaştırıldı, **henüz kod yazılmadı**.
+Kod yazıldı ve test edildi (209/209 test, clippy temiz); kayıt `a4c81284`.
 
-- rtaskmgr-win32 içinde yeni `Page::Center` (NAV sonuna, **Boost'tan sonra**; `NAV` türü `[...; 12]` olacak — üstteki yorum: ayarlar açık sayfa numarasını saklıyor, bu yüzden yeni sayfa yalnız sona eklenebilir).
-- 6 kolon: Başlık / Durum / Açıklama / Bileşen / Geri Al / Risk.
-- Bölüm başlıkları (`rows::section`): Sistem kartları, Optimizasyonlar (mevcut 12 `boost::Id`), Profiller (7), Ölçüm (9 `Metric`).
-- `boost::state_text(st)` ortak fonksiyonuna çıkarılacak (şu an Boost dalı ile tekrar ediyor).
-- Butonlar: `CenterApply`, `CenterRevert`, `CenterMeasure`; `Act` karşılıkları.
-- `Ui::has_table()` Center'ı kapsayacak; `model/build.rs` sıralama filtresine `| Page::Center`; `app/{clicks,actions,mouse,menus,row_actions}.rs` Center dalları; `draw/table.rs` testleri gözden geçirilecek.
-- Profil Apply: `profile::actions_of` → `boost::start(id, true, donors)`; profildeki açılır, olmayan mevcut açık eylemler kapanır; `EXPLICIT_ONLY` (defender/vbs) için ayrı `confirm`; öncesi `measure::take` + `store::save_before`, sonrası `save_after` + `compare::compare`; `Settings.active` güncellenip kaydedilir; başarısızlıkta eski hale dönülür.
-- Revert: `Default` profili (tüm boost eylemleri kapanır) + kayıt.
-- Measure: arka plan thread, `measure::take(~1.5 sn)`; önce "before" yoksa before kaydı, varsa after + `compare` sonucu sayfada gösterilir.
-- Tetikleyici (M7) satırı: aç/kapat, yalnız gerçek oyun süreci tespitinde (varsayılan kapalı).
-- Tüm metinler 13 dil `t!`/`tf!`, zh≠tw.
+- rtaskmgr-win32 içinde yeni `Page::Center` (NAV'da Boost'tan sonra, `NAV` 12 öğe, glif `\u{E9D1}`, 13 dil başlık tr "Performans Merkezi").
+- **5 kolon** (tasarımdaki 6 kolondan sapma): Ne? / Durum / Açıklama / Bileşen ve geri alma / Risk. Bileşen ile geri alma tek hücrede birleştirildi.
+- Bölüm başlıkları (`rows::section`, `pub(crate)` yapıldı): Sistem kartları (9 satır, `sys:*`), Optimizasyonlar (12 `boost::Id`, key = `Id::key()`), Profiller (7, `prof:<key>`), Ölçüm (9 metrik, `m:<key>`). Bölüm başlığı gerçek satır sayısını gösterir.
+- Yeni dosyalar: `src/center/meta.rs` (risk/başlık/verdict/optimizasyon meta, test), `src/center/act.rs` (ölçüm durumu `Mutex<Option<Measured>>`, `start_measure` arka plan thread 1,5 sn, `apply_profile` + best-effort rollback, `revert_profile`), `src/center/mod.rs` (satır üretimi + testler).
+- `boost::state_text(st)` ortak fonksiyonu ve `boost::donors()` (`pub(crate)`).
+- Butonlar: `CenterApply`, `CenterRevert`, `CenterMeasure`; `Act` karşılıkları; `has_table()` Center'ı kapsar; `model/build.rs` sıralama filtresine `| Page::Center`.
+- `app/{clicks,actions,mouse,menus,row_actions}.rs` Center dalları: Measure seçili satır gerektirmez; profil Apply'da eylemlerde `EXPLICIT_ONLY` (`defender`, `vbs`) varsa 13 dilli açık onay; Revert tüm açık boost eylemlerini kapatıp `Default` kaydeder; başarıda "Готово" / hatada hata toast'ı.
+- Satır menüsü: optimizasyon satırı → Aç/Kapat; profil → Uygula/Geri al; metrik → Ölç.
+- `draw/table.rs` initial-frame testi Center'ın başlık, `sys:cpu`, `prof:default` satırlarını ürettiğini doğrular.
+- **Eklenmeyen**: Tetikleyici (M7) satırı — periyodik çalıştırıcı yok, yanıltıcı olmasın diye sonraki işe bırakıldı.
 
 ## 4. Eksik Özellikler
 
@@ -74,7 +73,7 @@ Tasarım kararlaştırıldı, **henüz kod yazılmadı**.
 
 ## 5. Değiştirilen Dosyalar
 
-Son kayıt `76777e99` ile birleşmiş durumda; bu dosyanın oluşturulması dışında bu oturumda kod dosyası değiştirilmedi.
+2.5 kapsamı (rtaskmgr-win32, `a4c81284`): yeni `src/center/{mod,meta,act}.rs`; değişen `src/boost/mod.rs`, `src/main.rs`, `src/model/{mod,build,rows}.rs`, `src/app/{mod,actions,clicks,menus,mouse,row_actions}.rs`, `src/draw/table.rs`. Bu dosya (`docs/WORK_STATE.md`) güncellendi.
 
 2.4 Commit A kapsamı (`plugins/debloat/` altında): `probe.rs`, `dns.rs`, `items.rs`, `main.rs`, `catalog.rs`, `journal.rs`, `undo.rs`, `apply.rs`.
 Önceki kayıtlardan (`313010fd`, `9d8c6cc7`): `common/src/perf/{mod,metric,compare,profile,trigger,store,measure}.rs`, `common/src/tweaks.rs`.
@@ -84,11 +83,12 @@ Bu dosya: `docs/WORK_STATE.md` (yeni).
 ## 6. Son Başarılı Derleme ve Test Sonuçları
 
 - Son yeşil derleme: `rtaskmgr-win32` (clippy + test).
+- `rtaskmgr-win32` (2.5 sonrası): `cargo clippy -j 4 -p rtaskmgr-win32 --tests` 0 uyarı/0 hata; `cargo test -j 4 -p rtaskmgr-win32` → **209 geçti / 0 başarısız / 2 yok sayıldı**.
 - `debloat`: `cargo clippy -j 4 -p <paket> --tests` temiz; `cargo test -j 4 -p <paket>` → **27/27 geçti**.
 - `python -X utf8 scripts/check-adr-lines.py` → 0 ihlal.
 - `python -X utf8 scripts/check-zh-tw.py` → 0 hata.
 - debloat CLI salt okunur duman testleri geçti.
-- **Not:** Bu sonuçlar `76777e99` temelinde alınmıştır; `WORK_STATE.md` eklendikten sonra yeniden çalıştırılmadı.
+- **Not:** 2.5 sonuçları `a4c81284` temelinde alındı; uygulamanın GUI üzerinde canlı görsel testi bu oturumda yapılmadı.
 
 ## 7. Mevcut Hatalar
 
@@ -97,9 +97,9 @@ Bu dosya: `docs/WORK_STATE.md` (yeni).
 
 ## 8. Bir Sonraki Yapılacak Üç Somut İşlem
 
-1. **`Page::Center` iskeleti**: `model/mod.rs`'e `Page::Center` (Boost'tan sonra), `NAV` 12 öğe (13 dil başlık, tr "Performans Merkezi"), 6 kolon, `every_page_with_table_has_valid_default_sort` testi; `main.rs`'e `mod center;`; `boost/mod.rs`'e `state_text(st)` ortak fonksiyonu.
-2. **`src/center/` modülü** (≤300 satır/dosya): sistem kartları, 12 optimizasyon satırı (bileşen/geri al/risk, 13 dil), 7 profil satırı, 9 metrik ölçüm satırı; `model/build.rs` Center dalı ve `| Page::Center` sıralama istisnası.
-3. **Bağlantılar ve eylemler**: `app/mod.rs` yeni `Btn`/`Act`, `has_table()`, `page_buttons(Center)`; `clicks/actions/mouse/menus/row_actions` Center dalları; profil Apply/Revert + Measure arka plan thread; ardından `scripts\check.ps1 -p rtaskmgr-win32` + ADR + çeviri kontrolleri, hata düzeltme ve kayıt (`Co-Authored-By: Claude Code <noreply@anthropic.com>`).
+1. M7 tetikleyici satırı + periyodik çalıştırıcı: `profile::load().triggers` ve `trigger::decide` ile yalnız gerçek oyun/batarya tespitinde profil değişimi; varsayılan kapalı, Center'da aç/kapa satırı.
+2. 2.4 kalan kalemleri: DNS preset/custom, Purge öğe seçimi + dry-run + açık onay, Startup Manager genişletme, What's Slow yalnız ölçülebilenler, item-level kontroller (M6 §9.1–9.15).
+3. Rapor/ilerleme: kalan milestone'lar (M16–M21) ve sonda `git push mine work/w0-m0`.
 
 ---
 

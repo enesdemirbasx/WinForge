@@ -11,11 +11,13 @@ mod desktops;
 mod diag;
 mod launch;
 mod process;
+mod svcstart;
 mod usage;
 
 pub use diag::{Spi, cpu_times_each, core_load, dpc_share, fold_cpu_times, hung_windows, totals, window_titles};
 pub use launch::{is_admin, properties, relaunch_as_admin, run_elevated_task, run_task, run_unelevated, start_real_taskmgr, taskmgr_args};
 pub use process::{PRIORITIES, end, end_and_wait, ensure_priority, kill, half_the_cores, priority_class, priority_name, process_user, set_affinity, set_efficiency, set_priority, suspend};
+pub use svcstart::{UNKNOWN as START_UNKNOWN, has_undo, label as start_label, pop_undo, record_undo, service_start, set_start as set_service_start};
 pub use usage::{Usage, process_usage, started};
 
 pub(super) fn wide(s: &str) -> Vec<u16> {
@@ -41,6 +43,8 @@ pub struct Svc {
     pub display: String,
     pub pid: u32,
     pub running: bool,
+    /// тип запуска (0–4), START_UNKNOWN если не прочитан
+    pub start: u8,
 }
 
 pub fn services() -> Vec<Svc> {
@@ -63,11 +67,14 @@ pub fn services() -> Vec<Svc> {
             let arr = buf.as_ptr() as *const ENUM_SERVICE_STATUS_PROCESSW;
             for i in 0..cnt as usize {
                 let e = &*arr.add(i);
+                let name = from_wide(e.lpServiceName);
+                let start = svcstart::read(scm, &name);
                 out.push(Svc {
-                    name: from_wide(e.lpServiceName),
+                    name,
                     display: from_wide(e.lpDisplayName),
                     pid: e.ServiceStatusProcess.dwProcessId,
                     running: e.ServiceStatusProcess.dwCurrentState == SERVICE_RUNNING,
+                    start,
                 });
             }
         }

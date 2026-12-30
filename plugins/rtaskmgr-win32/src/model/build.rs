@@ -106,10 +106,10 @@ pub fn build_rows(d: &Data, c: &BuildCtx) -> Vec<Row> {
             .filter(|s| q.is_empty() || s.name.to_lowercase().contains(&q) || s.display.to_lowercase().contains(&q) || s.pid != 0 && s.pid.to_string() == q)
             .map(|s| Row {
                 key: s.name.clone(),
-                cells: vec![s.name.clone(), if s.pid != 0 { s.pid.to_string() } else { String::new() }, s.display.clone(), (if s.running { t!("Выполняется", "Running", ar: "قيد التشغيل", ja: "実行中", pt: "Em execução", zh: "正在运行", es: "En ejecución", de: "Wird ausgeführt", fr: "En cours d’exécution", tr: "Çalışıyor", tw: "執行中", uk: "Виконується", pl: "Działa") } else { t!("Остановлена", "Stopped", ar: "متوقف", ja: "停止", pt: "Parado", zh: "已停止", es: "Detenido", de: "Beendet", fr: "Arrêté", tr: "Durmuş", tw: "已停止", uk: "Зупинено", pl: "Zatrzymana") }).into()],
-                sortv: vec![f64::NAN, if s.pid != 0 { s.pid as f64 } else { f64::NAN }, f64::NAN, f64::NAN],
+                cells: vec![s.name.clone(), if s.pid != 0 { s.pid.to_string() } else { String::new() }, s.display.clone(), crate::sys::start_label(s.start).into(), (if s.running { t!("Выполняется", "Running", ar: "قيد التشغيل", ja: "実行中", pt: "Em execução", zh: "正在运行", es: "En ejecución", de: "Wird ausgeführt", fr: "En cours d’exécution", tr: "Çalışıyor", tw: "執行中", uk: "Виконується", pl: "Działa") } else { t!("Остановлена", "Stopped", ar: "متوقف", ja: "停止", pt: "Parado", zh: "已停止", es: "Detenido", de: "Beendet", fr: "Arrêté", tr: "Durmuş", tw: "已停止", uk: "Зупинено", pl: "Zatrzymana") }).into()],
+                sortv: vec![f64::NAN, if s.pid != 0 { s.pid as f64 } else { f64::NAN }, f64::NAN, s.start as f64, f64::NAN],
                 pids: vec![s.pid],
-                heat: vec![None; 4],
+                heat: vec![None; 5],
                 aux: s.name.clone(),
                 ..Default::default()
             })

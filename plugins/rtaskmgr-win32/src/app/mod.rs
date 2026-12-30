@@ -20,6 +20,7 @@ mod mouse;
 mod navigate;
 mod row_actions;
 mod search_edit;
+mod svc_actions;
 
 pub use columns::HeadDrag;
 pub use layout::{ICON_BTN_W, REPAINT_TIMER, TOAST_TIMER};
@@ -167,6 +168,8 @@ pub enum Act {
     RuleDelete,
     SvcStart,
     SvcStop,
+    SvcStartType(u8),
+    SvcUndo,
     StartEnable,
     StartDisable,
     BoostOn,

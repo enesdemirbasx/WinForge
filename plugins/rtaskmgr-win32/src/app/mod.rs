@@ -179,6 +179,7 @@ pub enum Act {
     CenterMeasure,
     CenterTriggerOn,
     CenterTriggerOff,
+    CenterRecover,
     PurgeScan,
     PurgeDry,
     PurgeApply,

@@ -52,6 +52,25 @@ pub fn relaunch_as_admin(args: &str) -> bool {
     unsafe { winapi::um::shellapi::ShellExecuteW(null_mut(), verb.as_ptr(), path.as_ptr(), params.as_ptr(), std::ptr::null(), 1) as usize > 32 }
 }
 
+/// Запускает `recover --yes` установленного WinRust (установщик или обновлятор) с запросом UAC:
+/// снимает плагины, возвращает Проводник и печатает отчёт о безопасности (сама безопасность не меняется).
+pub fn run_recover() -> Result<(), String> {
+    let base = std::env::var("ProgramFiles").unwrap_or_else(|_| r"C:\Program Files".into());
+    let dir = format!(r"{base}\WinRust");
+    let exe = ["WinRust.exe", "WinRust Updater.exe"]
+        .iter()
+        .map(|n| format!(r"{dir}\{n}"))
+        .find(|p| std::path::Path::new(p).exists())
+        .ok_or_else(|| t!("WinRust не установлен в Program Files", "WinRust is not installed in Program Files", ar: "WinRust غير مثبّت في Program Files", ja: "WinRust は Program Files にインストールされていません", pt: "O WinRust não está instalado em Program Files", zh: "WinRust 未安装在 Program Files 中", es: "WinRust no está instalado en Program Files", de: "WinRust ist nicht in Programme installiert", fr: "WinRust n’est pas installé dans Program Files", tr: "WinRust Program Files içinde kurulu değil", tw: "WinRust 未安裝在 Program Files 中", uk: "WinRust не встановлено в Program Files", pl: "WinRust nie jest zainstalowany w Program Files").to_string())?;
+    let (verb, file, params) = (wide("runas"), wide(&exe), wide("recover --yes"));
+    let r = unsafe { winapi::um::shellapi::ShellExecuteW(null_mut(), verb.as_ptr(), file.as_ptr(), params.as_ptr(), std::ptr::null(), 1) } as usize;
+    if r > 32 {
+        Ok(())
+    } else {
+        Err(tf!("Не удалось запустить восстановление: код {}", "Could not start recovery: code {}", ar: "تعذّر بدء الاستعادة: الرمز {}", ja: "復元を開始できませんでした: コード {}", pt: "Não foi possível iniciar a recuperação: código {}", zh: "无法启动恢复：代码 {}", es: "No se pudo iniciar la recuperación: código {}", de: "Wiederherstellung konnte nicht gestartet werden: Code {}", fr: "Impossible de lancer le rétablissement : code {}", tr: "Kurtarma başlatılamadı: kod {}", tw: "無法啟動復原：代碼 {}", uk: "Не вдалося запустити відновлення: код {}", pl: "Nie udało się uruchomić przywracania: kod {}", r))
+    }
+}
+
 /// The Properties window of a file.
 pub fn properties(path: &str) {
     use winapi::um::{shellapi::{SEE_MASK_INVOKEIDLIST, SHELLEXECUTEINFOW, ShellExecuteExW}, winuser::SW_SHOW};

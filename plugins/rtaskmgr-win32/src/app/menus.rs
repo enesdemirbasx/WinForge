@@ -78,6 +78,8 @@ impl App {
                     vec![act(t!("Применить", "Apply", ar: "تطبيق", ja: "適用", pt: "Aplicar", zh: "应用", es: "Aplicar", de: "Anwenden", fr: "Appliquer", tr: "Uygula", tw: "套用", uk: "Застосувати", pl: "Zastosuj"), Act::CenterApply, Btn::CenterApply), act(t!("Вернуть как было", "Revert", ar: "تراجع", ja: "元に戻す", pt: "Reverter", zh: "还原", es: "Revertir", de: "Zurücksetzen", fr: "Annuler", tr: "Geri al", tw: "還原", uk: "Скасувати", pl: "Cofnij"), Act::CenterRevert, Btn::CenterRevert)]
                 } else if key.starts_with("m:") {
                     vec![MI::Item(t!("Измерить", "Measure", ar: "قياس", ja: "測定", pt: "Medir", zh: "测量", es: "Medir", de: "Messen", fr: "Mesurer", tr: "Ölç", tw: "測量", uk: "Виміряти", pl: "Pomiar"), Act::CenterMeasure)]
+                } else if key == "trig:auto" {
+                    vec![MI::Item(t!("Включить", "Enable", ar: "تمكين", ja: "有効にする", pt: "Ativar", zh: "启用", es: "Habilitar", de: "Aktivieren", fr: "Activer", tr: "Etkinleştir", tw: "啟用", uk: "Увімкнути", pl: "Włącz"), Act::CenterTriggerOn), MI::Item(t!("Выключить", "Disable", ar: "تعطيل", ja: "無効にする", pt: "Desativar", zh: "禁用", es: "Deshabilitar", de: "Deaktivieren", fr: "Désactiver", tr: "Devre dışı bırak", tw: "停用", uk: "Вимкнути", pl: "Wyłącz"), Act::CenterTriggerOff)]
                 } else {
                     vec![]
                 }

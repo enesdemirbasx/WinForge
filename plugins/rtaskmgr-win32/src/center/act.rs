@@ -7,8 +7,9 @@ use winrust_common::perf::{
     measure,
     metric::Snapshot,
     profile::{self, ProfileId},
-    store,
+    store, trigger,
 };
+use std::sync::atomic::{AtomicBool, Ordering};
 
 #[derive(Default, Clone)]
 pub struct Measured {
@@ -179,4 +180,46 @@ pub fn revert_profile(is_admin: bool) -> Result<(), String> {
     let mut settings = profile::load();
     settings.active = ProfileId::Default;
     profile::save(&settings).map_err(|e| e.to_string())
+}
+
+static TRIGGER_BUSY: AtomicBool = AtomicBool::new(false);
+static NOTES: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+/// Сообщения фоновых переключений профиля — забирает UI-поток.
+pub fn take_notes() -> Vec<String> {
+    std::mem::take(&mut *NOTES.lock().unwrap_or_else(|e| e.into_inner()))
+}
+
+fn note(msg: String) {
+    NOTES.lock().unwrap_or_else(|e| e.into_inner()).push(msg);
+}
+
+/// Активирует или выключает автоматическое переключение профилей (по умолчанию выключено).
+pub fn set_triggers(on: bool) -> Result<(), String> {
+    let mut s = profile::load();
+    s.triggers.enabled = on;
+    profile::save(&s).map_err(|e| e.to_string())
+}
+
+/// Периодическая проверка триггеров (M7): работает, только если пользователь включил её в Центре;
+/// учитывает лишь известные игры из списка и питание от батареи. Смена профиля — в фоне.
+pub fn trigger_check(names: &[String], is_admin: bool) {
+    let s = profile::load();
+    if !s.triggers.enabled {
+        return;
+    }
+    let gaming = trigger::game_running(names);
+    let battery = trigger::on_battery();
+    let Some(target) = trigger::decide(&s.triggers, gaming, battery, s.active) else { return };
+    if TRIGGER_BUSY.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    std::thread::spawn(move || {
+        let res = apply_profile(target, is_admin);
+        TRIGGER_BUSY.store(false, Ordering::SeqCst);
+        match res {
+            Ok(()) => note(tf!("Профиль «{}» включён автоматически", "Profile “{}” applied automatically", ar: "تم تفعيل الملف الشخصي «{}» تلقائيًا", ja: "プロファイル「{}」を自動的に適用しました", pt: "Perfil “{}” aplicado automaticamente", zh: "已自动应用配置文件“{}”", es: "Perfil «{}» aplicado automáticamente", de: "Profil „{}“ automatisch angewendet", fr: "Profil « {} » appliqué automatiquement", tr: "“{}” profili otomatik uygulandı", tw: "已自動套用「{}」設定檔", uk: "Профіль «{}» застосовано автоматично", pl: "Profil „{}” zastosowano automatycznie", target.title())),
+            Err(e) => note(format!("{}: {e}", target.title())),
+        }
+    });
 }

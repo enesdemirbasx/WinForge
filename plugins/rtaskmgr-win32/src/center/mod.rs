@@ -119,7 +119,7 @@ fn prof_rows() -> Vec<Row> {
     let settings = profile::load();
     let undo = t!("Кнопка «Вернуть как было» отключает все действия и выбирает профиль «По умолчанию»", "Revert turns every action off and selects the Default profile", ar: "زر «التراجع» يوقف كل الإجراءات ويختار ملف «افتراضي»", ja: "「元に戻す」はすべての操作を無効にし、既定のプロファイルを選びます", pt: "Reverter desativa todas as ações e seleciona o perfil Padrão", zh: "“还原”会关闭所有操作并选择“默认”配置文件", es: "Revertir desactiva todas las acciones y selecciona el perfil Predeterminado", de: "Zurücksetzen schaltet alle Aktionen aus und wählt das Profil Standard", fr: "Annuler désactive toutes les actions et sélectionne le profil Par défaut", tr: "Geri al tüm eylemleri kapatır ve Varsayılan profilini seçer", tw: "「還原」會關閉所有動作並選擇「預設」設定檔", uk: "Скасування вимикає всі дії та вибирає профіль «За замовчуванням»", pl: "Cofnięcie wyłącza wszystkie działania i wybiera profil Domyślny");
     let active = t!("Активен", "Active", ar: "نشط", ja: "有効", pt: "Ativo", zh: "已激活", es: "Activo", de: "Aktiv", fr: "Actif", tr: "Etkin", tw: "使用中", uk: "Активний", pl: "Aktywny");
-    profile::ALL
+    let mut out: Vec<Row> = profile::ALL
         .iter()
         .map(|&p| {
             let acts: Vec<&str> = profile::actions_of(&settings, p).iter().filter_map(|k| boost::Id::from_key(k)).map(|i| i.title()).collect();
@@ -131,7 +131,14 @@ fn prof_rows() -> Vec<Row> {
             let status = if settings.active == p { active.to_string() } else { String::new() };
             mk(format!("prof:{}", p.key()), [p.title().into(), status, p.desc().into(), comp, risk_text(risk).into()], p.desc())
         })
-        .collect()
+        .collect();
+    let tr = &settings.triggers;
+    let on = t!("Включено", "On", ar: "مفعّل", ja: "オン", pt: "Ligado", zh: "已开启", es: "Activado", de: "Ein", fr: "Activé", tr: "Açık", tw: "已開啟", uk: "Увімкнено", pl: "Włączone");
+    let off = t!("Выключено", "Off", ar: "متوقف", ja: "オフ", pt: "Desligado", zh: "已关闭", es: "Desactivado", de: "Aus", fr: "Désactivé", tr: "Kapalı", tw: "已關閉", uk: "Вимкнено", pl: "Wyłączone");
+    let title = t!("Автопрофили", "Auto profiles", ar: "ملفات تلقائية", ja: "自動プロファイル", pt: "Perfis automáticos", zh: "自动配置文件", es: "Perfiles automáticos", de: "Automatische Profile", fr: "Profils automatiques", tr: "Otomatik profiller", tw: "自動設定檔", uk: "Автопрофілі", pl: "Automatyczne profile");
+    let desc = tf!("Известная игра из списка → профиль «{}»; работа от батареи → «{}». По умолчанию выключено. Незнакомые игры не учитываются.", "A listed game is running → “{}”; on battery → “{}”. Off by default. Unlisted games are ignored.", ar: "لعبة معروفة من القائمة → «{}»؛ العمل على البطارية → «{}». متوقف افتراضيًا. الألعاب غير المدرجة تُتجاهل.", ja: "リストにあるゲームの実行 →「{}」、バッテリー駆動 →「{}」。既定では無効。リストにないゲームは無視されます。", pt: "Jogo da lista em execução → “{}”; na bateria → “{}”. Desligado por padrão. Jogos fora da lista são ignorados.", zh: "运行列表中的游戏 →“{}”；使用电池 →“{}”。默认关闭。未列出的游戏会被忽略。", es: "Juego de la lista en ejecución → «{}»; con batería → «{}». Desactivado por defecto. Los juegos no listados se ignoran.", de: "Spiel aus der Liste läuft → „{}“; im Akkubetrieb → „{}“. Standardmäßig aus. Nicht gelistete Spiele werden ignoriert.", fr: "Un jeu de la liste est lancé → « {} » ; sur batterie → « {} ». Désactivé par défaut. Les jeux non listés sont ignorés.", tr: "Listedeki bir oyun çalışıyor → “{}”; pille çalışma → “{}”. Varsayılan olarak kapalı. Listede olmayan oyunlar dikkate alınmaz.", tw: "清單中的遊戲執行中 →「{}」；使用電池 →「{}」。預設關閉。未列入清單的遊戲會被忽略。", uk: "Гра зі списку запущена → «{}»; робота від батареї → «{}». Типово вимкнено. Ігри поза списком не враховуються.", pl: "Gra z listy uruchomiona → „{}”; praca z baterii → „{}”. Domyślnie wyłączone. Gry spoza listy są pomijane.", tr.game.title(), tr.battery.title());
+    out.push(mk("trig:auto".into(), [title.into(), if tr.enabled { on } else { off }.into(), desc.clone(), format!("{} · {undo}", tr.game.title()), risk_text(Risk::Medium).into()], &desc));
+    out
 }
 
 fn fmt_val(m: Metric, v: f64) -> String {

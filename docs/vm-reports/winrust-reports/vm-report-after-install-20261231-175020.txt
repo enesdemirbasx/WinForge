@@ -1,0 +1,244 @@
+﻿WinRust VM report, label=after-install, time=2026-12-31 17:50:20
+user=Test\Test1, admin=True
+script=C:\Users\Test1\Desktop\vm-collect.ps1
+
+===== system =====
+Microsoft Windows 11 Pro 10.0.26300 64 bit
+manufacturer=Microsoft Corporation, model=Virtual Machine, cpus=6, ramGB=2.9
+this script SHA-256=6aace5e7cc17bc3555a821b8bf5747ba4c0658e375129d0d8cee914512bdbb0e
+
+===== installer file =====
+path=C:\Users\Test1\Desktop\WinRust Ultimate Installer.exe, bytes=50049536, MB=47.7
+sha256=de2f32f95ce6bdd7913ad6eca0106f68b0086b9369c99da6346473f7dba6470e
+signature=NotSigned (unsigned is expected: no code signing certificate)
+
+===== paths: WinRust folders =====
+--- C:\Program Files\WinRust
+  C:\Program Files\WinRust\journal  <dir>
+  C:\Program Files\WinRust\version.txt  6
+  C:\Program Files\WinRust\WinRust.exe  50049536
+  C:\Program Files\WinRust\journal\rust-search.txt  505
+--- C:\ProgramData\WinRust
+  C:\ProgramData\WinRust\lang.txt  2
+  C:\ProgramData\WinRust\recover-report.txt  138
+
+===== paths: plugin folders (top level) =====
+--- C:\Program Files\topbar
+  oxid-settings.exe  7409152
+  reshell.exe  390656
+  rusty-lyrics.exe  664064
+  topbar.exe  12631552
+--- C:\Program Files\rs-search
+  rs-launcher.exe  6782976
+  rs.exe  1248768
+  serve-C.log  0
+--- C:\Program Files\rtaskmgr
+  debloat.exe  688128
+  rs-du.exe  798720
+  rtaskmgr-win32.exe  2320896
+--- C:\Program Files\photoview
+  photoview.exe  814592
+--- C:\Program Files\rust-settings
+  rs-wallpaper.exe  268288
+  rust-settings.exe  2853888
+--- C:\Program Files\rust-shortcuts
+  rust-shortcuts.exe  484352
+--- C:\Program Files\winrust-disk
+  wiztree.exe  781824
+--- C:\Program Files\wintools
+(missing)
+--- C:\Program Files\winrust-files
+(missing)
+--- C:\Program Files\debloat
+(missing)
+--- C:\Program Files\purge
+(missing)
+--- C:\Program Files\rust-explorer
+(missing)
+
+===== processes =====
+  explorer pid=6812 session=2 path=C:\WINDOWS\Explorer.EXE
+  topbar pid=7256 session=2 path=C:\Program Files\topbar\topbar.exe
+
+===== services =====
+
+===== scheduled tasks =====
+  \rs-launcher [Ready] C:\Program Files\rs-search\rs-launcher.exe 
+  \rs-search-C [Running] C:\Program Files\rs-search\rs.exe -d C --serve --allow S-1-5-21-3415404433-3688605823-1287628015-1001
+  \WinRust-update [Ready] C:\Program Files\WinRust\WinRust.exe autoupdate watch
+
+===== registry: HKLM\SOFTWARE\WinRust =====
+$ reg.exe query HKLM\SOFTWARE\WinRust /s
+
+HKEY_LOCAL_MACHINE\SOFTWARE\WinRust\PhotoView
+
+HKEY_LOCAL_MACHINE\SOFTWARE\WinRust\PhotoView\Capabilities
+    ApplicationName    REG_SZ    WinRust Photo Viewer
+    ApplicationDescription    REG_SZ    Fast picture viewer
+
+HKEY_LOCAL_MACHINE\SOFTWARE\WinRust\PhotoView\Capabilities\FileAssociations
+    .jpg    REG_SZ    WinRustPhoto
+    .jpeg    REG_SZ    WinRustPhoto
+    .jfif    REG_SZ    WinRustPhoto
+    .png    REG_SZ    WinRustPhoto
+    .bmp    REG_SZ    WinRustPhoto
+    .gif    REG_SZ    WinRustPhoto
+    .tif    REG_SZ    WinRustPhoto
+    .tiff    REG_SZ    WinRustPhoto
+    .webp    REG_SZ    WinRustPhoto
+    .heic    REG_SZ    WinRustPhoto
+    .avif    REG_SZ    WinRustPhoto
+
+[exit 0]
+
+===== registry: HKCU\Software\WinRust =====
+$ reg.exe query HKCU\Software\WinRust /s
+ERROR: The system was unable to find the specified registry key or value.
+[exit 1]
+
+===== registry: HKCU\Software\rs-shell =====
+$ reg.exe query HKCU\Software\rs-shell /s
+ERROR: The system was unable to find the specified registry key or value.
+[exit 1]
+
+===== registry: Winlogon (HKCU) =====
+$ reg.exe query HKCU\Software\Microsoft\Windows NT\CurrentVersion\Winlogon /v Shell
+
+
+ERROR: The system was unable to find the specified registry key or value.
+[exit 1]
+
+===== registry: Winlogon (HKLM) =====
+$ reg.exe query HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon /v Shell
+
+HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon
+    Shell    REG_SZ    explorer.exe
+
+[exit 0]
+
+===== registry: Run (HKCU) =====
+$ reg.exe query HKCU\Software\Microsoft\Windows\CurrentVersion\Run
+
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run
+    OneDrive    REG_SZ    "C:\Users\Test1\AppData\Local\Microsoft\OneDrive\OneDrive.exe" /background
+
+[exit 0]
+
+===== registry: Run (HKLM) =====
+$ reg.exe query HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run
+
+HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Run
+    SecurityHealth    REG_EXPAND_SZ    %windir%\system32\SecurityHealthSystray.exe
+
+[exit 0]
+
+===== registry: Policies (explorer shell) =====
+$ reg.exe query HKLM\SOFTWARE\Policies\Microsoft\Windows\System /v Shell
+
+
+ERROR: The system was unable to find the specified registry key or value.
+[exit 1]
+
+===== registry: HKLM\SOFTWARE\plugin-launcher =====
+$ reg.exe query HKLM\SOFTWARE\plugin-launcher /s
+ERROR: The system was unable to find the specified registry key or value.
+[exit 1]
+
+===== registry: IFEO taskmgr.exe (Debugger) =====
+$ reg.exe query HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\taskmgr.exe /v Debugger
+
+HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\taskmgr.exe
+    Debugger    REG_SZ    "C:\Program Files\rtaskmgr\rtaskmgr-win32.exe"
+
+[exit 0]
+
+===== registry: IFEO SearchHost.exe (Debugger) =====
+$ reg.exe query HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\SearchHost.exe /v Debugger
+
+HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\SearchHost.exe
+    Debugger    REG_SZ    cmd.exe /c exit
+
+[exit 0]
+
+===== registry: HKCU Search (SearchboxTaskbarMode) =====
+$ reg.exe query HKCU\Software\Microsoft\Windows\CurrentVersion\Search /v SearchboxTaskbarMode
+
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Search
+    SearchboxTaskbarMode    REG_DWORD    0x0
+
+[exit 0]
+
+===== service: WSearch (start type) =====
+$ sc.exe qc WSearch
+[SC] QueryServiceConfig SUCCESS
+
+SERVICE_NAME: WSearch
+        TYPE               : 10  WIN32_OWN_PROCESS 
+        START_TYPE         : 4   DISABLED
+        ERROR_CONTROL      : 1   NORMAL
+        BINARY_PATH_NAME   : C:\WINDOWS\system32\SearchIndexer.exe /Embedding
+        LOAD_ORDER_GROUP   : 
+        TAG                : 0
+        DISPLAY_NAME       : Windows Search
+        DEPENDENCIES       : RPCSS
+                           : BrokerInfrastructure
+        SERVICE_START_NAME : LocalSystem
+[exit 0]
+
+===== journal files =====
+
+===== file: C:\Program Files\WinRust\journal\rust-search.txt =====
+size 505 bytes, modified 12/31/2026 17:48:38
+  tx|6b366b21-0
+  svc|WSearch|delayed-auto
+  applied|svc|WSearch|disabled
+  reg|HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\SearchHost.exe|Debugger|-
+  applied|reg|HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\SearchHost.exe|Debugger|REG_SZ|cmd.exe /c exit
+  reg|HKCU\Software\Microsoft\Windows\CurrentVersion\Search|SearchboxTaskbarMode|REG_DWORD|2
+  applied|reg|HKCU\Software\Microsoft\Windows\CurrentVersion\Search|SearchboxTaskbarMode|REG_DWORD|0
+
+===== file: C:\ProgramData\plugin-launcher\install.log =====
+size 1396 bytes, modified 12/31/2026 17:50:17
+  [1798720723] rtaskmgr-win32: yÃ¼klendi geri yÃ¼kleme noktasÄ± oluÅŸturulmadÄ±: SRSetRestorePointW: status 1058
+  [1798720771] topbar: yÃ¼klendi 
+  [1798720773] wiztree: yÃ¼klendi 
+  [1798720776] photoview: yÃ¼klendi 
+  [1798720780] rust-settings: yÃ¼klendi 
+  [1798720783] rust-shortcuts: yÃ¼klendi 
+  [1798720847] rust-shortcuts: kaldÄ±rÄ±ldÄ± 
+  [1798720848] rust-settings: kaldÄ±rÄ±ldÄ± 
+  [1798720849] photoview: kaldÄ±rÄ±ldÄ± 
+  [1798720849] wiztree: kaldÄ±rÄ±ldÄ± 
+  [1798720864] rust-search: kaldÄ±rÄ±ldÄ± 
+  [1798720868] rtaskmgr-win32: kaldÄ±rÄ±ldÄ± 
+  [1798720874] topbar: kaldÄ±rÄ±ldÄ± 
+  [1798720896] rust-search: yÃ¼klendi geri yÃ¼kleme noktasÄ± oluÅŸturulmadÄ±: SRSetRestorePointW: status 1058
+  [1798720901] rtaskmgr-win32: yÃ¼klendi 
+  [1798720902] wiztree: yÃ¼klendi 
+  [1798720905] photoview: yÃ¼klendi 
+  [1798720907] rust-settings: yÃ¼klendi 
+  [1798720908] rust-shortcuts: yÃ¼klendi 
+  [1798720931] trial: 1 min
+  [1798720953] trial: box closed after 21 s, answer 1, topbar running: true
+  [1798720991] trial: box closed after 38 s, answer 6, topbar running: true
+  [1798720992] trial: ended
+  [1798728538] rust-search: yÃ¼klendi geri yÃ¼kleme noktasÄ± oluÅŸturulmadÄ±: SRSetRestorePointW: status 1058
+  [1798728550] rtaskmgr-win32: yÃ¼klendi 
+  [1798728598] topbar: yÃ¼klendi 
+  [1798728603] wiztree: yÃ¼klendi 
+  [1798728606] photoview: yÃ¼klendi 
+  [1798728614] rust-settings: yÃ¼klendi 
+  [1798728617] rust-shortcuts: yÃ¼klendi 
+
+===== file: C:\ProgramData\WinRust\recover-report.txt =====
+size 138 bytes, modified 12/31/2026 17:43:17
+  BÃ¼tÃ¼n pluginler yok edildi ğŸ’¥.
+  Explorer: Windows kabuÄŸu ve gÃ¶rev Ã§ubuÄŸu geri geldi.
+  Windows gÃ¼venliÄŸi: anahtarlara dokunulmadÄ±.
+
+===== file: C:\ProgramData\WinRust\lang.txt =====
+size 2 bytes, modified 12/31/2026 17:48:01
+  tr
+
+===== installed plugin exes (versions) =====
+  WinRust.exe  12/31/2026 16:55:28

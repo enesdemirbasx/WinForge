@@ -1,4 +1,4 @@
-tx|6b3641c0-0
+tx|6b366b21-0
 svc|WSearch|delayed-auto
 applied|svc|WSearch|disabled
 reg|HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\SearchHost.exe|Debugger|-

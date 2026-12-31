@@ -1,0 +1,19 @@
+﻿WinRust M19 otomatik test ozeti
+zaman=2026-12-31 16:15:26
+kurucu=C:\Users\Test1\Desktop\WinRust Ultimate Installer.exe
+sha256=480e9f490ad129cb9dee04d99068ce3664cffb21b7e6f221e5bb7f81e91bc872
+preview = calistirildi: install-preview.json
+install = gecici: kurulum exit 0 (sonuc after-install raporuna bakilir)
+uninstall = gecici: tum uninstall komutlari exit 0
+rollback = gecici: rollback exit 0 (sonuc after-rollback raporuna bakilir)
+recover = gecici: recover exit 0
+try = gecici: try 1 exit 0, 1 dk sonra rapor alindi
+bench = ATLANDI: bench.ps1 yok
+hata sayisi=0
+
+Elle yapilacaklar (bu betigin disinda):
+  Test 4: Explorer degistirme - ayarlardan ac, oturum kapat/ac, gozlemle, kapat. after-explorer raporu al.
+  Test 6: Surum guncelleme - ag/manifest gerekir (docs\M19_VM_TEST_GUIDE.md Test 6).
+  Test 8: Cokme kurtarma - rs-shell --overlay acikken topbar.exe oldur; 3 sn ve 2 dk/3 kez kurallarini gozle.
+  Test 9: UAC/SmartScreen ve gizli pencere gozlemi.
+  Test 5 uzun sure: try 15 (15 dakika) ayrica calistirilabilir.

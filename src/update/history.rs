@@ -1,4 +1,4 @@
-//! Update history (M4): one line per update attempt in `%ProgramFiles%\WinRust\update-history.txt`.
+//! Update history (M4): one line per update attempt in `%ProgramFiles%\WinForge\update-history.txt`.
 use super::*;
 
 const LIMIT: usize = 50;
@@ -105,7 +105,7 @@ mod tests {
 
     #[test]
     fn the_history_keeps_the_newest_lines() {
-        let dir = env::temp_dir().join(format!("winrust-hist-test-{}", std::process::id()));
+        let dir = env::temp_dir().join(format!("winforge-hist-test-{}", std::process::id()));
         let f = dir.join("h.txt");
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();

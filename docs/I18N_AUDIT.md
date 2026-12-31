@@ -1,4 +1,4 @@
-# WinRust Ultimate — Metin ve Çeviri Denetimi (M4, Öncelik 3 kalemi)
+# WinForge Ultimate — Metin ve Çeviri Denetimi (M4, Öncelik 3 kalemi)
 
 Tarih: 30.12.2026. Araç: `python -X utf8 scripts/i18n-scan.py` (dil başına eksik kol sayısı;
 `python -X utf8 scripts/i18n-scan.py tr` o dil için dosya:satır listesi).

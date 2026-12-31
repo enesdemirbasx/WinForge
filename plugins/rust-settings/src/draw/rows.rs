@@ -31,7 +31,7 @@ pub(super) unsafe fn paint_rows(mem: HDC, a: &App, t: Theme, view: RECT, scroll:
                 }
             }
         });
-        let mut playing: Option<winrust_common::live_wallpaper::Live> = None;
+        let mut playing: Option<winforge_common::live_wallpaper::Live> = None;
         let mut preview: Option<(Option<std::path::PathBuf>, Option<std::time::SystemTime>)> = None;
         let found = a.found.as_ref().and_then(|(section, name)| find::place(&pg.rows, section, name));
         let first_row = (0..pg.rows.len()).find(|&i| row_y(i) + p(row_height(&pg.rows[i])) > view.top).unwrap_or(pg.rows.len());
@@ -150,7 +150,7 @@ pub(super) unsafe fn paint_rows(mem: HDC, a: &App, t: Theme, view: RECT, scroll:
                     let (dx, cy) = (sr.right - sw - p(8) - dot, (r.top + r.bottom) / 2);
                     let dc = match (ad.up, ad.internet) {
                         (false, _) => t.off,
-                        (_, Some(true)) => winrust_common::style::GOOD,
+                        (_, Some(true)) => winforge_common::style::GOOD,
                         (_, Some(false)) => sidebar::warn(&t),
                         _ => t.accent,
                     };
@@ -187,7 +187,7 @@ pub(super) unsafe fn paint_rows(mem: HDC, a: &App, t: Theme, view: RECT, scroll:
                     let sv = SaveDC(mem);
                     IntersectClipRect(mem, r.left, r.top, r.right, r.bottom);
                     let (path, mtime) = preview.get_or_insert_with(|| {
-                        backdrop::shown(playing.get_or_insert_with(winrust_common::live_wallpaper::Live::load))
+                        backdrop::shown(playing.get_or_insert_with(winforge_common::live_wallpaper::Live::load))
                     });
                     preview_picture(mem, RECT { left: mid - w / 2, top: top + p(10), right: mid - w / 2 + w, bottom: top + p(10) + h }, rd(12), (path.as_deref(), *mtime));
                     RestoreDC(mem, sv);

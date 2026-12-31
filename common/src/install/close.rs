@@ -1,4 +1,4 @@
-//! Closes the WinRust Tools before a restart after an update.
+//! Closes the WinForge Tools before a restart after an update.
 use windows_sys::{Win32::{Foundation::{HWND, LPARAM}, UI::WindowsAndMessaging::{EnumWindows, GetWindowThreadProcessId, IsWindowVisible, PostMessageW, WM_CLOSE}}, core::BOOL};
 
 /// The visible top windows of these processes, with the process of each.

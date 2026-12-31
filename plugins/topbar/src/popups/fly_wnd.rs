@@ -56,8 +56,8 @@ pub(crate) unsafe fn tray_foreground_changed(window: HWND, pid: u32) {
 }
 
 pub(crate) unsafe extern "system" fn fly_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
-    if msg == winrust_common::fg::WM_FORCE {
-        winrust_common::fg::take_foreground(hwnd);
+    if msg == winforge_common::fg::WM_FORCE {
+        winforge_common::fg::take_foreground(hwnd);
         return 0;
     }
     if matches!(msg, WM_DISPLAYCHANGE | WM_DPICHANGED | WM_SETTINGCHANGE) && IsWindowVisible(hwnd) != 0 {
@@ -102,7 +102,7 @@ pub(crate) unsafe extern "system" fn fly_proc(hwnd: HWND, msg: u32, wp: WPARAM, 
             } else {
                 RECT { left: fly_px(10), top: fly_px(8) + over.len().div_ceil(cols) as i32 * fly_px(FCELL) + fly_px(8), right: r.right - fly_px(10), bottom: r.bottom - fly_px(4) }
             };
-            winrust_common::dwrite::draw_text(dc, tip, tr, pal().dim, DT_LEFT | DT_NOPREFIX | DT_WORDBREAK);
+            winforge_common::dwrite::draw_text(dc, tip, tr, pal().dim, DT_LEFT | DT_NOPREFIX | DT_WORDBREAK);
             SelectObject(dc, of);
             DeleteObject(f);
             BitBlt(wdc, 0, 0, r.right, r.bottom, dc, 0, 0, SRCCOPY);
@@ -187,7 +187,7 @@ pub(crate) unsafe extern "system" fn fly_proc(hwnd: HWND, msg: u32, wp: WPARAM, 
             if e >= 1.0 {
                 KillTimer(hwnd, 1);
             } else {
-                winrust_common::frames::next(hwnd, 1);
+                winforge_common::frames::next(hwnd, 1);
             }
             0
         }

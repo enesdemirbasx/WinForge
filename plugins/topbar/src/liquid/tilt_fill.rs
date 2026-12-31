@@ -35,7 +35,7 @@ pub(super) fn clear_tilt() {
 /// The dock lies down (`k` towards 1) or stands up (towards 0), turning on its lower edge. The frame on screen is
 /// shown again leaning that far, without a paint; frames painted meanwhile lean as well. Tracked per window.
 pub(crate) unsafe fn tilt(hwnd: HWND, k: f32) {
-    let on = winrust_common::motion::enabled();
+    let on = winforge_common::motion::enabled();
     let id = hwnd as isize;
     let again = TILT.with_borrow_mut(|m| {
         let k = k.clamp(0.0, 1.0);

@@ -203,7 +203,7 @@ pub(crate) fn folder_sizes(h: HWND, dir: PathBuf, items: Vec<(String, u64)>, max
     let dir = Arc::new(dir);
     let era = dir_size_era();
     let capped = max_dirs.is_some();
-    let use_index = winrust_common::reg::get_dword(r"HKCU\Software\WinRust\Enhancements", "IndexSizes") == Some(1);
+    let use_index = winforge_common::reg::get_dword(r"HKCU\Software\WinForge\Enhancements", "IndexSizes") == Some(1);
     let mut queued = Vec::new();
     for (name, time) in items {
         if claim_inflight(era, &name, time, capped) {

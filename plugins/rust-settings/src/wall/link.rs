@@ -23,7 +23,7 @@ fn how() -> String {
 /// Opens one of `SITES`. Through explorer.exe with the desktop user's token: the bar runs elevated and starts this window, and
 /// the browser must not inherit that.
 pub(crate) fn open_site(url: &'static str) {
-    use winrust_common::launch::{executable_args, system_program};
+    use winforge_common::launch::{executable_args, system_program};
     note(if executable_args(system_program("explorer.exe").as_ref(), &[url]) { how() } else { not_opened() });
 }
 

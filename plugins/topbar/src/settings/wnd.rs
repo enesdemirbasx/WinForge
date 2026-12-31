@@ -34,7 +34,7 @@ pub(crate) unsafe fn bar_settings() {
     WIN.set(h);
     refresh_page();
     frame(h);
-    winrust_common::icons::apply(h, 1);
+    winforge_common::icons::apply(h, 1);
     ShowWindow(h, SW_SHOW);
     SetForegroundWindow(h);
 }
@@ -184,7 +184,7 @@ unsafe extern "system" fn proc(h: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRE
                 let (last, rest) = MID_AT.get();
                 let by = rest + MID_V.get() as f32 * now.saturating_sub(last).min(50) as f32 / 25.0;
                 MID_AT.set((now, by.fract()));
-                winrust_common::frames::next(h, MID_TIMER);
+                winforge_common::frames::next(h, MID_TIMER);
                 if by as i32 != 0 {
                     let total = TOPS.with_borrow(|v| v.last().copied().unwrap_or(0));
                     let max = max_scroll(total, content_h(h));
@@ -196,7 +196,7 @@ unsafe extern "system" fn proc(h: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRE
                 let now = crate::now_ms();
                 SLIDE.set(SLIDE.get().wrapping_add(now.saturating_sub(SLIDE_AT.replace(now)).min(50) as u32));
                 InvalidateRect(h, null(), 0);
-                winrust_common::frames::next(h, SLIDE_TIMER);
+                winforge_common::frames::next(h, SLIDE_TIMER);
             } else if wp == GLIDE_TIMER as WPARAM {
                 glide(h);
             }
@@ -210,12 +210,12 @@ unsafe extern "system" fn proc(h: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRE
             }
             InvalidateRect(h, null(), 0);
         }
-        winrust_common::touch::WM_GESTURENOTIFY => {
-            winrust_common::touch::allow_vertical_pan(h);
+        winforge_common::touch::WM_GESTURENOTIFY => {
+            winforge_common::touch::allow_vertical_pan(h);
             return DefWindowProcW(h, msg, wp, lp);
         }
-        winrust_common::touch::WM_GESTURE => {
-            if let Some(dy) = winrust_common::touch::vertical_pan_logical(h, lp, crate::sc(96).max(96) as u32) {
+        winforge_common::touch::WM_GESTURE => {
+            if let Some(dy) = winforge_common::touch::vertical_pan_logical(h, lp, crate::sc(96).max(96) as u32) {
                 if dy != 0 {
                     SCROLL.set(SCROLL.get().saturating_add(dy).max(0)); // paint clamps the bottom end
                     POINTER.set(None);
@@ -264,7 +264,7 @@ unsafe extern "system" fn proc(h: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRE
             i18n::style::reload(); // the bar's own window procedure may not have run yet
             SetWindowTextW(h, wide(title()).as_ptr());
             frame(h);
-            winrust_common::icons::apply(h, 1);
+            winforge_common::icons::apply(h, 1);
             InvalidateRect(h, null(), 0);
         }
         m if m == i18n::shortcuts::msg() => {

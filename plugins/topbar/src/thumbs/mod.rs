@@ -57,7 +57,7 @@ pub(crate) fn close_rect(r: &RECT) -> RECT {
 /// Draws text clipped strictly to `paint` while keeping glyph layout anchored to `r`.
 pub(super) unsafe fn text_clipped(mem: HDC, s: &str, r: RECT, paint: RECT, color: u32, flags: u32) {
     if let Some(clip) = clamp_paint_rect(r, paint) {
-        winrust_common::dwrite::draw_text_clipped(mem, s, r, clip, color, flags | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
+        winforge_common::dwrite::draw_text_clipped(mem, s, r, clip, color, flags | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
     }
 }
 
@@ -68,7 +68,7 @@ unsafe fn close_glyph(mem: HDC, x: RECT, paint: RECT, color: u32) {
     if !rects_intersect(x, paint) {
         return;
     }
-    let f = CreateFontW(-sc(12), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, wide(winrust_common::style::icon_face()).as_ptr());
+    let f = CreateFontW(-sc(12), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, wide(winforge_common::style::icon_face()).as_ptr());
     let old = SelectObject(mem, f);
     text_clipped(mem, CLOSE_GLYPH, x, paint, color, DT_CENTER);
     SelectObject(mem, old);

@@ -1,6 +1,6 @@
 # Code signing policy
 
-**Status:** WinRust releases are **not code-signed yet**, so Windows SmartScreen may warn about them. We intend to apply to the SignPath Foundation. If accepted, this applies to signed releases:
+**Status:** WinForge releases are **not code-signed yet**, so Windows SmartScreen may warn about them. We intend to apply to the SignPath Foundation. If accepted, this applies to signed releases:
 
 > Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/)
 
@@ -14,13 +14,13 @@
 
 ## Privacy
 
-WinRust has no telemetry, analytics or accounts. It connects to the network only as follows:
+WinForge has no telemetry, analytics or accounts. It connects to the network only as follows:
 
 | When | Where | What for |
 |---|---|---|
 | The installer window opens, or you check for updates | GitHub (this repository's releases) | to see whether a newer version exists |
-| At boot and daily, once a component is installed | GitHub (this repository's releases) | automatic updates. Turn off with `WinRust.exe autoupdate off` |
-| Windows reports that there is no internet, while the WinRust bar runs | TCP connection to `1.1.1.1` or `8.8.8.8`, port 443, no data sent | to check the network icon against reality |
+| At boot and daily, once a component is installed | GitHub (this repository's releases) | automatic updates. Turn off with `WinForge.exe autoupdate off` |
+| Windows reports that there is no internet, while the WinForge bar runs | TCP connection to `1.1.1.1` or `8.8.8.8`, port 443, no data sent | to check the network icon against reality |
 | You open the mod store or install a mod | GitHub (`raw.githubusercontent.com`) | the mod list and mod files |
 | You use the app store | GitHub for the app list and block list; the download address given in the app's manifest | to show and install community apps |
 | You switch on Rusty lyrics and Spotify plays a song | [LRCLIB](https://lrclib.net) (`lrclib.net`) | the song's artist, title and length, to get its lyrics. Off until you switch it on |
@@ -34,4 +34,4 @@ Community `.txt` mods run arbitrary commands and can use the network in any way.
 
 ## System changes and removal
 
-What each component changes in Windows is listed in the [README](README.md#what-gets-installed). Components can be removed in the installer or with `WinRust.exe uninstall <name>`. The exception is **purge**, which removes bundled Windows apps and cannot be undone.
+What each component changes in Windows is listed in the [README](README.md#what-gets-installed). Components can be removed in the installer or with `WinForge.exe uninstall <name>`. The exception is **purge**, which removes bundled Windows apps and cannot be undone.

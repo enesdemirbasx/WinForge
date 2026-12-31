@@ -69,7 +69,7 @@ pub(crate) unsafe fn click(h: i32, left: bool, mid: bool) {
         VOL_I | BAT_I | DEV_I => if let Some(k) = tray_click_kind(h, opt(Opt::ClassicFlyouts) != 0) { fly::toggle_click(k); },
         CLOCK | BELL if left => fly::toggle_click(fly::Kind::Cal), // the notifications are under the calendar
         CLOCK => clock_menu(tip_cx(&bar_layout(BAR.load(Relaxed) as HWND), CLOCK)), // right click: date and time and notifications (#126)
-        SHOWDESK if left => winrust_common::desktop::toggle(),
+        SHOWDESK if left => winforge_common::desktop::toggle(),
         POW_R | POW_S | POW_H if left => power_click(h),
         POW_R => restart_menu(tip_cx(&bar_layout(BAR.load(Relaxed) as HWND), POW_R)),
         KEYB if left => fly::touch_keyboard(),
@@ -81,10 +81,10 @@ pub(crate) unsafe fn click(h: i32, left: bool, mid: bool) {
                 crate::shared::spawn(|| _ = unsafe { windows_sys::Win32::UI::Shell::SHEmptyRecycleBinW(null_mut(), null(), 0) });
             });
         }
-        // WinRust Settings, as asked (#852); the bar's own settings are on right-click. Without it: the bar's.
+        // WinForge Settings, as asked (#852); the bar's own settings are on right-click. Without it: the bar's.
         TOOLS if left => fly::toggle_click(fly::Kind::Tools),
         TOOLS => {}
-        GEAR => match winrust_settings().map(|exe| i18n::launch::program(&exe.to_string_lossy())) {
+        GEAR => match winforge_settings().map(|exe| i18n::launch::program(&exe.to_string_lossy())) {
             Some(true) => {}
             _ => bar_settings(),
         },

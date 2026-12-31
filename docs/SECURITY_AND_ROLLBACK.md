@@ -1,14 +1,14 @@
-# WinRust Ultimate — Güvenlik ve Geri Alma Tasarımı (M0)
+# WinForge Ultimate — Güvenlik ve Geri Alma Tasarımı (M0)
 
 Tarih: 29.12.2026. Kaynak: `docs/SECURITY_AUDIT.md`, `src/install/journal.rs`, `src/install/journal/ops.rs`,
 `plugins/rtaskmgr-win32/.../debloat/main.rs`.
 
 ## 1. Mevcut geri alma mekanizması
 
-- **Bileşen journal'ı**: her değişiklik öncesi eski değer `%ProgramFiles%\WinRust\journal\` içine yazılır
+- **Bileşen journal'ı**: her değişiklik öncesi eski değer `%ProgramFiles%\WinForge\journal\` içine yazılır
   (`src/install/journal.rs` 70 satır + `journal/ops.rs` 308 satır; satır kesme/bozuk journal testleri
   `install-journal`). Kaldırmada ters sırayla uygulanır.
-- **Debloat undo**: `%ProgramData%\winrust-debloat\undo-<grup>.txt`; `--apply`/`--undo`/`--status`.
+- **Debloat undo**: `%ProgramData%\winforge-debloat\undo-<grup>.txt`; `--apply`/`--undo`/`--status`.
 - **Explorer/kabuk**: `src/install/explorer/*` (service_state, folder_backup, dword_snapshot,
   folder_bindings, service_trim, guests) — geri dönüştesti 8+13+15+2 test.
 - **Güncelleme**: `src/update/swap.rs` (ed25519 imza + SHA-256, imzasız paket reddi).

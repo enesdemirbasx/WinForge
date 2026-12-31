@@ -1,7 +1,7 @@
 //! Instant rows of the search card, shown above the file results: a calculator, Windows tools and settings by name, the
 //! commands of the user's mods, `kill <name>` for running programs. A row is one string
 //! "\u{1}title\u{1}subtitle\u{1}glyph\u{1}action" so it travels in the same list as the file paths.
-use winrust_common::{mods::{self, Mod}, t, tf};
+use winforge_common::{mods::{self, Mod}, t, tf};
 
 pub const TAG: char = '\u{1}';
 /// The command of a script mod's hotkey or search command: "rhai:<script>:<h|c><index>" (rs-launcher calls the closure).
@@ -21,10 +21,10 @@ pub fn split(r: &str) -> Option<(&str, &str, &str, &str)> {
 }
 
 pub fn answers(q: &str, mods: &[Mod], procs: impl FnOnce() -> Vec<(u32, String)>) -> Vec<String> {
-    answers_for_language(q, mods, procs, winrust_common::lang!())
+    answers_for_language(q, mods, procs, winforge_common::lang!())
 }
 
-fn answers_for_language(q: &str, mods: &[Mod], procs: impl FnOnce() -> Vec<(u32, String)>, lang: winrust_common::Lang) -> Vec<String> {
+fn answers_for_language(q: &str, mods: &[Mod], procs: impl FnOnce() -> Vec<(u32, String)>, lang: winforge_common::Lang) -> Vec<String> {
     let q = q.trim();
     let ql = q.to_lowercase();
     let mut v = vec![];
@@ -39,11 +39,11 @@ fn answers_for_language(q: &str, mods: &[Mod], procs: impl FnOnce() -> Vec<(u32,
         return v;
     }
     if ["app", "apps", "приложение", "приложения", "магазин приложений"].contains(&ql.as_str()) {
-        v.push(row(t!("Магазин приложений", "App store", ar: "متجر التطبيقات", ja: "アプリストア", pt: "Loja de apps", zh: "应用商店", cs: "Obchod s aplikacemi", es: "Tienda de apps", de: "App-Store", fr: "Boutique d’applications", tr: "Uygulama mağazası", tw: "應用程式商店", ko: "앱 스토어", uk: "Магазин застосунків", pl: "Sklep z aplikacjami"), t!("Одобренные проекты WinRust", "Approved WinRust projects", ar: "مشاريع WinRust المعتمدة", ja: "承認済み WinRust プロジェクト", pt: "Projetos WinRust aprovados", zh: "已批准的 WinRust 项目", cs: "Schválené projekty WinRust", es: "Proyectos aprobados de WinRust", de: "Freigegebene WinRust-Projekte", fr: "Projets WinRust approuvés", tr: "Onaylanmış WinRust projeleri", tw: "已核准的 WinRust 專案", ko: "승인된 WinRust 프로젝트", uk: "Схвалені проєкти WinRust", pl: "Zatwierdzone projekty WinRust"), "\u{E719}", "apps"));
+        v.push(row(t!("Магазин приложений", "App store", ar: "متجر التطبيقات", ja: "アプリストア", pt: "Loja de apps", zh: "应用商店", cs: "Obchod s aplikacemi", es: "Tienda de apps", de: "App-Store", fr: "Boutique d’applications", tr: "Uygulama mağazası", tw: "應用程式商店", ko: "앱 스토어", uk: "Магазин застосунків", pl: "Sklep z aplikacjami"), t!("Одобренные проекты WinForge", "Approved WinForge projects", ar: "مشاريع WinForge المعتمدة", ja: "承認済み WinForge プロジェクト", pt: "Projetos WinForge aprovados", zh: "已批准的 WinForge 项目", cs: "Schválené projekty WinForge", es: "Proyectos aprobados de WinForge", de: "Freigegebene WinForge-Projekte", fr: "Projets WinForge approuvés", tr: "Onaylanmış WinForge projeleri", tw: "已核准的 WinForge 專案", ko: "승인된 WinForge 프로젝트", uk: "Схвалені проєкти WinForge", pl: "Zatwierdzone projekty WinForge"), "\u{E719}", "apps"));
         return v;
     }
     if let Some(x) = calc(q) {
-        let s = if winrust_common::numbers::decimal_comma() { num(x).replace('.', ",") } else { num(x) }; // as it may be typed
+        let s = if winforge_common::numbers::decimal_comma() { num(x).replace('.', ",") } else { num(x) }; // as it may be typed
         v.push(row(&format!("= {s}"), t!("Калькулятор · ↵ результат · Shift+↵ выражение", "Calculator · ↵ copy · Shift+↵ copy equation", ar: "الآلة الحاسبة · ↵ نسخ · Shift+↵ نسخ المعادلة", zh: "计算器 · ↵ 复制 · Shift+↵ 复制算式", tw: "小算盤 · ↵ 複製 · Shift+↵ 複製算式", ja: "電卓 · ↵ コピー · Shift+↵ 式をコピー", pt: "Calculadora · ↵ copiar · Shift+↵ copiar equação", cs: "Kalkulačka · ↵ kopírovat · Shift+↵ kopírovat výraz", es: "Calculadora · ↵ copiar · Shift+↵ copiar operación", de: "Rechner · ↵ kopieren · Shift+↵ Gleichung kopieren", fr: "Calculatrice · ↵ copier · Shift+↵ copier le calcul", tr: "Hesap makinesi · ↵ kopyala · Shift+↵ işlemi kopyala", ko: "계산기 · ↵ 복사 · Shift+↵ 수식 복사", uk: "Калькулятор · ↵ результат · Shift+↵ вираз", pl: "Kalkulator · ↵ kopiuj · Shift+↵ kopiuj wyrażenie"), "\u{E8EF}", &format!("copy:{s}")));
     }
     if let Some(name) = ql.strip_prefix("kill ").map(str::trim).filter(|n| !n.is_empty()) {
@@ -75,8 +75,8 @@ fn answers_for_language(q: &str, mods: &[Mod], procs: impl FnOnce() -> Vec<(u32,
     let ours = !cfg!(test) && std::env::var_os("ProgramFiles").is_some_and(|p| std::path::Path::new(&p).join(r"wintools\wintools.exe").is_file());
     let replaced = |c: &str| ["notepad", "calc", "regedit", "devmgmt.msc", "diskmgmt.msc", "eventvwr.msc"].contains(&c);
     let description = |k: &(&'static str, &'static str, &'static str, &'static str, &'static str, &'static str, &'static str, &'static str)| {
-        use winrust_common::Lang;
-        winrust_common::tables::text(lang, k.2).unwrap_or(match lang {
+        use winforge_common::Lang;
+        winforge_common::tables::text(lang, k.2).unwrap_or(match lang {
             Lang::Ru => k.1,
             Lang::Ja => k.3,
             Lang::Pt => k.4,
@@ -117,7 +117,7 @@ pub fn store_act(act: &str) -> Option<(bool, bool, &str)> {
 /// "mods" in the search card: the store opens in its own window; the folder and the how-to are one Enter away too.
 fn store_rows(v: &mut Vec<String>) {
     v.push(row(t!("Открыть магазин модов", "Open the mod store", ar: "فتح متجر الإضافات", ja: "MOD ストアを開く", pt: "Abrir a loja de mods", zh: "打开模组商店", es: "Abrir la tienda de mods", de: "Mod-Store öffnen", fr: "Ouvrir la boutique de mods", tr: "Mod mağazasını aç", tw: "開啟模組商店", uk: "Відкрити магазин модів", pl: "Otwórz sklep z modami"), t!("Фишки от сообщества, проверенные модератором", "Features from the community, checked by a moderator", ar: "ميزات من المجتمع، فحصها مشرف", ja: "コミュニティ製の機能、モデレーター確認済み", pt: "Recursos da comunidade, verificados por um moderador", zh: "社区制作的功能，经审核员审核", es: "Funciones de la comunidad, revisadas por un moderador", de: "Funktionen aus der Community, von einem Moderator geprüft", fr: "Fonctionnalités proposées par la communauté et vérifiées par un modérateur", tr: "Topluluk özellikleri, moderatör kontrolünden geçmiş", tw: "社群製作的功能，經審核員審查", uk: "Фішки від спільноти, перевірені модератором", pl: "Funkcje od społeczności, sprawdzone przez moderatora"), "\u{E719}", "store"));
-    v.push(row(t!("Папка модов", "Mods folder", ar: "مجلد الإضافات", ja: "MOD フォルダー", pt: "Pasta de mods", zh: "模组文件夹", es: "Carpeta de mods", de: "Mods-Ordner", fr: "Dossier des mods", tr: "Mod klasörü", tw: "模組資料夾", uk: "Тека модів", pl: "Folder modów"), r"%APPDATA%\WinRust\mods", "\u{E838}", "mods"));
+    v.push(row(t!("Папка модов", "Mods folder", ar: "مجلد الإضافات", ja: "MOD フォルダー", pt: "Pasta de mods", zh: "模组文件夹", es: "Carpeta de mods", de: "Mods-Ordner", fr: "Dossier des mods", tr: "Mod klasörü", tw: "模組資料夾", uk: "Тека модів", pl: "Folder modów"), r"%APPDATA%\WinForge\mods", "\u{E838}", "mods"));
     v.push(row(t!("Сделать свой мод", "Make your own mod", ar: "إنشاء إضافتك الخاصة", ja: "自分の MOD を作る", pt: "Criar seu próprio mod", zh: "制作自己的模组", es: "Crea tu propio mod", de: "Eigenen Mod erstellen", fr: "Créez votre propre mod", tr: "Kendi modunu yap", tw: "製作自己的模組", uk: "Створити власний мод", pl: "Zrób własny mod"), t!("Формат и как добавить его в магазин", "The format and how to add it to the store", ar: "التنسيق وكيفية إضافته إلى المتجر", ja: "形式とストアへの追加方法", pt: "O formato e como adicioná-lo à loja", zh: "格式以及如何加入商店", es: "El formato y cómo añadirlo a la tienda", de: "Das Format und wie man ihn zum Store hinzufügt", fr: "Le format et la procédure pour l’ajouter à la boutique", tr: "Biçim ve mağazaya ekleme rehberi", tw: "格式與如何新增至商店", uk: "Формат і як додати його до крамниці", pl: "Format i jak dodać go do sklepu"), "\u{E70F}", &format!("run:{}", mods::HOWTO)));
 }
 
@@ -141,7 +141,7 @@ pub fn expression(s: &str) -> Option<(String, usize)> {
         value.push(c);
     }
     value.extend(std::iter::repeat_n(')', missing));
-    Some((winrust_common::numbers::points(&value, winrust_common::numbers::decimal_comma()), missing))
+    Some((winforge_common::numbers::points(&value, winforge_common::numbers::decimal_comma()), missing))
 }
 /// The text as arithmetic (+ - * / % ^, parentheses, decimal point or comma), when it has at least one operator. `%` is the
 /// remainder in 7%3 and percent in 200+10%; "100%" alone is a search.
@@ -169,7 +169,7 @@ impl Parser<'_> {
         let mut v = self.product()?;
         while let Some(c @ ('+' | '-')) = self.peek() {
             self.i += 1;
-            if let Some((p, n)) = winrust_common::numbers::percent_term(&self.t[self.i..]) {
+            if let Some((p, n)) = winforge_common::numbers::percent_term(&self.t[self.i..]) {
                 self.i += n;
                 v += if c == '+' { v } else { -v } * p / 100.0;
                 continue;
@@ -294,7 +294,7 @@ mod tests {
 
     #[test]
     fn two_ideograph_localized_tool_queries() {
-        use winrust_common::Lang;
+        use winforge_common::Lang;
         let simplified = "\u{7ec8}\u{7aef}";
         let traditional = "\u{7d42}\u{7aef}";
         let actions = |q: &str, lang| {

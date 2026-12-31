@@ -86,7 +86,7 @@ pub(crate) unsafe fn show_launcher(h: HWND, mode: usize) {
 /// Right-click menu of the Start button (Win+X): opens at screen x `cx`.
 pub(super) unsafe fn start_menu(cx: i32) {
     let (mut items, mut targets, mut letters) = (Vec::new(), Vec::new(), Vec::new());
-    let hibernate = winrust_common::power::can_hibernate();
+    let hibernate = winforge_common::power::can_hibernate();
     let update = crate::mac() && crate::mac::update_waits(); // a Windows update waits for the restart (the macOS style)
     for ((i, (ru, en, ja, pt, zh, to)), k) in WINX_TOOLS.iter().chain(WINX_POWER.iter()).enumerate().zip(WINX_KEYS) {
         if *to == "!hibernate" && !hibernate {
@@ -95,7 +95,7 @@ pub(super) unsafe fn start_menu(cx: i32) {
         let it = match *to {
             "!restart" if update => fly::MItem::new(t!("Обновить и перезагрузить", "Update and restart", ar: "التحديث وإعادة التشغيل", tw: "更新並重新啟動", zh: "更新并重启", es: "Actualizar y reiniciar", uk: "Оновити та перезавантажити", fr: "Mettre à jour et redémarrer", de: "Aktualisieren und neu starten", tr: "Güncelle ve yeniden başlat", pl: "Zaktualizuj i uruchom ponownie")),
             "!shutdown" if update => fly::MItem::new(t!("Обновить и выключить", "Update and shut down", ar: "التحديث وإيقاف التشغيل", tw: "更新並關機", zh: "更新并关机", es: "Actualizar y apagar", uk: "Оновити та завершити роботу", fr: "Mettre à jour et arrêter", de: "Aktualisieren und herunterfahren", tr: "Güncelle ve kapat", pl: "Zaktualizuj i wyłącz")),
-            _ => fly::MItem::new(winrust_common::tables::extra(en, t!(*ru, *en, ja: *ja, pt: *pt, zh: *zh, pl: *en))),
+            _ => fly::MItem::new(winforge_common::tables::extra(en, t!(*ru, *en, ja: *ja, pt: *pt, zh: *zh, pl: *en))),
         };
         items.push(if i == WINX_TOOLS.len() { it.sep() } else { it });
         targets.push(*to);
@@ -108,25 +108,25 @@ pub(super) unsafe fn start_menu(cx: i32) {
         match to {
             "!term" => open_terminal(),
             "!run" => run_box(),
-            "!desktop" => winrust_common::desktop::toggle(),
+            "!desktop" => winforge_common::desktop::toggle(),
             "!taskview" => keys(&[VK_LWIN, VK_TAB]), // virtual desktops (#83)
             "!lock" => if ask_power(0) { quiet(Command::new("rundll32.exe").args(["user32.dll,LockWorkStation"])) },
             "!sleep" => if ask_power(1) { fly::sleep_now() },
             "!hibernate" => if ask_power(4) { quiet(Command::new("shutdown").arg("/h")) },
-            "!restart" => if ask_power(2) && !(update && crate::mac::power_with_update(true)) { quiet(Command::new("shutdown").args(winrust_common::power::Action::Restart.shutdown_args().unwrap_or(&["/r", "/t", "0"]))) },
-            "!shutdown" => if ask_power(3) && !(update && crate::mac::power_with_update(false)) { quiet(Command::new("shutdown").args(winrust_common::power::Action::ShutDown.shutdown_args().unwrap_or(&["/s", "/t", "0"]))) },
+            "!restart" => if ask_power(2) && !(update && crate::mac::power_with_update(true)) { quiet(Command::new("shutdown").args(winforge_common::power::Action::Restart.shutdown_args().unwrap_or(&["/r", "/t", "0"]))) },
+            "!shutdown" => if ask_power(3) && !(update && crate::mac::power_with_update(false)) { quiet(Command::new("shutdown").args(winforge_common::power::Action::ShutDown.shutdown_args().unwrap_or(&["/s", "/t", "0"]))) },
             _ => open(&wide(to)),
         }
     });
     fly::menu_keys(letters);
 }
 
-pub(crate) fn winrust_settings() -> Option<PathBuf> {
+pub(crate) fn winforge_settings() -> Option<PathBuf> {
     std::env::var_os("ProgramFiles").map(|p| PathBuf::from(p).join(r"rust-settings\rust-settings.exe")).filter(|p| p.is_file())
 }
-/// Redirects "Bar settings" to WinRust Settings' Topbar page when installed; falls back to the built-in window.
+/// Redirects "Bar settings" to WinForge Settings' Topbar page when installed; falls back to the built-in window.
 pub(crate) unsafe fn open_bar_settings() {
-    if !winrust_settings().is_some_and(|exe| winrust_common::launch::executable_args(&exe, &["topbar"])) {
+    if !winforge_settings().is_some_and(|exe| winforge_common::launch::executable_args(&exe, &["topbar"])) {
         bar_settings();
     }
 }
@@ -159,7 +159,7 @@ pub(crate) unsafe fn open_files_shortcut() {
     if let Some(rx) = files_shortcut_replacement(i18n::replacement_file_manager(), custom) {
         open_file_manager(&rx, false);
     } else {
-        open(&wide(winrust_common::THIS_PC));
+        open(&wide(winforge_common::THIS_PC));
     }
 }
 
@@ -207,7 +207,7 @@ mod tests {
 
         std::fs::write(&file, r"D:\Work").unwrap();
         assert!(has_custom_start_dir(&file));
-        std::fs::write(&file, winrust_common::THIS_PC).unwrap();
+        std::fs::write(&file, winforge_common::THIS_PC).unwrap();
         assert!(has_custom_start_dir(&file));
 
         let rx = PathBuf::from(r"C:\Program Files\rust-explorer\rust-explorer.exe");

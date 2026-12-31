@@ -44,10 +44,10 @@ pub(super) unsafe fn set_through(h: HWND, on: bool) {
 
 /// The sound goes to the next output in the list (with two of them: to the other one).
 pub(super) fn next_output() {
-    let d = winrust_common::audio::devices(false);
+    let d = winforge_common::audio::devices(false);
     if d.len() > 1 {
         let cur = d.iter().position(|x| x.default).unwrap_or(0);
-        winrust_common::audio::set_default(&d[(cur + 1) % d.len()].id);
+        winforge_common::audio::set_default(&d[(cur + 1) % d.len()].id);
     }
 }
 
@@ -172,7 +172,7 @@ pub(super) unsafe extern "system" fn proc(h: HWND, msg: u32, wp: WPARAM, lp: LPA
                 KillTimer(h, TIMER); // switched off: nothing runs until update() is called again
             } else {
                 if ms == FRAME_MS {
-                    winrust_common::frames::next(h, TIMER);
+                    winforge_common::frames::next(h, TIMER);
                 } else {
                     SetTimer(h, TIMER, ms, None);
                 }

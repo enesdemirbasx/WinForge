@@ -5,7 +5,7 @@ use std::path::PathBuf;
 const NAMES: [(Mode, &str); 4] = [(Mode::Standard, "standard"), (Mode::Scientific, "scientific"), (Mode::Programmer, "programmer"), (Mode::Converter, "converter")];
 
 fn file() -> Option<PathBuf> {
-    Some(PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join(r"WinRust\calc-mode.txt"))
+    Some(PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join(r"WinForge\calc-mode.txt"))
 }
 
 fn named(s: &str) -> Mode {

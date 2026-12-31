@@ -1,7 +1,7 @@
 //! rust-explorer: dragging the column dividers of the details list, a step painted at once for the newest place of the pointer.
 #![allow(unsafe_op_in_unsafe_fn)]
 use super::*;
-use winrust_common::backbuf::BackBuffer;
+use winforge_common::backbuf::BackBuffer;
 
 const MK_LBUTTON: usize = 0x0001;
 

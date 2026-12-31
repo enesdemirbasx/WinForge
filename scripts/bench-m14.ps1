@@ -99,8 +99,8 @@ if ($pr.WaitForExit(180000)) {
 # --- Buyuk dosya kopyalama: 256 MB gecici dosya, Windows Copy-Item (taban) ---
 "== Large file copy (256 MB, temp) =="
 $tmp = [IO.Path]::GetTempPath()
-$src = Join-Path $tmp 'winrust-m14-src.bin'
-$dst = Join-Path $tmp 'winrust-m14-dst.bin'
+$src = Join-Path $tmp 'winforge-m14-src.bin'
+$dst = Join-Path $tmp 'winforge-m14-dst.bin'
 try {
     $bytes = New-Object byte[] (4MB)
     (New-Object Random 42).NextBytes($bytes)

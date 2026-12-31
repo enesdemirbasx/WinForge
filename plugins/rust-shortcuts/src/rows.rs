@@ -1,6 +1,6 @@
 //! The row picked with the keyboard: moving it, keeping it in view, finding it in the window.
 use crate::state::*;
-use winrust_common::shortcuts::Action;
+use winforge_common::shortcuts::Action;
 
 /// Picks the row `by` rows away from the picked one (`i32::MIN` and `i32::MAX`: the first and the last), or the first row in
 /// view when none is picked, and scrolls it into the list, `page` tall. The first row brings the header above it.
@@ -38,7 +38,7 @@ pub(crate) fn row_top(a: &App, act: Action) -> Option<i32> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use winrust_common::shortcuts::{self as sc, TOOLS};
+    use winforge_common::shortcuts::{self as sc, TOOLS};
 
     #[test]
     fn the_keyboard_walks_over_the_headers_and_keeps_the_row_in_view() {

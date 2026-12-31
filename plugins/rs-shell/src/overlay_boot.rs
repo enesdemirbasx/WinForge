@@ -15,7 +15,7 @@ pub(crate) fn claim_overlay_singleton() -> bool {
     static HELD: OnceLock<isize> = OnceLock::new();
     if HELD.get().is_some() { return true; }
     unsafe {
-        let h = CreateMutexW(std::ptr::null(), 1, wide("Local\\WinRustRsShellOverlay").as_ptr());
+        let h = CreateMutexW(std::ptr::null(), 1, wide("Local\\WinForgeRsShellOverlay").as_ptr());
         if h.is_null() { return true; } // cannot create mutex: never block the shell itself from starting
         if GetLastError() == ERROR_ALREADY_EXISTS {
             CloseHandle(h);

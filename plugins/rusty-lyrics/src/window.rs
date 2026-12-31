@@ -15,7 +15,7 @@ use windows_sys::Win32::UI::HiDpi::{AdjustWindowRectExForDpi, GetDpiForWindow};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::*;
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 use windows_sys::w;
-use winrust_common::{fg, launch, msg, place, style};
+use winforge_common::{fg, launch, msg, place, style};
 
 mod page; // what is in the window, and how it looks
 
@@ -206,7 +206,7 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> 
             }
             _ if msg != 0 && msg == style::msg() => {
                 style::reload();
-                winrust_common::rtl::apply(hwnd as isize);
+                winforge_common::rtl::apply(hwnd as isize);
                 frame(hwnd);
                 win(|w| (w.items, _) = layout(&w.set)); // the language may be another one, too
                 InvalidateRect(hwnd, null(), 0);
@@ -234,7 +234,7 @@ pub fn run() {
         let first = place::centered(WIDE, high);
         let hwnd = CreateWindowExW(0, CLASS, title.as_ptr(), STYLE, first.x, first.y, first.w, first.h, null_mut(), null_mut(), instance, null());
         if hwnd.is_null() { return; }
-        winrust_common::rtl::apply(hwnd as isize);
+        winforge_common::rtl::apply(hwnd as isize);
         let (dpi, w, h) = size(hwnd, high);
         WIN.set(Some(Win { hwnd, dpi, set, items, hot: None, down: None, focus: None }));
         let at = place::centered(w, h);

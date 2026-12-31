@@ -6,7 +6,7 @@
 //!
 //! Scope: only a fixed bar on the top edge needs this. The list is given the work area while such a bar is in place.
 //! When the bar is moved to another edge or auto-hide is switched on, the whole monitor is given back — the area
-//! Explorer's desktop icon list lays its grid out in when WinRust never touched it (undoing our top-bar work area);
+//! Explorer's desktop icon list lays its grid out in when WinForge never touched it (undoing our top-bar work area);
 //! a list we never changed is left alone. Every other layout decision stays Explorer's.
 //!
 //! The list lays its icons out again when the work area changes. Positions already inside the work area are put back
@@ -148,7 +148,7 @@ unsafe fn desktop_list() -> HWND {
 
 enum Owner { Explorer(u32), Other, Unknown }
 
-/// Checks whether the process owning `hwnd` is explorer.exe (WinRust's own desktop draws its icons itself and already
+/// Checks whether the process owning `hwnd` is explorer.exe (WinForge's own desktop draws its icons itself and already
 /// knows the work area).
 unsafe fn owner_of(hwnd: HWND) -> Owner {
     let mut pid = 0u32;

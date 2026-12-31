@@ -77,8 +77,8 @@ impl App {
     pub fn refresh_system_theme(&self) {
         // Setting changes can arrive synchronously during another UI operation.
         let (Ok(data), Ok(ui)) = (self.data.try_borrow(), self.ui.try_borrow_mut()) else { return };
-        let look_changed = winrust_common::style::refresh_windows_look();
-        let current_style = winrust_common::style::style();
+        let look_changed = winforge_common::style::refresh_windows_look();
+        let current_style = winforge_common::style::style();
         let changed = look_changed || needs_theme_refresh(data.cfg.theme, ui.th.dark, ui.last_style, current_style, sys::system_dark);
         drop(ui);
         drop(data);
@@ -96,7 +96,7 @@ impl App {
                 _ => sys::system_dark(),
             }
         };
-        let last_style = winrust_common::style::style();
+        let last_style = winforge_common::style::style();
         let th = crate::ui::current_theme(dark);
         {
             let mut ui = self.ui.borrow_mut();
@@ -174,7 +174,7 @@ impl App {
                     ShowWindow(h, SW_RESTORE); // only then: it would also shrink a maximized window
                 }
                 crate::single::ensure_on_screen(h);
-                winrust_common::fg::force(h as _);
+                winforge_common::fg::force(h as _);
             }
         }
         // up to 5 s old from the tray: fresh numbers right away
@@ -276,14 +276,14 @@ pub(super) fn follows_changed_theme(mode: u8, dark: bool, system_dark: impl FnOn
 pub(super) fn needs_theme_refresh(
     mode: u8,
     dark: bool,
-    last_style: winrust_common::style::Style,
-    current_style: winrust_common::style::Style,
+    last_style: winforge_common::style::Style,
+    current_style: winforge_common::style::Style,
     system_dark: impl FnOnce() -> bool,
 ) -> bool {
     if last_style != current_style {
         return true;
     }
-    if current_style == winrust_common::style::Style::Win98 {
+    if current_style == winforge_common::style::Style::Win98 {
         return false;
     }
     follows_changed_theme(mode, dark, system_dark)

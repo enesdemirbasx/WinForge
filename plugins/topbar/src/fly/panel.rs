@@ -13,7 +13,7 @@ pub fn init(hi: HINSTANCE) {
 
 /// Starts the fade-out of the open flyout (it stays as a ghost window until the fade ends).
 pub fn close() {
-    close_with(crate::mac(), winrust_common::motion::enabled());
+    close_with(crate::mac(), winforge_common::motion::enabled());
 }
 
 pub(super) fn close_with(glass: bool, motion_enabled: bool) {
@@ -58,7 +58,7 @@ pub(super) fn close_with(glass: bool, motion_enabled: bool) {
             GHOST.set((h, now_ms(), FIN.get()));
             KillTimer(h, 1);
             KillTimer(h, 2);
-            winrust_common::frames::next(h, 3);
+            winforge_common::frames::next(h, 3);
         } else {
             crate::liquid::forget(h);
             DestroyWindow(h); // glass (Oxid) and reduced-motion flyouts have no fade-out
@@ -87,7 +87,7 @@ unsafe fn kill_ghost() {
 }
 
 pub(super) fn opening_opacity(now: u64) -> f32 {
-    if !winrust_common::motion::enabled() {
+    if !winforge_common::motion::enabled() {
         return 1.0; // there at once with Windows' animation effects off
     }
     let t = (now.saturating_sub(T0.get()) as f32 / 220.0).min(1.0);
@@ -111,7 +111,7 @@ pub(super) unsafe fn anim_step(hw: HWND) {
         }
         return;
     }
-    if !winrust_common::motion::enabled() {
+    if !winforge_common::motion::enabled() {
         // Windows' animation effects off: no fade or rise, a flyout is at its place opaque at once
         if hw == g {
             kill_ghost();
@@ -133,7 +133,7 @@ pub(super) unsafe fn anim_step(hw: HWND) {
         if t >= 1.0 {
             kill_ghost();
         } else {
-            winrust_common::frames::next(hw, 3);
+            winforge_common::frames::next(hw, 3);
         }
     } else if hw == FH.get() {
         let p = opening_opacity(now);
@@ -144,7 +144,7 @@ pub(super) unsafe fn anim_step(hw: HWND) {
             if is_open(Kind::Cal) { hover_calendar(hw); }
             KillTimer(hw, 3);
         } else {
-            winrust_common::frames::next(hw, 3);
+            winforge_common::frames::next(hw, 3);
         }
     } else {
         KillTimer(hw, 3);
@@ -191,7 +191,7 @@ pub(crate) fn move_over_pill(x: i32) {
             let x = x.min(mon[2] - sc(size(Kind::Start).0) - sc(8)).max(mon[0] + sc(8));
             let y = FIN.get().1;
             FIN.set((x, y));
-            let rise = if fly_glass(Kind::Start) || !winrust_common::motion::enabled() { 0 } else { sc(14) };
+            let rise = if fly_glass(Kind::Start) || !winforge_common::motion::enabled() { 0 } else { sc(14) };
             SetWindowPos(FH.get(), null_mut(), x, y + rise, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
         });
     }
@@ -249,7 +249,7 @@ pub(crate) fn toggle_month(cx: i32, top: i32) {
             let x = (cx - w / 2).min(mon[2] - w - sc(8)).max(mon[0] + sc(8));
             FIN.set((x, top));
             FIN_TOP.set(true);
-            let rise = if crate::mac() || !winrust_common::motion::enabled() { 0 } else { sc(14) };
+            let rise = if crate::mac() || !winforge_common::motion::enabled() { 0 } else { sc(14) };
             SetWindowPos(FH.get(), null_mut(), x, top + rise, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
             hover_calendar(FH.get());
         });

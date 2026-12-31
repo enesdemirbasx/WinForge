@@ -1,7 +1,7 @@
 use std::{cell::RefCell, collections::HashMap};
 use windows_sys::Win32::Foundation::{LPARAM, RECT};
-use winrust_common::mft::*;
-use winrust_common::t;
+use winforge_common::mft::*;
+use winforge_common::t;
 
 pub(crate) const MAX_CELLS: usize = 300;
 

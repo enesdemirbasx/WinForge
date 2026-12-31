@@ -91,7 +91,7 @@ fn projects(recs: &HashMap<u32, Rec>, tot: &HashMap<u32, u64>, drive: char) -> V
 /// Old installers and archives lying in Downloads (top level only).
 fn old_downloads(drive: char) -> Option<Item> {
     const EXT: [&str; 7] = ["exe", "msi", "msix", "iso", "zip", "rar", "7z"];
-    let dl = Some(PathBuf::from(winrust_common::launch::downloads_dir())).filter(|p| on_drive(p, drive))?;
+    let dl = Some(PathBuf::from(winforge_common::launch::downloads_dir())).filter(|p| on_drive(p, drive))?;
     let paths: Vec<PathBuf> = fs::read_dir(&dl).ok()?.flatten().filter(|e| {
         let p = e.path();
         e.metadata().is_ok_and(|m| m.is_file() && quiet_for(&m, 90)) && p.extension().is_some_and(|x| EXT.contains(&x.to_string_lossy().to_lowercase().as_str()))
@@ -109,7 +109,7 @@ fn big_old(recs: &HashMap<u32, Rec>, tot: &HashMap<u32, u64>, drive: char, skip:
         .filter(|(id, r)| !r.dir && tot.get(*id).is_some_and(|&s| s >= 1 << 30) && r.name.rsplit_once('.').is_some_and(|(_, e)| EXT.contains(&e.to_lowercase().as_str())))
         .map(|(&id, _)| (tot[&id], id)).collect();
     c.sort_by_key(|&(s, _)| Reverse(s));
-    let note = if records_access(winrust_common::reg::get_dword(r"HKLM\SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisableLastAccessUpdate")) {
+    let note = if records_access(winforge_common::reg::get_dword(r"HKLM\SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisableLastAccessUpdate")) {
         t!("Большой файл, который давно не открывали.", "A large file that has not been opened for a long time.", ar: "ملف كبير لم يُفتح منذ مدة طويلة.", ja: "長期間開かれていない大きなファイルです。", pt: "Um arquivo grande que não é aberto há muito tempo.", zh: "很久没有打开过的大文件。", es: "Un archivo grande que no se abre desde hace mucho.", de: "Eine große Datei, die lange nicht geöffnet wurde.", fr: "Fichier volumineux qui n’a pas été ouvert depuis longtemps.", tr: "Uzun süredir açılmamış büyük bir dosya.", tw: "很久沒有開啟過的大型檔案。", uk: "Великий файл, який давно не відкривали.", pl: "Duży plik, który od dawna nie był otwierany.")
     } else {
         t!("Большой файл, который давно не менялся. Открывали ли его, неизвестно: Windows не записывает время доступа.", "A large file that has not changed for a long time. Whether it was opened is unknown: Windows does not record access times here.", ar: "ملف كبير لم يتغيّر منذ مدة طويلة. ولا يُعرف إن كان قد فُتح: فـWindows لا يسجّل أوقات الوصول هنا.", ja: "長期間変更されていない大きなファイルです。Windows がアクセス日時を記録していないため、開かれたかどうかは不明です。", pt: "Um arquivo grande que não muda há muito tempo. Não dá para saber se foi aberto: o Windows não registra a hora de acesso aqui.", zh: "很久没有更改过的大文件。是否打开过未知：Windows 未记录访问时间。", es: "Un archivo grande que no cambia desde hace mucho. No se sabe si se abrió: Windows no registra aquí la hora de acceso.", de: "Eine große Datei, die lange nicht geändert wurde. Ob sie geöffnet wurde, ist unbekannt: Windows zeichnet hier keine Zugriffszeiten auf.", fr: "Fichier volumineux qui n’a pas changé depuis longtemps. Impossible de savoir s’il a été ouvert : Windows n’enregistre pas les dates d’accès ici.", tr: "Uzun süredir değişmemiş büyük bir dosya. Açılıp açılmadığı bilinmiyor: Windows burada erişim zamanını kaydetmiyor.", tw: "很久沒有變更過的大型檔案。是否開啟過不得而知：Windows 未記錄存取時間。", uk: "Великий файл, який давно не змінювався. Чи відкривали його, невідомо: Windows не записує час доступу.", pl: "Duży plik, który od dawna się nie zmieniał. Nie wiadomo, czy był otwierany: Windows nie zapisuje tu czasów dostępu.")

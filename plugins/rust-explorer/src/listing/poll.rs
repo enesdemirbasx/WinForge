@@ -64,7 +64,7 @@ mod tests {
     impl Temp {
         fn new() -> Self {
             let stamp = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).unwrap().as_nanos();
-            let root = std::env::temp_dir().join(format!("winrust-2677-{}-{stamp}", std::process::id()));
+            let root = std::env::temp_dir().join(format!("winforge-2677-{}-{stamp}", std::process::id()));
             fs::create_dir(&root).unwrap();
             Self(root)
         }

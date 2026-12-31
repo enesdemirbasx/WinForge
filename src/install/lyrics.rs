@@ -30,7 +30,7 @@ mod tests {
 
     /// A mods folder with these files in it, and what is in it afterwards.
     fn after(name: &str, files: &[&str], act: impl Fn(&Path) -> bool) -> (bool, Vec<String>) {
-        let mods = std::env::temp_dir().join(format!("winrust-lyrics-{name}-{}", std::process::id()));
+        let mods = std::env::temp_dir().join(format!("winforge-lyrics-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&mods);
         for f in files {
             fs::create_dir_all(mods.join(f).parent().unwrap()).unwrap();

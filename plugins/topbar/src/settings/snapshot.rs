@@ -75,7 +75,7 @@ fn apply(old: Snapshot, new: Snapshot, mut set: impl FnMut(usize, u8) -> io::Res
 
 fn folder() -> io::Result<PathBuf> {
     let root = std::env::var_os("APPDATA").ok_or(io::ErrorKind::NotFound)?;
-    Ok(PathBuf::from(root).join("WinRust").join("Bar backups"))
+    Ok(PathBuf::from(root).join("WinForge").join("Bar backups"))
 }
 
 fn restore(path: &Path, scope: usize) -> io::Result<PathBuf> {
@@ -106,7 +106,7 @@ fn label() -> &'static str {
 }
 
 unsafe fn transfer(export: bool) {
-    let Some(file) = pick_file(WIN.get(), export, "WinRust (*.wrbar)\0*.wrbar\0", "wrbar", "WinRust.wrbar") else { return };
+    let Some(file) = pick_file(WIN.get(), export, "WinForge (*.wrbar)\0*.wrbar\0", "wrbar", "WinForge.wrbar") else { return };
     let path = Path::new(&file);
     let result = if export {
         write(path, Snapshot::current()).map(|_| path.to_owned())

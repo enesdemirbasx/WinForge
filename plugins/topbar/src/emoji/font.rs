@@ -10,7 +10,7 @@ static MISSING: LazyLock<Vec<char>> = LazyLock::new(|| {
     let mut chars: Vec<char> = EMOJIS.iter().flat_map(|e| e.ch.chars()).filter(|c| !joiner(*c)).collect();
     chars.sort_unstable();
     chars.dedup();
-    winrust_common::dwrite::missing_glyphs("Segoe UI Emoji", chars)
+    winforge_common::dwrite::missing_glyphs("Segoe UI Emoji", chars)
 });
 
 /// Can this Windows draw every part of `ch`?

@@ -197,4 +197,4 @@ unsafe fn app_aumid_icon(aumid: &str) -> HICON {
     cached_aumid_icon(&key, px, || item_icon(&format!(r"shell:AppsFolder\{aumid}"), px))
 }
 
-pub(crate) use winrust_common::apps::proc_aumid;
+pub(crate) use winforge_common::apps::proc_aumid;

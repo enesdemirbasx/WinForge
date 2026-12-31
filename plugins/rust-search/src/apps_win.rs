@@ -2,8 +2,8 @@
 //! (title bar, close/min, accent, fonts, scroll, search). Minimal but functional: name, author,
 //! category, "Reviewed" badge, Open (author page) / Remove, and a "Report an issue" footer link.
 use super::*;
-use winrust_common::store;
-use winrust_common::{t, tf};
+use winforge_common::store;
+use winforge_common::{t, tf};
 use windows_sys::Win32::UI::WindowsAndMessaging::{CreateWindowExW, WS_POPUP, WS_MINIMIZEBOX, WS_SYSMENU, WS_EX_APPWINDOW};
 
 const AW: i32 = 760;
@@ -45,7 +45,7 @@ fn ss<R>(f: impl FnOnce(&mut St) -> R) -> R { S.with(|s| f(&mut s.borrow_mut()))
 
 pub unsafe fn open(_main: HWND) {
     let old = ss(|s| s.hwnd) as HWND;
-    if !old.is_null() && IsWindow(old) != 0 { ShowWindow(old, SW_RESTORE); winrust_common::fg::force(old); return; }
+    if !old.is_null() && IsWindow(old) != 0 { ShowWindow(old, SW_RESTORE); winforge_common::fg::force(old); return; }
     static CLASS: std::sync::Once = std::sync::Once::new();
     let cls = wide("rs_apps");
     CLASS.call_once(|| {
@@ -64,7 +64,7 @@ pub unsafe fn open(_main: HWND) {
     GetMonitorInfoW(MonitorFromPoint(pt, MONITOR_DEFAULTTOPRIMARY), &mut mi);
     let wa = mi.rcWork;
     let (w, h) = (((AW as f32 * sc) as i32).min(wa.right - wa.left), ((AH as f32 * sc) as i32).min(wa.bottom - wa.top));
-    let title = wide(t!("Магазин приложений WinRust", "WinRust app store", ar: "متجر تطبيقات WinRust", ja: "WinRust アプリストア", pt: "Loja de apps da WinRust", zh: "WinRust 应用商店", cs: "Obchod s aplikacemi WinRust", es: "Tienda de apps de WinRust", de: "WinRust App-Store", fr: "Boutique d’applications WinRust", tr: "WinRust uygulama mağazası", tw: "WinRust 應用程式商店", ko: "WinRust 앱 스토어", uk: "Магазин застосунків WinRust", pl: "Sklep z aplikacjami WinRust"));
+    let title = wide(t!("Магазин приложений WinForge", "WinForge app store", ar: "متجر تطبيقات WinForge", ja: "WinForge アプリストア", pt: "Loja de apps da WinForge", zh: "WinForge 应用商店", cs: "Obchod s aplikacemi WinForge", es: "Tienda de apps de WinForge", de: "WinForge App-Store", fr: "Boutique d’applications WinForge", tr: "WinForge uygulama mağazası", tw: "WinForge 應用程式商店", ko: "WinForge 앱 스토어", uk: "Магазин застосунків WinForge", pl: "Sklep z aplikacjami WinForge"));
     let hw = CreateWindowExW(WS_EX_APPWINDOW, cls.as_ptr(), title.as_ptr(), WS_POPUP | WS_MINIMIZEBOX | WS_SYSMENU,
         wa.left + (wa.right - wa.left - w) / 2, wa.top + (wa.bottom - wa.top - h) / 2, w, h,
         null_mut(), null_mut(), GetModuleHandleW(null()), null());
@@ -72,7 +72,7 @@ pub unsafe fn open(_main: HWND) {
     ss(|s| *s = St { hwnd: hw as isize, scale: sc, ..Default::default() });
     restyle(hw);
     ShowWindow(hw, SW_SHOW);
-    winrust_common::fg::force(hw);
+    winforge_common::fg::force(hw);
     load(hw);
 }
 
@@ -83,14 +83,14 @@ unsafe fn restyle(h: HWND) {
     DwmSetWindowAttribute(h, 33, &round as *const _ as _, 4);
     DwmSetWindowAttribute(h, 20, &dark as *const _ as _, 4);
     DwmSetWindowAttribute(h, 34, &border as *const _ as _, 4);
-    winrust_common::icons::apply(h, 1);
-    winrust_common::rtl::apply(h as isize);
+    winforge_common::icons::apply(h, 1);
+    winforge_common::rtl::apply(h as isize);
     // fonts are created on demand in draw_text and cached by (size, weight); a style change drops the cache
     for old in ss(|s| std::mem::take(&mut s.fonts)) { DeleteObject(old.1 as _); }
 }
 
 unsafe extern "system" fn proc_(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
-    if m == winrust_common::style::msg() { restyle(h); InvalidateRect(h, null(), 0); return 0; }
+    if m == winforge_common::style::msg() { restyle(h); InvalidateRect(h, null(), 0); return 0; }
     let pos = || ((lp & 0xffff) as i16 as i32, ((lp >> 16) & 0xffff) as i16 as i32);
     match m {
         WM_NCHITTEST => {
@@ -116,10 +116,10 @@ unsafe extern "system" fn proc_(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LRES
             InvalidateRect(h, null(), 0);
             0
         }
-        winrust_common::touch::WM_GESTURENOTIFY => { winrust_common::touch::allow_vertical_pan(h); DefWindowProcW(h, m, wp, lp) }
-        winrust_common::touch::WM_GESTURE => {
+        winforge_common::touch::WM_GESTURENOTIFY => { winforge_common::touch::allow_vertical_pan(h); DefWindowProcW(h, m, wp, lp) }
+        winforge_common::touch::WM_GESTURE => {
             let dpi = (ss(|s| s.scale) * 96.0).round() as u32;
-            if let Some(dy) = winrust_common::touch::vertical_pan_logical(h, lp, dpi) {
+            if let Some(dy) = winforge_common::touch::vertical_pan_logical(h, lp, dpi) {
                 if dy != 0 {
                     let n = shown().len();
                     ss(|s| s.scroll = s.scroll.saturating_add(dy).clamp(0, max_scroll(n)));
@@ -223,7 +223,7 @@ unsafe fn load(h: HWND) {
     InvalidateRect(h, null(), 0);
     let hw = h as isize;
     std::thread::spawn(move || {
-        let l = winrust_common::mods::store_apps_catalog();
+        let l = winforge_common::mods::store_apps_catalog();
         unsafe { PostMessageW(hw as HWND, WM_APPS_DATA, 0, Box::into_raw(Box::new(l)) as isize) };
     });
 }
@@ -258,10 +258,10 @@ unsafe fn click(h: HWND, hit: Option<Hit>) {
             }
         }
         Some(Hit::Report) => {
-            let version = winrust_common::install::installed_version().unwrap_or_else(|| "unknown".to_string());
-            let body = store::issue_tool_body("Bug", "", &version, winrust_common::windows_build(), None);
-            let title = t!("Проблема из магазина приложений WinRust", "Issue from WinRust app store", ar: "مشكلة من متجر تطبيقات WinRust", ja: "WinRust アプリストアからの報告", pt: "Problema da loja de apps da WinRust", zh: "来自 WinRust 应用商店的问题", cs: "Problém z obchodu s aplikacemi WinRust", es: "Problema de la tienda de apps de WinRust", de: "Problem aus dem WinRust App-Store", fr: "Problème depuis la boutique d’applications WinRust", tr: "WinRust uygulama mağazasından sorun", tw: "來自 WinRust 應用程式商店的問題", ko: "WinRust 앱 스토어에서 보낸 문제", uk: "Проблема з магазину застосунків WinRust", pl: "Zgłoszenie ze sklepu z aplikacjami WinRust");
-            let url = store::issue_url("HuhDept/WinRust", title, &body);
+            let version = winforge_common::install::installed_version().unwrap_or_else(|| "unknown".to_string());
+            let body = store::issue_tool_body("Bug", "", &version, winforge_common::windows_build(), None);
+            let title = t!("Проблема из магазина приложений WinForge", "Issue from WinForge app store", ar: "مشكلة من متجر تطبيقات WinForge", ja: "WinForge アプリストアからの報告", pt: "Problema da loja de apps da WinForge", zh: "来自 WinForge 应用商店的问题", cs: "Problém z obchodu s aplikacemi WinForge", es: "Problema de la tienda de apps de WinForge", de: "Problem aus dem WinForge App-Store", fr: "Problème depuis la boutique d’applications WinForge", tr: "WinForge uygulama mağazasından sorun", tw: "來自 WinForge 應用程式商店的問題", ko: "WinForge 앱 스토어에서 보낸 문제", uk: "Проблема з магазину застосунків WinForge", pl: "Zgłoszenie ze sklepu z aplikacjami WinForge");
+            let url = store::issue_url("enesdemirbasx/WinForge", title, &body);
             let _ = store::open_in_browser(&url);
         }
         _ => {}

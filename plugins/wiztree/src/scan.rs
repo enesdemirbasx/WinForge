@@ -1,6 +1,6 @@
 use crate::layout::{Tree, build};
 use std::sync::{Mutex, MutexGuard};
-use winrust_common::mft::{ScanIssue, scan_detailed};
+use winforge_common::mft::{ScanIssue, scan_detailed};
 
 pub(crate) type ScanResult = Result<(Tree, Vec<ScanIssue>), String>;
 

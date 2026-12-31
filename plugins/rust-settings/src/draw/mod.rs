@@ -9,7 +9,7 @@ pub(super) fn mix(a: u32, b: u32, t: f32) -> u32 {
     ch(0) | ch(8) << 8 | ch(16) << 16
 }
 
-pub(super) fn theme_for(p: &winrust_common::style::Pal, s: winrust_common::style::Style, custom_bg: Option<u32>, aurora_on: bool, card: u32) -> Theme {
+pub(super) fn theme_for(p: &winforge_common::style::Pal, s: winforge_common::style::Style, custom_bg: Option<u32>, aurora_on: bool, card: u32) -> Theme {
     let (glass, light, white) = (glass::use_aurora(s, aurora_on), s.light(), rgb(255, 255, 255));
     if !glass {
         let bg = glass::solid_base_color(p.bg, custom_bg);
@@ -24,7 +24,7 @@ pub(super) fn theme_for(p: &winrust_common::style::Pal, s: winrust_common::style
 }
 
 pub(super) fn theme() -> Theme {
-    use winrust_common::style as st;
+    use winforge_common::style as st;
     theme_for(st::pal(), st::style(), st::custom_colors().map(|c| c[0]), glass::aurora_enabled(), st::card())
 }
 
@@ -46,7 +46,7 @@ pub(super) unsafe fn text(dc: HDC, font: isize, s: &str, r: RECT, color: u32, fl
     unsafe {
         SelectObject(dc, font as _);
         SetBkMode(dc, TRANSPARENT as _);
-        winrust_common::dwrite::draw_text(dc, s, r, color, flags | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
+        winforge_common::dwrite::draw_text(dc, s, r, color, flags | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
     }
 }
 
@@ -64,7 +64,7 @@ pub(super) fn row_label(ink: &mut Ink, label: &str, hint: Option<&str>, r: RECT,
 pub(super) unsafe fn text_width(dc: HDC, font: isize, s: &str) -> i32 {
     unsafe {
         SelectObject(dc, font as _);
-        winrust_common::dwrite::measure_text(dc, s, 0, DT_SINGLELINE | DT_NOPREFIX).0
+        winforge_common::dwrite::measure_text(dc, s, 0, DT_SINGLELINE | DT_NOPREFIX).0
     }
 }
 
@@ -140,15 +140,15 @@ pub(super) fn refresh_fonts() {
     thread_local! {
         static LAST_FACE: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
     }
-    let mono = winrust_common::style::style().mono();
-    let face = winrust_common::style::ui_face();
+    let mono = winforge_common::style::style().mono();
+    let face = winforge_common::style::ui_face();
     APP.with_borrow_mut(|a| {
         let same_face = LAST_FACE.with_borrow(|f| f.as_str() == face);
         if a.fonts[0] != 0 && a.mono == mono && same_face {
             return;
         }
         let font = |h: f32, w: i32, face: &str| unsafe { CreateFontW(-((h * a.dpi as f32 / 96.0).round() as i32), 0, 0, 0, w, 0, 0, 0, 1, 0, 0, 5, 0, wide(face).as_ptr()) as isize };
-        let icons = winrust_common::style::icon_face();
+        let icons = winforge_common::style::icon_face();
         let new = [font(14.5, 400, face), font(25.0, 600, face), font(16.0, 400, icons), font(12.0, 400, face), font(14.5, 600, face), font(13.0, 400, icons), font(10.0, 400, icons)];
         for f in a.fonts.into_iter().filter(|&f| f != 0) {
             unsafe { DeleteObject(f as _) };
@@ -206,7 +206,7 @@ mod tests {
 
     #[test]
     fn theme_switches_between_aurora_and_solid_background() {
-        use winrust_common::style::{ALL, PALS, Style};
+        use winforge_common::style::{ALL, PALS, Style};
         let pal = |s: Style| &PALS[ALL.iter().position(|&v| v == s).unwrap()];
         let norm = pal(Style::Normal);
         let card_dark = mix(norm.bg, norm.text, 0.06);

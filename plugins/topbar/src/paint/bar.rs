@@ -37,7 +37,7 @@ pub(crate) unsafe fn paint(hwnd: HWND) {
         BitBlt(dc, 0, 0, cr.right, h, bg_layer(wdc, cr), 0, 0, SRCCOPY);
         if per_pixel { BG_SNAP.with(|s| background(bits, cr.right, h, &mut s.borrow_mut())); }
     }
-    let _pm = winrust_common::dwrite::premultiplied_scope(!style().glass() && alpha < 255);
+    let _pm = winforge_common::dwrite::premultiplied_scope(!style().glass() && alpha < 255);
     SetBkMode(dc, TRANSPARENT as i32);
     let [f_txt, f_small, f_glyph, f_bold] = bar_fonts();
     let of = SelectObject(dc, f_txt);
@@ -57,7 +57,7 @@ pub(crate) unsafe fn paint(hwnd: HWND) {
         mac::follow_width(hwnd);
         break 'horiz;
     }
-    winrust_common::dwrite::begin_text_frame(dc, cr.right, h); // the dock and the vertical bar see to their own
+    winforge_common::dwrite::begin_text_frame(dc, cr.right, h); // the dock and the vertical bar see to their own
     let l = layout(cr.right);
     let fg = GetForegroundWindow();
     let inset = bar_btn_inset();
@@ -89,7 +89,7 @@ pub(crate) unsafe fn paint(hwnd: HWND) {
         for i in (0..n).filter(|&i| Some(i) != last).chain(last) {
             let b = &btns[i];
             let lifted = dragging.as_ref().is_some_and(|(d, _)| keys[i].as_ref() == Some(d));
-            if lifted { winrust_common::dwrite::flush_text_frame(); }
+            if lifted { winforge_common::dwrite::flush_text_frame(); }
             let x = if lifted {
                 let x = dragging.as_ref().map_or(0, |d| d.1).clamp(l.x0, (l.apps.0 - l.bw).max(l.x0));
                 SLIDE.with_borrow_mut(|v| if let Some(e) = v.iter_mut().find(|(k, _)| Some(k) == keys[i].as_ref()) { e.1 = x as f32 }); // dropping glides from here
@@ -261,7 +261,7 @@ pub(crate) unsafe fn paint(hwnd: HWND) {
         let (hw, hx) = (sc(1).max(1), sd.left - sc(1).max(1));
         fill(dc, RECT { left: hx, top, right: hx + hw, bottom: bot }, mix(p.bg, p.line, 0.6 + 0.4 * t), 0);
     }
-    winrust_common::dwrite::finish_text_frame();
+    winforge_common::dwrite::finish_text_frame();
     }
 
     if style().glass() {
@@ -273,13 +273,13 @@ pub(crate) unsafe fn paint(hwnd: HWND) {
     }
     SelectObject(dc, of);
     if BUSY.get() {
-        winrust_common::frames::next(hwnd, 4); // next animation frame
+        winforge_common::frames::next(hwnd, 4); // next animation frame
     } else {
         KillTimer(hwnd, 4);
     }
     // the charging icon pulses: a repaint per step, only while charging, visible, and animations are on
     let (pct, ac) = BAT.get();
-    if battery_moves(pct, ac) && winrust_common::motion::enabled() && IsWindowVisible(hwnd) != 0 && !FULLSCREEN.load(Relaxed) {
+    if battery_moves(pct, ac) && winforge_common::motion::enabled() && IsWindowVisible(hwnd) != 0 && !FULLSCREEN.load(Relaxed) {
         SetTimer(hwnd, 9, CHARGE_STEP_MS as u32, None);
     } else { KillTimer(hwnd, 9); }
     EndPaint(hwnd, &ps);

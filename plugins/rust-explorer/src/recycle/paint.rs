@@ -5,7 +5,7 @@ use super::*;
 use crate::{icon_of, name_key, put, size_text, sort_by};
 use windows_sys::Win32::Graphics::Gdi::*;
 use windows_sys::Win32::UI::{Controls::*, Input::KeyboardAndMouse::GetFocus, Shell::{SHGSI_ICON, SHGSI_LARGEICON, SHGetStockIconInfo, SHSTOCKICONINFO, SIID_RECYCLER, SIID_RECYCLERFULL}, WindowsAndMessaging::*};
-use winrust_common::{style::mix, t, tf};
+use winforge_common::{style::mix, t, tf};
 
 /// Orders the items by the sorted column: 0 name, 1 original folder, 2 date deleted, 3 size.
 pub(super) fn sort(v: &mut [Item], col: usize, asc: bool) {
@@ -33,7 +33,7 @@ pub(super) fn title() -> &'static str { t!("Корзина", "Recycle Bin", ar: 
 
 pub(super) fn fonts() -> [HFONT; 4] {
     if FONTS.get()[0] == 0 {
-        FONTS.set([crate::ui::font(22, 600, crate::ui::ui_face()), crate::ui::font(14, 500, crate::ui::ui_face()), crate::ui::font(13, 400, crate::ui::ui_face()), crate::ui::font(14, 400, winrust_common::style::icon_face())]);
+        FONTS.set([crate::ui::font(22, 600, crate::ui::ui_face()), crate::ui::font(14, 500, crate::ui::ui_face()), crate::ui::font(13, 400, crate::ui::ui_face()), crate::ui::font(14, 400, winforge_common::style::icon_face())]);
     }
     FONTS.get().map(|f| f as HFONT)
 }
@@ -120,12 +120,12 @@ pub(super) unsafe fn paint(h: HWND) {
     let wdc = BeginPaint(h, &mut ps);
     let mut cr: RECT = std::mem::zeroed();
     GetClientRect(h, &mut cr);
-    thread_local!(static FRAME: winrust_common::backbuf::BackBuffer = const { winrust_common::backbuf::BackBuffer::new() });
+    thread_local!(static FRAME: winforge_common::backbuf::BackBuffer = const { winforge_common::backbuf::BackBuffer::new() });
     let dc = FRAME.with(|f| f.get(wdc, cr.right, cr.bottom));
     if dc.is_null() { EndPaint(h, &ps); return; }
     let pal = crate::ui::pal();
     crate::ui::fill_rect_solid(dc, &cr, pal.bg);
-    winrust_common::style::backdrop(dc, cr, crate::ui::sc(100) as f32 / 100.0);
+    winforge_common::style::backdrop(dc, cr, crate::ui::sc(100) as f32 / 100.0);
     SetBkMode(dc, TRANSPARENT as i32);
     let [f_title, f_body, f_small, f_glyph] = fonts();
     // the bin's own icon, full or empty, on a soft tile
@@ -166,7 +166,7 @@ pub(super) unsafe fn paint(h: HWND) {
         let (en, hot) = (enabled(id), HOT.get() == id);
         let (bg, fg) = match id {
             _ if !en => (mix(pal.bg, pal.text, 0.04), crate::ui::off()),
-            RESTORE => (if hot { mix(pal.accent, 0xFF_FFFF, 0.12) } else { pal.accent }, winrust_common::style::on_accent()),
+            RESTORE => (if hot { mix(pal.accent, 0xFF_FFFF, 0.12) } else { pal.accent }, winforge_common::style::on_accent()),
             _ => (mix(pal.bg, pal.text, if hot { 0.13 } else { 0.08 }), pal.text),
         };
         crate::ui::fill(dc, r, bg, crate::ui::sc(10));
@@ -200,7 +200,7 @@ pub(super) unsafe fn draw(lp: LPARAM) -> LRESULT {
                 crate::ui::text(dc, &progress_text(), rc(0, mid - crate::ui::sc(10), cr.right, mid + crate::ui::sc(14)), pal.dim, DT_CENTER);
                 SelectObject(dc, of);
             } else if count() == 0 {
-                let big = crate::ui::kept_font(44, 400, winrust_common::style::icon_face()) as HFONT;
+                let big = crate::ui::kept_font(44, 400, winforge_common::style::icon_face()) as HFONT;
                 SetBkMode(dc, TRANSPARENT as i32);
                 let mid = cr.bottom / 3;
                 let of = SelectObject(dc, big as _);

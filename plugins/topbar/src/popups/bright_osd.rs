@@ -98,7 +98,7 @@ fn send_poll() -> bool {
         let (tx, rx) = sync_channel::<()>(1);
         let started = crate::shared::spawn(move || {
             while rx.recv().is_ok() {
-                let (wp, lp) = encode_sample(winrust_common::brightness::panel_with_power());
+                let (wp, lp) = encode_sample(winforge_common::brightness::panel_with_power());
                 let bar = BAR.load(Relaxed) as HWND;
                 if !bar.is_null() {
                     unsafe { PostMessageW(bar, BRIGHTNESS_READ, wp, lp) };

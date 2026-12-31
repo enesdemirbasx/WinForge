@@ -142,7 +142,7 @@ fn run_dialog() {
     });
 }
 
-/// Win+R and the Start menu's "Run": rs-launcher's own Run mode when it runs (history, folder completion, the WinRust
+/// Win+R and the Start menu's "Run": rs-launcher's own Run mode when it runs (history, folder completion, the WinForge
 /// look), else the Windows box.
 pub(crate) unsafe fn run_box() {
     let h = launcher_hwnd();

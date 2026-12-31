@@ -5,7 +5,7 @@ Kaynak: `docs/agents/architecture.md`, `docs/agents/build-and-test.md`, `Cargo.t
 ## 1. Genel yapı
 
 ```
-WinRust.exe (= plugin-launcher.exe, yönetici)
+WinForge.exe (= plugin-launcher.exe, yönetici)
  ├─ src/main.rs        PLUGINS tablosu (12 girdi) + paylaşılan durum
  ├─ src/cli.rs         komut satırı: list, install, update, uninstall, rollback, try, autoupdate…
  ├─ src/ui/            pencere: bileşen masası (desk.rs, layout.rs, wintools_state.rs)
@@ -17,7 +17,7 @@ WinRust.exe (= plugin-launcher.exe, yönetici)
          │ (kurulumda Program Files altına yalnız yöneticinin erişebildiği geçici klasöre çıkarılır)
          ▼
  plugins/* (bağımsız exe'ler) ← dosya, named pipe, kayıt defteri, ortak crate
- common/  (winrust-common)   ← t! / tf! çeviri, stil, reg, svc, proc, MFT, shortcuts, launch, settings,
+ common/  (winforge-common)   ← t! / tf! çeviri, stil, reg, svc, proc, MFT, shortcuts, launch, settings,
                                dwrite, content, extract, mods, store, journal biçimi…
 ```
 
@@ -36,17 +36,17 @@ WinRust.exe (= plugin-launcher.exe, yönetici)
 | `rust-search` | `rs.exe`, `rs-launcher.exe` | NTFS MFT + USN journal, named pipe, Alt+Space başlatıcı, mod sistemi | Zamanlanmış görev (servis), WSearch devre dışı (switch ile korunabilir), SearchHost engeli, görev çubuğu arama kutusu |
 | `rtaskmgr-win32` | `Task manager.exe`, `rs-du.exe`, `debloat.exe` | Görev yöneticisi (7 sayfa, Speed profilleri), disk temizleyici | `taskmgr.exe` için IFEO Debugger; sistem dosyası değişmez |
 | `rust-settings` | `rust-settings.exe`, `rs-wallpaper.exe` | Ayarlar uygulaması (18 bölüm: Sistem, Görüntü, Ses, Ağ, Wi-Fi, Bluetooth, VPN, Proxy, Güç, Depolama, Uygulamalar, Güncelleme, Kişiselleştirme, Güvenlik, Gizlilik, Kısayollar, Hakkında; Sistem ve Gizlilik yeni eklenen iki sayfa) | Win+I ve `ms-settings:` adreslerini karşılar; canlı duvar kağıdı `wallpaper.txt` |
-| `rust-shortcuts` | `rust-shortcuts.exe` | Kısayol ayar arayüzü | `%APPDATA%\WinRust\shortcuts.txt` (ortak `common::shortcuts`) |
+| `rust-shortcuts` | `rust-shortcuts.exe` | Kısayol ayar arayüzü | `%APPDATA%\WinForge\shortcuts.txt` (ortak `common::shortcuts`) |
 | `wintools` | `wintools.exe` | Notepad, Hesap Makinesi, regedit, Olay Görüntüleyici, Aygıt Yöneticisi, Disk Yönetimi, Medya Oynatıcı, bildirimler | Kayıt defteri üzerinden sistem araçlarını değiştirme (dosya değiştirmez), bulk dışı |
 | `wiztree` | `wiztree.exe` | MFT tabanlı disk kullanım haritası | Başlat menüsü kısayolu, yönetici olarak çalışır |
 | `photoview` | `photoview.exe` | WIC fotoğraf görüntüleyici, EXIF döndürme | "Birlikte aç" kaydı (varsayılan yapmaz) |
-| `debloat` | `debloat.exe` | Telemetri, Copilot, Recall, reklam, Edge arka planı kapatma | Servis + ilke kayıtları; eski değerler `%ProgramData%\winrust-debloat\undo.txt`; bulk dışı |
+| `debloat` | `debloat.exe` | Telemetri, Copilot, Recall, reklam, Edge arka planı kapatma | Servis + ilke kayıtları; eski değerler `%ProgramData%\winforge-debloat\undo.txt`; bulk dışı |
 | `purge` | `purge.exe` | Hazır Store uygulamaları ve telemetri görevlerini kaldırma | **Geri alınamaz**, açık onay (`--ask`), bulk dışı |
 
 ## 3. Değişiklik günlüğü (journal) ve geri alma
 
 - `src/install/journal.rs` + `common/src/journal.rs`: her sistem değişikliğinden **önce** eski değer
-  `%ProgramFiles%\WinRust\journal\<plugin>.txt` dosyasına yazılır (`Journal::set_reg` ve benzerleri).
+  `%ProgramFiles%\WinForge\journal\<plugin>.txt` dosyasına yazılır (`Journal::set_reg` ve benzerleri).
 - `uninstall` bu dosyayı oynatarak özgün durumu geri yükler. İlk kurulum başarısız olursa anında geri alınır;
   güncellemede çalışan kopya bozulmaz.
 - Ölümcül olmayan sorunlar `soft(what, result)` ile uyarı sayısına ve `%ProgramData%\plugin-launcher\install.log`
@@ -57,8 +57,8 @@ WinRust.exe (= plugin-launcher.exe, yönetici)
 
 ## 4. Güncelleme
 
-- SYSTEM zamanlanmış görevi `WinRust-update` saatte bir `WinRust.exe autoupdate watch` çalıştırır (bir kontrol eder çıkar).
-- GitHub son sürümünün **imzalı** manifesti okunur (ed25519-dalek, `update-key.pub`, imzalama `tools/winrust-sign`).
+- SYSTEM zamanlanmış görevi `WinForge-update` saatte bir `WinForge.exe autoupdate watch` çalıştırır (bir kontrol eder çıkar).
+- GitHub son sürümünün **imzalı** manifesti okunur (ed25519-dalek, `update-key.pub`, imzalama `tools/winforge-sign`).
 - Yalnız değişen exe'ler indirilir; çalışan exe önce `<ad>.exe.old` olarak yeniden adlandırılır, sonra yenisi
   kopyalanır. `src/update/{manifest,swap,schedule,stage2,release_targets}.rs`.
 
@@ -66,18 +66,18 @@ WinRust.exe (= plugin-launcher.exe, yönetici)
 
 | Yol | İçerik |
 |---|---|
-| `%ProgramFiles%\WinRust\journal\` | Değişiklik günlüğü |
-| `%ProgramData%\WinRust\` | `style.txt`, `lang.txt`, `themes.txt` |
-| `%ProgramData%\WinRust\lang.txt` | Dil (15 dil: `Lang` enum'u `common/src/i18n.rs`) |
-| `%APPDATA%\WinRust\` | `wallpaper.txt`, `shortcuts.txt`, `search-exclude.txt` |
+| `%ProgramFiles%\WinForge\journal\` | Değişiklik günlüğü |
+| `%ProgramData%\WinForge\` | `style.txt`, `lang.txt`, `themes.txt` |
+| `%ProgramData%\WinForge\lang.txt` | Dil (15 dil: `Lang` enum'u `common/src/i18n.rs`) |
+| `%APPDATA%\WinForge\` | `wallpaper.txt`, `shortcuts.txt`, `search-exclude.txt` |
 | `%ProgramData%\plugin-launcher\install.log` | Kurulum günlüğü (UTF-8) |
-| `%LOCALAPPDATA%\WinRust\` | `<ad>-crash.log`, `vulkan-crash.txt` |
+| `%LOCALAPPDATA%\WinForge\` | `<ad>-crash.log`, `vulkan-crash.txt` |
 
 ## 6. Stiller ve diller
 
 - 13 görünüm (`common/src/style/mod.rs`): Normal, Terminal, Dock (Floating Dock), Tiling, White Road, Ruby,
   Sakura, Lagoon, Win98, Win7, Oxid (macOS Liquid Glass, `rust-glass`), ayrıca açık/koyu varyantlar.
-  `style()` programın kendi görünümü, `bar_style()` çubuğun görünümü; `WINRUST_STYLE=<ad>` tek süreçte önizleme.
+  `style()` programın kendi görünümü, `bar_style()` çubuğun görünümü; `WINFORGE_STYLE=<ad>` tek süreçte önizleme.
 - Stil değişimi pencere mesajıyla yayılır; programlar yeniden çizer.
 - **15 dil** (`common/src/i18n.rs` `Lang`): en, ru, ja, pt, zh, cs, es, de, fr, tr, zh-TW, ko, uk, ar, pl
   (Polonyaca `pl:` kolları bu oturumda 15. dil olarak eklendi; `__lang!(pl) => Lang::Pl`, `lang_of_langid`

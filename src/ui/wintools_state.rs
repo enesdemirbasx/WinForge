@@ -1,5 +1,5 @@
 //! Pure state transitions for per-app selection inside the `wintools` bundle (tested via `[[test]] ui-wintools-state`).
-use winrust_common::wintools::{WtSelection, WtTool};
+use winforge_common::wintools::{WtSelection, WtTool};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum WtAction {

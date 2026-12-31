@@ -60,6 +60,6 @@ pub(crate) fn lnk_target(cmd: &str) -> Option<(String, String)> {
     let raw = cmd.trim().trim_matches('"');
     if !raw.to_ascii_lowercase().ends_with(".lnk") { return None; }
     let bytes = std::fs::read(raw).ok()?;
-    Some((parse_lnk_target(&bytes)?, winrust_common::launch::shortcut_arguments(&bytes)))
+    Some((parse_lnk_target(&bytes)?, winforge_common::launch::shortcut_arguments(&bytes)))
 }
 

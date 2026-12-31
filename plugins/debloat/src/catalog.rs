@@ -1,4 +1,4 @@
-use winrust_common::t;
+use winforge_common::t;
 
 // (service, what it is for). A function, not a `const`: `t!` needs the language at run time.
 pub(crate) fn services() -> Vec<(&'static str, &'static str)> {
@@ -83,12 +83,12 @@ pub(crate) const UPD_TASKS: &[&str] = &[
     r"\ZoomUpdateTask",
 ];
 
-pub(crate) const WINGET_TASK: &str = r"\WinRust\Update apps";
+pub(crate) const WINGET_TASK: &str = r"\WinForge\Update apps";
 
 pub(crate) const DEF_PROCS: &[&str] = &["cargo.exe", "rustc.exe"];
 
-pub(crate) const HOSTS_BEGIN: &str = "# >>> WinRust DNS block >>>";
-pub(crate) const HOSTS_END: &str = "# <<< WinRust DNS block <<<";
+pub(crate) const HOSTS_BEGIN: &str = "# >>> WinForge DNS block >>>";
+pub(crate) const HOSTS_END: &str = "# <<< WinForge DNS block <<<";
 
 /// Ad and tracker hosts. No Microsoft domains: Defender reports hosts entries for them as SettingsModifier:Win32/HostsFileHijack.
 pub(crate) const BLOCK: &[&str] = &[
@@ -252,7 +252,7 @@ impl Cat {
     }
 
     pub(crate) fn tasks(self) -> &'static [&'static str] {
-        if self == Cat::ScheduledTasks { winrust_common::tweaks::TELEMETRY_TASKS } else { &[] }
+        if self == Cat::ScheduledTasks { winforge_common::tweaks::TELEMETRY_TASKS } else { &[] }
     }
 
     pub(crate) fn services(self) -> Vec<(&'static str, &'static str)> {
@@ -274,7 +274,7 @@ impl Cat {
     /// schtasks reports the trigger instance as the task name with ` Exp` appended (`...Appraiser Exp`).
     pub(crate) fn of_task(path: &str) -> Option<Cat> {
         let p = path.to_lowercase();
-        winrust_common::tweaks::TELEMETRY_TASKS.iter().any(|n| p.starts_with(&n.to_lowercase())).then_some(Cat::ScheduledTasks)
+        winforge_common::tweaks::TELEMETRY_TASKS.iter().any(|n| p.starts_with(&n.to_lowercase())).then_some(Cat::ScheduledTasks)
     }
 }
 

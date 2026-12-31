@@ -30,7 +30,7 @@ fn main() {
     let mut file = rest.first().map(std::path::PathBuf::from);
     // started by Windows in place of one of its own programs (IFEO): the first argument is that program
     let tool = if let Some(program) = redirect::program(&tool) {
-        let enabled = winrust_common::wintools::load_beside_exe();
+        let enabled = winforge_common::wintools::load_beside_exe();
         match redirect::route_with(&program, &rest_strings, enabled) {
             redirect::To::Tool(t, f) => {
                 file = f.map(Into::into);
@@ -47,7 +47,7 @@ fn main() {
     if let Some(i) = TOOLS.iter().position(|&t| t == tool) {
         gui::ICON.store(i + 1, std::sync::atomic::Ordering::Relaxed);
         // separate taskbar buttons, each with its own icon
-        unsafe { windows_sys::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID(gui::w(&format!("WinRust.{tool}")).as_ptr()) };
+        unsafe { windows_sys::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID(gui::w(&format!("WinForge.{tool}")).as_ptr()) };
     }
     theme::load();
     match tool.as_str() {
@@ -59,6 +59,6 @@ fn main() {
         "disks" => disks::run(),
         "player" => player::run(file),
         "notify" => notify::run(&rest_strings),
-        _ => gui::info(std::ptr::null_mut(), winrust_common::t!("wintools notepad | calc | regedit | events | devices | disks | player | notify <title> <text>", "wintools notepad | calc | regedit | events | devices | disks | player | notify <title> <text>", ar: "wintools notepad | calc | regedit | events | devices | disks | player | notify <title> <text>", tw: "用法：wintools notepad | calc | regedit | events | devices | disks | player | notify <標題> <內容>", uk: "wintools notepad | calc | regedit | events | devices | disks | player | notify <заголовок> <текст>", es: "wintools notepad | calc | regedit | events | devices | disks | player | notify <título> <texto>", pl: "wintools notepad | calc | regedit | events | devices | disks | player | notify <title> <text>")),
+        _ => gui::info(std::ptr::null_mut(), winforge_common::t!("wintools notepad | calc | regedit | events | devices | disks | player | notify <title> <text>", "wintools notepad | calc | regedit | events | devices | disks | player | notify <title> <text>", ar: "wintools notepad | calc | regedit | events | devices | disks | player | notify <title> <text>", tw: "用法：wintools notepad | calc | regedit | events | devices | disks | player | notify <標題> <內容>", uk: "wintools notepad | calc | regedit | events | devices | disks | player | notify <заголовок> <текст>", es: "wintools notepad | calc | regedit | events | devices | disks | player | notify <título> <texto>", pl: "wintools notepad | calc | regedit | events | devices | disks | player | notify <title> <text>")),
     }
 }

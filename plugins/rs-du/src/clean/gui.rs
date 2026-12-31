@@ -57,7 +57,7 @@ fn summary_text(items: &[Item], sel: &[bool]) -> String {
 fn note_text(i: &Item) -> String { format!("{}: {}", clip(&i.label, 60), i.note) }
 
 fn box_msg(owner: HWND, s: &str, flags: u32) -> i32 {
-    unsafe { MessageBoxW(owner, wide(s).as_ptr(), wide(t!("Очистка диска WinRust", "WinRust Disk Cleaner", ar: "منظّف القرص WinRust", ja: "WinRust ディスク クリーンアップ", pt: "Limpeza de disco WinRust", zh: "WinRust 磁盘清理", es: "Limpiador de disco WinRust", de: "WinRust Datenträgerbereinigung", fr: "Nettoyage de disque WinRust", tr: "WinRust Disk Temizleyici", tw: "WinRust 磁碟清理", uk: "Очищення диска WinRust", pl: "WinRust Czyszczenie dysku")).as_ptr(), flags) }
+    unsafe { MessageBoxW(owner, wide(s).as_ptr(), wide(t!("Очистка диска WinForge", "WinForge Disk Cleaner", ar: "منظّف القرص WinForge", ja: "WinForge ディスク クリーンアップ", pt: "Limpeza de disco WinForge", zh: "WinForge 磁盘清理", es: "Limpiador de disco WinForge", de: "WinForge Datenträgerbereinigung", fr: "Nettoyage de disque WinForge", tr: "WinForge Disk Temizleyici", tw: "WinForge 磁碟清理", uk: "Очищення диска WinForge", pl: "WinForge Czyszczenie dysku")).as_ptr(), flags) }
 }
 
 fn set(h: HWND, s: &str) { unsafe { SetWindowTextW(h, wide(s).as_ptr()) }; }
@@ -117,7 +117,7 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> 
 }
 
 /// Opens the cleaner window for `drive` and returns when it is closed. Items are built exactly as for `--clean`.
-pub fn open_gui(recs: &HashMap<u32, winrust_common::mft::Rec>, tot: &HashMap<u32, u64>, drive: char) {
+pub fn open_gui(recs: &HashMap<u32, winforge_common::mft::Rec>, tot: &HashMap<u32, u64>, drive: char) {
     let mut items = build_items(recs, tot, drive);
     filter_items(&mut items, drive);
     items.sort_by_key(|i| (i.risk as u8, Reverse(i.bytes)));
@@ -139,12 +139,12 @@ pub fn open_gui(recs: &HashMap<u32, winrust_common::mft::Rec>, tot: &HashMap<u32
         let max_h = GetSystemMetrics(SM_CYSCREEN) - px(80);
         let row = px(26).min(((max_h - fixed) / n.max(1)).max(px(18)));
         let (w, h) = (px(640), (fixed + row * n).min(max_h + px(30)));
-        let p = winrust_common::place::centered(w, h);
-        let title = wide(t!("Очистка диска WinRust", "WinRust Disk Cleaner", ar: "منظّف القرص WinRust", ja: "WinRust ディスク クリーンアップ", pt: "Limpeza de disco WinRust", zh: "WinRust 磁盘清理", es: "Limpiador de disco WinRust", de: "WinRust Datenträgerbereinigung", fr: "Nettoyage de disque WinRust", tr: "WinRust Disk Temizleyici", tw: "WinRust 磁碟清理", uk: "Очищення диска WinRust", pl: "WinRust Czyszczenie dysku"));
+        let p = winforge_common::place::centered(w, h);
+        let title = wide(t!("Очистка диска WinForge", "WinForge Disk Cleaner", ar: "منظّف القرص WinForge", ja: "WinForge ディスク クリーンアップ", pt: "Limpeza de disco WinForge", zh: "WinForge 磁盘清理", es: "Limpiador de disco WinForge", de: "WinForge Datenträgerbereinigung", fr: "Nettoyage de disque WinForge", tr: "WinForge Disk Temizleyici", tw: "WinForge 磁碟清理", uk: "Очищення диска WinForge", pl: "WinForge Czyszczenie dysku"));
         let hwnd = CreateWindowExW(WS_EX_APPWINDOW, cls.as_ptr(), title.as_ptr(), WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU, p.x, p.y, w, h, null_mut(), null_mut(), hinst, stp as _);
         if hwnd.is_null() { drop(Box::from_raw(stp)); return; }
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, stp as isize);
-        winrust_common::rtl::apply(hwnd as isize);
+        winforge_common::rtl::apply(hwnd as isize);
         let st = &mut *stp;
         let font = GetStockObject(DEFAULT_GUI_FONT);
         let add = |class: &str, text: &str, style: u32, x: i32, y: i32, cw: i32, ch: i32, id: usize| -> HWND {

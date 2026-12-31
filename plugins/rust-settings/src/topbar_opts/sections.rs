@@ -198,7 +198,7 @@ pub(super) fn choose(id: u8, i: usize) {
 
 pub(super) fn rows_for(view: super::cards::TopbarView) -> Vec<Row> {
     use super::cards::TopbarView as V;
-    use winrust_common::style as st;
+    use winforge_common::style as st;
     match view {
         V::Home => Vec::new(),
         V::Taskbar => look::topbar_core_rows(),

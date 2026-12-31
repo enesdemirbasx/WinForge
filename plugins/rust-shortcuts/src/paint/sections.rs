@@ -4,8 +4,8 @@ use windows_sys::Win32::{
     Foundation::RECT,
     Graphics::Gdi::*,
 };
-use winrust_common::shortcuts as sc;
-use winrust_common::style::mix;
+use winforge_common::shortcuts as sc;
+use winforge_common::style::mix;
 
 fn scale_p(dpi: i32, v: i32) -> i32 {
     (v as f64 * dpi as f64 / 96.0).round() as i32

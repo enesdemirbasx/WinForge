@@ -2,10 +2,10 @@ use crate::autostart::{exe_exists, expand_env, mark_session_value, session_value
 use crate::shell::log;
 use crate::{NO_WINDOW, quiet};
 use std::os::windows::process::CommandExt;
-use winrust_common::{reg, startup};
+use winforge_common::{reg, startup};
 
 pub(crate) const HKCU_RUN_ONCE: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\RunOnce";
-const SESSION_MARKER: &str = "WinRustRunOnceDone";
+const SESSION_MARKER: &str = "WinForgeRunOnceDone";
 
 /// A parsed `HKCU\...\RunOnce` value ready for execution.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -186,7 +186,7 @@ fn find_in_path(exe_name: &str) -> Option<String> {
 fn launch_target(target: &LaunchTarget) -> bool {
     match target {
         LaunchTarget::Exe { exe, args } | LaunchTarget::ResolvedExe { exe, args } => {
-            winrust_common::launch::new_instance(exe, args, "")
+            winforge_common::launch::new_instance(exe, args, "")
         }
         LaunchTarget::ShellCmd(cmd) => {
             quiet("cmd").raw_arg(format!("/d /c start \"\" {cmd}")).creation_flags(NO_WINDOW).spawn().is_ok()
@@ -262,7 +262,7 @@ mod tests {
             ("Mid!Bang*Star".into(), 1, utf16(r"C:\Setup\mid.exe")),
             ("Empty".into(), 1, utf16("   ")),
             ("Binary".into(), 3, vec![1, 2, 3, 4]),
-            ("Self".into(), 1, utf16(r#""C:\Program Files\WinRust\rs-shell.exe" --overlay"#)),
+            ("Self".into(), 1, utf16(r#""C:\Program Files\WinForge\rs-shell.exe" --overlay"#)),
             ("TopbarHelper".into(), 1, utf16(r#""C:\Program Files\topbar\reshell.exe""#)),
         ];
         let plan = plan_run_once(&vals);

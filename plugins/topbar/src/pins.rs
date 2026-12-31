@@ -58,7 +58,7 @@ pub(super) fn set_manager_unpinned(unpin: bool) -> bool {
 /// Puts the file manager on the unpinned list or takes it off. False when nothing was written: it is so already, or the
 /// list cannot be read (writing it would forget every other unpinned app).
 fn list_manager(file: &std::path::Path, unpin: bool) -> bool {
-    let Ok(text) = winrust_common::style::read_or_missing(file) else { return false };
+    let Ok(text) = winforge_common::style::read_or_missing(file) else { return false };
     if text.lines().any(|l| l == file_manager::UNPINNED) == unpin {
         return false;
     }
@@ -69,7 +69,7 @@ fn list_manager(file: &std::path::Path, unpin: bool) -> bool {
 
 /// Adds an app to the unpinned list, unless the list cannot be read: writing it would forget every other unpinned app.
 fn list_unpinned(file: &std::path::Path, key: &(String, String)) {
-    let Ok(mut t) = winrust_common::style::read_or_missing(file) else { return };
+    let Ok(mut t) = winforge_common::style::read_or_missing(file) else { return };
     t.push_str(&key_line(key));
     t.push('\n');
     let _ = std::fs::write(file, t);
@@ -236,7 +236,7 @@ pub(super) unsafe fn drop_files(hwnd: HWND, h: i32, files: Vec<String>) {
         AllowSetForegroundWindow(u32::MAX); // ASFW_ANY
         match dropopen::plan(&exe, manager) {
             dropopen::Plan::Open => {
-                winrust_common::launch::open_files_with(&exe, &args, &files);
+                winforge_common::launch::open_files_with(&exe, &args, &files);
             }
             dropopen::Plan::Folders => files.iter().filter(|f| std::path::Path::new(f).is_dir()).for_each(|f| activate::open(&wide(f))),
             dropopen::Plan::Nothing => {}
@@ -256,7 +256,7 @@ mod tests {
     #[test]
     fn a_dropped_shortcut_keeps_its_app_id() {
         use windows::{core::GUID, Win32::{Foundation::PROPERTYKEY, System::Com::StructuredStorage::PROPVARIANT, UI::Shell::PropertiesSystem::IPropertyStore}};
-        let dir = std::env::temp_dir().join(format!("winrust-pin-id-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("winforge-pin-id-{}", std::process::id()));
         std::fs::create_dir(&dir).unwrap();
         unsafe {
             CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok().unwrap();
@@ -283,7 +283,7 @@ mod tests {
 
     #[test]
     fn an_unpinned_list_that_cannot_be_read_is_not_replaced() {
-        let f = std::env::temp_dir().join(format!("winrust-unpinned-{}.txt", std::process::id()));
+        let f = std::env::temp_dir().join(format!("winforge-unpinned-{}.txt", std::process::id()));
         let _ = std::fs::remove_file(&f);
         let app = (r"c:\apps\a.exe".to_string(), String::new());
         list_unpinned(&f, &app);

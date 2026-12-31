@@ -1,7 +1,7 @@
 //! rust-settings: the desktop background's picture, on every display or on one of them.
 use super::*;
 use std::{path::{Path, PathBuf}, sync::atomic::{AtomicUsize, Ordering::Relaxed}, time::SystemTime};
-use winrust_common::{live_wallpaper::{self, Live, displays}, wallpaper};
+use winforge_common::{live_wallpaper::{self, Live, displays}, wallpaper};
 
 static SCREEN: AtomicUsize = AtomicUsize::new(0); // the nth display, 0 = all of them; a download sets its picture from a thread
 

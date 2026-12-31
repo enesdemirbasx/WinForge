@@ -1,6 +1,6 @@
-//! Exercise the production language cache for Arabic without writing the user's WinRust settings.
+//! Exercise the production language cache for Arabic without writing the user's WinForge settings.
 use std::{env, fs, path::PathBuf, process::Command, time::{SystemTime, UNIX_EPOCH}};
-use winrust_common::{Lang, lang, reload_lang, shortcuts::Action, tables};
+use winforge_common::{Lang, lang, reload_lang, shortcuts::Action, tables};
 
 struct TempDir(PathBuf);
 impl Drop for TempDir {
@@ -10,13 +10,13 @@ impl Drop for TempDir {
 #[test]
 fn language_switch_activates_arabic() {
     let nanos = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_nanos();
-    let root = TempDir(env::temp_dir().join(format!("winrust-ar-{}-{nanos}", std::process::id())));
+    let root = TempDir(env::temp_dir().join(format!("winforge-ar-{}-{nanos}", std::process::id())));
     let _ = fs::remove_dir_all(&root.0);
-    fs::create_dir_all(root.0.join("WinRust")).unwrap();
+    fs::create_dir_all(root.0.join("WinForge")).unwrap();
     let status = Command::new(env::current_exe().unwrap())
         .args(["--ignored", "--exact", "isolated_switch"])
         .env("ProgramData", &root.0)
-        .env("WINRUST_TEST_ROOT", &root.0)
+        .env("WINFORGE_TEST_ROOT", &root.0)
         .status().unwrap();
     assert!(status.success());
 }
@@ -24,7 +24,7 @@ fn language_switch_activates_arabic() {
 #[test]
 #[ignore = "run with an isolated ProgramData from the parent test"]
 fn isolated_switch() {
-    let root = std::path::PathBuf::from(env::var_os("WINRUST_TEST_ROOT").unwrap());
+    let root = std::path::PathBuf::from(env::var_os("WINFORGE_TEST_ROOT").unwrap());
     assert_eq!(Some(root.as_os_str()), env::var_os("ProgramData").as_deref());
     for (tag, want, label) in [
         ("en", Lang::En, "Open search"),
@@ -33,7 +33,7 @@ fn isolated_switch() {
         ("ar_SA", Lang::Ar, "فتح البحث"),
         ("invalid", Lang::En, "Open search"),
     ] {
-        fs::write(root.join("WinRust/lang.txt"), tag).unwrap();
+        fs::write(root.join("WinForge/lang.txt"), tag).unwrap();
         reload_lang();
         assert_eq!(lang(), want);
         assert_eq!(Action::SearchOpen.label(), label);
@@ -41,9 +41,9 @@ fn isolated_switch() {
         if want == Lang::Ar {
             assert_eq!(tables::extra("Text file", "Text file"), "ملف نصي");
             assert_eq!(tables::extra("Media file", "Media file"), "ملف وسائط");
-            assert_eq!(tables::extra("WinRust Notepad", "WinRust Notepad"), "مفكرة WinRust");
+            assert_eq!(tables::extra("WinForge Notepad", "WinForge Notepad"), "مفكرة WinForge");
             assert_eq!(tables::extra("File search", "File search"), "بحث الملفات");
-            assert_eq!(tables::start_name("WinRust Notepad"), "مفكرة WinRust");
+            assert_eq!(tables::start_name("WinForge Notepad"), "مفكرة WinForge");
         }
     }
 }

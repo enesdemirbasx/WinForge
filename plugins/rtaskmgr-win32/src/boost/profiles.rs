@@ -38,7 +38,7 @@ pub(super) const WORK_PROCS: &[ProcSpec] = &[
 ];
 
 fn profile_file() -> PathBuf {
-    program_data().join(r"WinRust\profile.txt")
+    program_data().join(r"WinForge\profile.txt")
 }
 
 /// Файл профиля: первая строка game/work, дальше `svc|<имя>` (остановлено нами) и `run|<команда>` (закрыто нами).
@@ -189,7 +189,7 @@ fn launch_app(donors: &[u32], cmd: &str) -> bool {
         return true;
     }
     // без донора: программа запускается с обычными правами, но без аргументов
-    cmd.strip_prefix('"').and_then(|x| x.split('"').next()).is_some_and(winrust_common::launch::program)
+    cmd.strip_prefix('"').and_then(|x| x.split('"').next()).is_some_and(winforge_common::launch::program)
 }
 
 pub(super) fn profile_off_with(

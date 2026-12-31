@@ -7,7 +7,7 @@ use super::close_tests::{info, msg_box, save_file};
 use crate::{gui::*, richedit::*};
 use std::path::{Path, PathBuf};
 use windows_sys::Win32::{Graphics::Gdi::InvalidateRect, UI::Shell::SetWindowSubclass};
-use winrust_common::{t, tf};
+use winforge_common::{t, tf};
 
 pub(super) fn switch(i: usize) {
     CUR.set(i);

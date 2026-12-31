@@ -464,7 +464,7 @@
 
     #[test]
     fn mirrored_folder_populates_and_refreshes_its_sheet_from_disk() {
-        let base = std::env::temp_dir().join(format!("winrust-fence-mirror-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("winforge-fence-mirror-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
         fs::create_dir_all(base.join("子目录")).unwrap();
         fs::write(base.join("Beta.txt"), b"b").unwrap();
@@ -655,7 +655,7 @@
 
     #[test]
     fn sheet_sort_matches_desktop_rules_and_mirror_order_round_trips() {
-        let base = std::env::temp_dir().join(format!("winrust-fence-sort-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("winforge-fence-sort-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
         fs::create_dir_all(base.join("zeta_dir")).unwrap();
         fs::create_dir_all(base.join("alpha_dir")).unwrap();

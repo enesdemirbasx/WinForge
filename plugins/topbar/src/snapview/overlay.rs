@@ -42,7 +42,7 @@ pub(super) unsafe fn window() -> HWND {
         return p;
     }
     let _pm = Pmv2::enter();
-    let cls = wide("winrust_snap_preview");
+    let cls = wide("winforge_snap_preview");
     let wc = WNDCLASSW { style: CS_HREDRAW | CS_VREDRAW, lpfnWndProc: Some(proc_), hInstance: GetModuleHandleW(null()), lpszClassName: cls.as_ptr(), ..zeroed() };
     RegisterClassW(&wc); // fails harmlessly when already registered
     let p = CreateWindowExW(

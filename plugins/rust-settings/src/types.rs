@@ -119,12 +119,12 @@ pub(crate) enum Op {
     Hot,    // mobile hotspot on/off
     HotName, // asks for the hotspot's network name
     HotPass, // asks for the hotspot's password
-    UiLang, // the language of every WinRust program
-    Look(u8), Aurora, Terminal, // WinRust look settings (look.rs), the Aurora backdrop toggle (glass/back.rs), the WinRust look in Windows Terminal
+    UiLang, // the language of every WinForge program
+    Look(u8), Aurora, Terminal, // WinForge look settings (look.rs), the Aurora backdrop toggle (glass/back.rs), the WinForge look in Windows Terminal
     BarOpt(u8), // a %APPDATA% choice of topbar, see topbar_opts
     BarFlag(u8), // a %APPDATA% toggle of topbar, see topbar_opts
-    WinRustAutoUpdate, // turns WinRust's scheduled auto-update on/off
-    WinRustNotifyOnly, // switch between silent auto-install and notify-before-install
+    WinForgeAutoUpdate, // turns WinForge's scheduled auto-update on/off
+    WinForgeNotifyOnly, // switch between silent auto-install and notify-before-install
     PictureScreen, LiveScreen, // which display "Choose a picture…" and the video rows act on
     LiveVolume,
     LiveSpeed,
@@ -137,21 +137,21 @@ pub(crate) enum Op {
 }
 
 /// The languages the drop-down offers, in the order it shows them.
-pub(crate) const LANGS: [winrust_common::Lang; 3] = winrust_common::Lang::OFFERED;
+pub(crate) const LANGS: [winforge_common::Lang; 3] = winforge_common::Lang::OFFERED;
 
 #[derive(Clone)]
 pub(crate) enum Cmd {
     Vpn(ext::Vpn),
     CleanTemp,
     EmptyBin,
-    /// Check for a newer WinRust without admin rights (read-only).
-    WinRustUpdate,
-    /// Apply a detected WinRust update in-place inside Settings (asks UAC when clicked).
-    WinRustApply(String),
+    /// Check for a newer WinForge without admin rights (read-only).
+    WinForgeUpdate,
+    /// Apply a detected WinForge update in-place inside Settings (asks UAC when clicked).
+    WinForgeApply(String),
     /// Restart one stale updated component in-place from Settings.
-    WinRustRestart(&'static str),
+    WinForgeRestart(&'static str),
     /// Restart all stale updated components in-place from Settings.
-    WinRustRestartAll,
+    WinForgeRestartAll,
     /// The uninstall command and the program's icon (file, index).
     Uninstall(String, Option<(String, i32)>),
     BtPair(String),
@@ -241,7 +241,7 @@ pub(crate) enum Prompt {
     /// Custom DNS servers for the selected adapter (prefill text).
     Dns(String),
 }
-/// The colours of the shared WinRust style, derived once per paint.
+/// The colours of the shared WinForge style, derived once per paint.
 #[derive(Clone, Copy)]
 pub(crate) struct Theme {
     pub(crate) bg: u32,

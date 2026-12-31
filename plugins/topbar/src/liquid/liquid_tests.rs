@@ -58,7 +58,7 @@ fn a_frame_over_new_glass_is_blended_in() {
     forget(hwnd);
 }
 
-/// The pacer window drives a live glass fade to completion via `winrust_common::frames::next`.
+/// The pacer window drives a live glass fade to completion via `winforge_common::frames::next`.
 #[test]
 fn vblank_pacer_completes_a_fade_and_stops() {
     unsafe {

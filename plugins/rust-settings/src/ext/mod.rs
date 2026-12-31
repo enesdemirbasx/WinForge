@@ -140,13 +140,13 @@ mod tests {
         ] {
             assert_eq!(cmd(s), s);
         }
-        assert_eq!(removal_cmd("MsiExec.exe /IWinRust".into(), "WinRust"), "MsiExec.exe /IWinRust"); // not Windows Installer's own key
+        assert_eq!(removal_cmd("MsiExec.exe /IWinForge".into(), "WinForge"), "MsiExec.exe /IWinForge"); // not Windows Installer's own key
     }
 
     #[test]
     fn msi_product_codes_pack_like_windows_installer() {
         assert_eq!(packed_guid("{90120000-0030-0000-0000-0000000FF1CE}").as_deref(), Some("00002109030000000000000000F01FEC"));
-        assert_eq!(packed_guid("WinRust"), None);
+        assert_eq!(packed_guid("WinForge"), None);
         assert_eq!(packed_guid("{90120000-0030-0000-0000-0000000FF1C}"), None);
     }
 }

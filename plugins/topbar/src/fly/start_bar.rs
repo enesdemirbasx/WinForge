@@ -2,7 +2,7 @@
 //! rows, the other two by logical px; an open pinned group covers the list, so there is no bar then.
 
 use super::*;
-use winrust_common::scrollbar::{Bar, Press};
+use winforge_common::scrollbar::{Bar, Press};
 
 const STRIP_W: i32 = 14; // what takes the press, logical px
 

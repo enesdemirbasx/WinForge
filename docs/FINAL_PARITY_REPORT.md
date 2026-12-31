@@ -5,7 +5,7 @@ Bu rapor talimatın §21 kuralına uyar: **bütün özellikler test edilmeden bi
 otomatik testi geçen ama gerçek Windows'ta uçtan uca doğrulanmayan özellikler "kısmi" sayılır.
 
 Okuma kılavuzu:
-- **Orijinalde var mı?** = talimatın istediği özellik WinRust v0.9.0 kaynağında var mı (kaynak incelemesi).
+- **Orijinalde var mı?** = talimatın istediği özellik WinForge v0.9.0 kaynağında var mı (kaynak incelemesi).
 - **Yeni uygulama** = bu depodaki durum (değişiklik/eksik/derleme).
 - **Test** = bu oturumda yapılan doğrulama düzeyi: birim/entegrasyon ✅, gerçek Windows E2E ⬜, ölçüm ✅/⬜.
 - **Sonuç**: ✅ eşdeğer ve doğrulandı · 🟡 kaynakta var, otomatik test geçti, E2E yok · ⬜ eksik/ölçülmedi.
@@ -15,10 +15,10 @@ Okuma kılavuzu:
 | Özellik | Orijinalde var mı? | Yeni uygulama | Test | Sonuç |
 |---|---|---|---|---|
 | Kaynaktan derlenebilir (Rust stable, MSVC, Win32, workspace) | Evet | MSVC 1.101.0 `/stable-x86_64-pc-windows-msvc`; `scripts/build-all.ps1` `build-exit=0`; `plugin-launcher.exe` 49.667.584 B | `cargo clippy -D warnings` + testler: **3109 passed / 0 failed / 55 ignored** (57 `test result` satırı, `target/check-msvc.log`); release derleme | ✅ |
-| Tek yükleyici + bileşen seçimi + bağımlılık sırası (`plugin-launcher` / `WinRust.exe`) | Evet (`src/main.rs` PLUGINS 4 grup, `selection.rs`) | Değişmedi | `install-selection`, `cli-list`, `install-preview` birim ✅; VM E2E ⬜ | 🟡 |
+| Tek yükleyici + bileşen seçimi + bağımlılık sırası (`plugin-launcher` / `WinForge.exe`) | Evet (`src/main.rs` PLUGINS 4 grup, `selection.rs`) | Değişmedi | `install-selection`, `cli-list`, `install-preview` birim ✅; VM E2E ⬜ | 🟡 |
 | Journal / rollback / başarısız kurulumdan dönme | Evet (`src/install/journal*`, `rollback()`) | Değişmedi | `install-journal` (10), `common/src/journal.rs` (6), `update-swap` ✅; VM E2E ⬜ | 🟡 |
 | 15 dk "try" modu | Evet (`trial.rs`, `cli.rs try`) | Değişmedi | Birim testleri mevcut ✅; canlı süre testi ⬜ | 🟡 |
-| İmzalı manifest'li otomatik güncelleme (ed25519) | Evet (`src/update/`, `update-key.pub`, `winrust-sign`) | Değiştirilmedi; imzasız exe uyarısı açık | `update-manifest`, `update-swap`, `update-schedule`, `tests/update_engine.rs` ✅; gerçek sürüm güncellemesi VM ⬜ | 🟡 |
+| İmzalı manifest'li otomatik güncelleme (ed25519) | Evet (`src/update/`, `update-key.pub`, `winforge-sign`) | Değiştirilmedi; imzasız exe uyarısı açık | `update-manifest`, `update-swap`, `update-schedule`, `tests/update_engine.rs` ✅; gerçek sürüm güncellemesi VM ⬜ | 🟡 |
 | topbar / görev çubuğu / Start / tepsi / önizleme / çoklu monitör | Evet (`plugins/topbar`, `ReShell`) | Davranış değişmedi (Türkçe `tr:` metinleri eklendi; arayüz metinleri `common/src/tables.rs` + `t!` üzerinden 15 dilde) | topbar 1030+12+19 passed / 20 ignored ✅; görüntü/etkileşim ⬜ | 🟡 |
 | Ekran görüntüsü / kayıt (snip, OCR, bölge, Win+Shift+R) | Evet (topbar içinde) | Değiştirilmedi | Birim testleri ✅; canlı yakalama ⬜ (topbar çalıştırılmadı: görev çubuğunu gizler) | 🟡 |
 | rust-explorer: sekmeler, masaüstü, Fences (çitler), ZIP/7z/TAR/RAR, iptal edilebilir kopyalama | Evet (`plugins/rust-explorer`, `fences/` 21 dosya) | Değiştirilmedi | explorer **601 passed / 6 ignored** (arşiv testleri dahil); GUI kopyalama/arşiv hızı ⬜ | 🟡 |
@@ -27,7 +27,7 @@ Okuma kılavuzu:
 | rtaskmgr-win32: 7 sekme + 4 ek, Speed profilleri, `rs-du`, `debloat`, IFEO Debugger | Evet (`plugins/rtaskmgr-win32`) | Değiştirilmedi | 205 passed / 2 ignored ✅; canlı IFEO/VM ⬜; açılış 236 ms, WS 43,1 MB, boşta CPU 0,05 %1 çekirdek ✅ | 🟡 |
 | rust-settings: 18 bölüm | **Kısmen**: kodda 16 bölüm (talimat 18 istiyor) | **Sistem** ve **Gizlilik** sayfaları eklendi (`state.rs:52` `PAGE_KEYS` 18 bölüm; `SYSTEM_PAGE`/`PRIVACY_PAGE`/`ABOUT_PAGE`) | 238 passed / 7 ignored ✅; ekran görüntüsü `target/shots/settings-latest.png` ✅ | ✅ **18/18** |
 | Ek araçlar: wiztree, photoview, wintools, rust-shortcuts, mod mağazası, Wallpaper Engine, terminal teması, Spotify parçacığı/sözler | Evet (`plugins/*`, `common::store`, `mods/`) | Değiştirilmedi | wiztree 12, photoview 41, wintools 116, rust-shortcuts 10, view-bar-spotify 8, rusty-lyrics 42+2 ignored, rs-wallpaper 1 ✅ | 🟡 |
-| 13 tema / stil | **14 stil** kodda (`common/src/style/mod.rs:66 ALL: [Style; 14]`) | Değiştirilmedi | `winrust-common` stil testleri ✅; görsel kıyas sınırlı ⬜ | 🟡 (14/13, sayı uyuşmuyor) |
+| 13 tema / stil | **14 stil** kodda (`common/src/style/mod.rs:66 ALL: [Style; 14]`) | Değiştirilmedi | `winforge-common` stil testleri ✅; görsel kıyas sınırlı ⬜ | 🟡 (14/13, sayı uyuşmuyor) |
 | 15 dil, Türkçe eksiksiz, RTL, fallback | **14 dil** (`common/src/i18n.rs:9`), `pl` yok; **RTL aynalama yok** (`i18n.rs:24-25`) | 15 dil: `Lang::Pl` eklendi (`tables.rs` 165 anahtar, `shortcuts/catalog.rs` 87 kısayol, `rust-search` `KNOWN` 56 + `SETTINGS` 2, tüm literal `t!`/`tf!` çağrılarında `pl:` kolu; eksik anahtar İngilizceye düşer); RTL: `common/src/rtl.rs::apply` (`WS_EX_LAYOUTRTL`) tüm GUI pencerelerinde çağrılıyor (topbar D2D/BitBlt yüzeyi bilinçli hariç); Türkçe metinler 40+ `.rs` dosyasında tamamlandı (55 bilinçli atlama) | `python scripts/check-zh-tw.py` 0 hata ✅; `check.ps1` ✅; `pl` taraması 0 eksik ✅; `rtl.rs` birim testleri ✅; RTL özel çizim hizaları tümüyle gözden geçirilmedi 🟡 | ✅ **15/15 + RTL kısmi** |
 | Türkçe yerelleştirme (eksiksiz, imla) | Kısmi | `tr:` eklemeleri (ReShell, common, plugins/*, src/*); yanlış çeviriler düzeltildi | `check.ps1` ✅ (yeni parametreler tüm dillerde aynı anahtar) | ✅ (Türkçe kolu için) |
 | Görsel/etkileşimsel eşdeğerlik | — | Yer tutucu yok; 18 PNG `target/shots/` | Ekran görüntüsü kıyası 10 pencere (açık/koyu) + `settings-latest.png` dahil 18 PNG ✅; topbar/rs/wiztree/installer görüntüsü ve etkileşim ⬜ | 🟡 |
@@ -58,7 +58,7 @@ Okuma kılavuzu:
   `payload/` (release yenilendi).
 - `docs/KULLANIM.md` (yeni; Türkçe kullanım kılavuzu).
 - Yerel kayıtlar yapıldı (`work/w0-m0` dalı, `b2ee254` sonrası) ve kullanıcının GitHub deposuna gönderildi:
-  https://github.com/enesdemirbasx/WinRust (public, dal `work/w0-m0`; `origin` üst akış HuhDept/WinRust olarak kaldı).
+  https://github.com/enesdemirbasx/WinForge (public, dal `work/w0-m0`; `origin` üst akış HuhDept/WinRust olarak kaldı).
   İlk push sığ (shallow) klon nedeniyle reddedildi; `git fetch --unshallow origin` sonrası başarılı oldu.
 
 ## 3. Açık kalemler ve neden

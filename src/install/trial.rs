@@ -5,17 +5,17 @@ use crate::*;
 
 
 fn title() -> &'static str {
-    t!("WinRust: пробный режим", "WinRust trial", ar: "تجربة WinRust", ja: "WinRust: 試用", pt: "WinRust: teste", zh: "WinRust 试用", es: "Prueba de WinRust", de: "WinRust-Test", fr: "Essai WinRust", tr: "WinRust deneme sürümü", tw: "WinRust 試用", uk: "WinRust: пробний режим", pl: "Okres próbny WinRust")
+    t!("WinForge: пробный режим", "WinForge trial", ar: "تجربة WinForge", ja: "WinForge: 試用", pt: "WinForge: teste", zh: "WinForge 试用", es: "Prueba de WinForge", de: "WinForge-Test", fr: "Essai WinForge", tr: "WinForge deneme sürümü", tw: "WinForge 試用", uk: "WinForge: пробний режим", pl: "Okres próbny WinForge")
 }
 
 pub(crate) fn trial(minutes: u64) -> Result<String, String> {
-    if bar_dir().join("topbar.exe").is_file() || !winrust_common::proc::pids("topbar.exe").is_empty() {
+    if bar_dir().join("topbar.exe").is_file() || !winforge_common::proc::pids("topbar.exe").is_empty() {
         return Err(t!("topbar уже установлен: пробный режим не нужен", "topbar is already installed: no trial needed", ar: "topbar مثبّت بالفعل: لا حاجة إلى التجربة", ja: "topbar は既にインストール済みです: 試用は不要です", pt: "o topbar já está instalado: não precisa de teste", zh: "topbar 已安装：无需试用", es: "topbar ya está instalado: no hace falta la prueba", de: "topbar ist bereits installiert: Kein Test nötig", fr: "topbar est déjà installé : aucun essai n’est nécessaire", tr: "topbar zaten yüklü: denemeye gerek yok", tw: "topbar 已安裝：無須試用", uk: "topbar уже встановлено: пробний режим не потрібен", pl: "topbar jest już zainstalowany: okres próbny niepotrzebny").into());
     }
     // the folder of with_payload: under Program Files, so a user process cannot swap the exe while it runs
     with_payload(&["topbar.exe"], |d| {
         let bar = d.join("topbar.exe");
-        if !winrust_common::launch::program(&bar.to_string_lossy()) {
+        if !winforge_common::launch::program(&bar.to_string_lossy()) {
             return Err(t!("не удалось запустить topbar", "could not start topbar", ar: "تعذر بدء topbar", ja: "topbar を起動できませんでした", pt: "não foi possível iniciar o topbar", zh: "无法启动 topbar", es: "no se pudo iniciar topbar", de: "topbar konnte nicht gestartet werden", fr: "impossible de démarrer topbar", tr: "topbar başlatılamadı", tw: "無法啟動 topbar", uk: "не вдалося запустити topbar", pl: "nie udało się uruchomić topbar").into());
         }
         // a watcher of its own: if this process dies without ending the trial (a crash, Task Manager), it puts the taskbar back
@@ -35,11 +35,11 @@ pub(crate) fn trial(minutes: u64) -> Result<String, String> {
         }
         log(&format!("trial: {minutes} min"));
         let text = tf!(
-            "WinRust запущен на пробу на {minutes} мин: панель, «Пуск», быстрые настройки.\n\nНажмите ОК, чтобы закончить раньше. Потом панель закроется, а панель задач Windows вернётся.",
-            "WinRust is running as a trial for {minutes} min: the bar, Start, quick settings.\n\nPress OK to end it sooner. Then the bar closes and the Windows taskbar comes back.", ar: "يعمل WinRust تجريبيًا لمدة {minutes} دقيقة: الشريط، وابدأ، والإعدادات السريعة.\n\nاضغط موافق لإنهائه مبكرًا. عندها يُغلق الشريط ويعود شريط مهام Windows.",
-            ja: "WinRust を {minutes} 分間試用中です: バー、スタート、クイック設定。\n\n早く終えるには OK を押してください。その後バーが閉じ、Windows のタスクバーが戻ります。",
-            pt: "A WinRust está em teste por {minutes} min: a barra, o Iniciar, as configurações rápidas.\n\nPressione OK para terminar antes. Depois a barra fecha e a barra de tarefas do Windows volta.",
-            zh: "WinRust 正在试用 {minutes} 分钟：任务栏、开始菜单、快速设置。\n\n按“确定”可提前结束。之后 WinRust 任务栏会关闭，Windows 任务栏会恢复。", es: "WinRust se está ejecutando como prueba durante {minutes} min: la barra, Inicio y la configuración rápida.\n\nPulsa Aceptar para terminarla antes. Entonces la barra se cierra y vuelve la barra de tareas de Windows.", de: "WinRust läuft {minutes} Min. im Testmodus: Leiste, Start, Schnelleinstellungen.\n\nKlicken Sie auf OK, um früher zu beenden. Danach schließt sich die Leiste, und die Windows-Taskleiste kehrt zurück.", fr: "WinRust fonctionne en mode d’essai pendant {minutes} min : barre, menu Démarrer et paramètres rapides.\n\nAppuyez sur OK pour mettre fin à l’essai plus tôt. La barre se fermera et la barre des tâches Windows réapparaîtra.", tr: "WinRust {minutes} dakika deneme modunda çalışıyor: çubuk, Başlat ve hızlı ayarlar.\n\nDaha erken bitirmek için Tamam'a basın. Çubuk kapanınca Windows görev çubuğu geri gelecek.", tw: "WinRust 正在試用 {minutes} 分鐘：工作列、「開始」功能表與快速設定。\n\n按「確定」可提前結束。結束後 WinRust 工作列將會關閉，並還原原本的 Windows 工作列。", uk: "WinRust запущено у пробному режимі на {minutes} хв: панель, «Пуск», швидкі налаштування.\n\nНатисніть ОК, щоб завершити раніше. Потім панель закриється, а панель завдань Windows повернеться.", pl: "WinRust działa w trybie próbnym przez {minutes} min: pasek, Start, szybkie ustawienia.\n\nNaciśnij OK, aby zakończyć wcześniej. Wtedy pasek się zamyka i wraca pasek zadań Windows."
+            "WinForge запущен на пробу на {minutes} мин: панель, «Пуск», быстрые настройки.\n\nНажмите ОК, чтобы закончить раньше. Потом панель закроется, а панель задач Windows вернётся.",
+            "WinForge is running as a trial for {minutes} min: the bar, Start, quick settings.\n\nPress OK to end it sooner. Then the bar closes and the Windows taskbar comes back.", ar: "يعمل WinForge تجريبيًا لمدة {minutes} دقيقة: الشريط، وابدأ، والإعدادات السريعة.\n\nاضغط موافق لإنهائه مبكرًا. عندها يُغلق الشريط ويعود شريط مهام Windows.",
+            ja: "WinForge を {minutes} 分間試用中です: バー、スタート、クイック設定。\n\n早く終えるには OK を押してください。その後バーが閉じ、Windows のタスクバーが戻ります。",
+            pt: "A WinForge está em teste por {minutes} min: a barra, o Iniciar, as configurações rápidas.\n\nPressione OK para terminar antes. Depois a barra fecha e a barra de tarefas do Windows volta.",
+            zh: "WinForge 正在试用 {minutes} 分钟：任务栏、开始菜单、快速设置。\n\n按“确定”可提前结束。之后 WinForge 任务栏会关闭，Windows 任务栏会恢复。", es: "WinForge se está ejecutando como prueba durante {minutes} min: la barra, Inicio y la configuración rápida.\n\nPulsa Aceptar para terminarla antes. Entonces la barra se cierra y vuelve la barra de tareas de Windows.", de: "WinForge läuft {minutes} Min. im Testmodus: Leiste, Start, Schnelleinstellungen.\n\nKlicken Sie auf OK, um früher zu beenden. Danach schließt sich die Leiste, und die Windows-Taskleiste kehrt zurück.", fr: "WinForge fonctionne en mode d’essai pendant {minutes} min : barre, menu Démarrer et paramètres rapides.\n\nAppuyez sur OK pour mettre fin à l’essai plus tôt. La barre se fermera et la barre des tâches Windows réapparaîtra.", tr: "WinForge {minutes} dakika deneme modunda çalışıyor: çubuk, Başlat ve hızlı ayarlar.\n\nDaha erken bitirmek için Tamam'a basın. Çubuk kapanınca Windows görev çubuğu geri gelecek.", tw: "WinForge 正在試用 {minutes} 分鐘：工作列、「開始」功能表與快速設定。\n\n按「確定」可提前結束。結束後 WinForge 工作列將會關閉，並還原原本的 Windows 工作列。", uk: "WinForge запущено у пробному режимі на {minutes} хв: панель, «Пуск», швидкі налаштування.\n\nНатисніть ОК, щоб завершити раніше. Потім панель закриється, а панель завдань Windows повернеться.", pl: "WinForge działa w trybie próbnym przez {minutes} min: pasek, Start, szybkie ustawienia.\n\nNaciśnij OK, aby zakończyć wcześniej. Wtedy pasek się zamyka i wraca pasek zadań Windows."
         );
         wait_for_end(&text, minutes);
         // installed while the trial ran: that bar is the user's now, leave it and the taskbar alone
@@ -71,7 +71,7 @@ pub(crate) fn trial_watch(pid: &str, bar: &str) -> Result<String, String> {
         log("trial: watcher: topbar was installed meanwhile");
         return Ok(String::new());
     }
-    if winrust_common::proc::pids("topbar.exe").is_empty() {
+    if winforge_common::proc::pids("topbar.exe").is_empty() {
         return Ok(String::new()); // the trial ended by itself and put everything back
     }
     log("trial: the trial process died, putting the taskbar back");
@@ -109,7 +109,7 @@ fn wait_for_end(text: &str, minutes: u64) {
         let shown = Instant::now();
         let answer = unsafe { MessageBoxW(null_mut(), wide(body).as_ptr(), wide(title()).as_ptr(), buttons | MB_TOPMOST | MB_SETFOREGROUND) };
         // for #943: what closed the box, and was the bar still there
-        log(&format!("trial: box closed after {} s, answer {answer}, topbar running: {}", shown.elapsed().as_secs(), !winrust_common::proc::pids("topbar.exe").is_empty()));
+        log(&format!("trial: box closed after {} s, answer {answer}, topbar running: {}", shown.elapsed().as_secs(), !winforge_common::proc::pids("topbar.exe").is_empty()));
         answer
     };
     while Instant::now() < until {

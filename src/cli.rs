@@ -59,7 +59,7 @@ fn install_preview(args: Result<preview::PreviewArgs<'_>, preview::PreviewError>
     match writeln!(stdout, "{document}").and_then(|_| stdout.flush()) {
         Ok(()) => 0,
         Err(error) => {
-            eprintln!("{}", winrust_common::tf!("Could not write the install preview: {error}", "Could not write the install preview: {error}", ar: "تعذر كتابة معاينة التثبيت: {error}", tw: "無法輸出安裝預覽：{error}", uk: "Не вдалося записати попередній перегляд установлення: {error}", es: "No se pudo escribir la vista previa de instalación: {error}", tr: "Kurulum önizlemesi yazılamadı: {error}", pl: "Nie udało się zapisać podglądu instalacji: {error}"));
+            eprintln!("{}", winforge_common::tf!("Could not write the install preview: {error}", "Could not write the install preview: {error}", ar: "تعذر كتابة معاينة التثبيت: {error}", tw: "無法輸出安裝預覽：{error}", uk: "Не вдалося записати попередній перегляд установлення: {error}", es: "No se pudo escribir la vista previa de instalación: {error}", tr: "Kurulum önizlemesi yazılamadı: {error}", pl: "Nie udało się zapisać podglądu instalacji: {error}"));
             1
         }
     }
@@ -72,7 +72,7 @@ fn install_preview(args: Result<preview::PreviewArgs<'_>, preview::PreviewError>
 //   plugin-launcher uninstall <plugin>
 //   plugin-launcher rollback --yes
 //   plugin-launcher try [minutes]           (the bar for a while from a temporary folder, then everything as it was)
-//   plugin-launcher autoupdate               (what the WinRust-update task runs as SYSTEM: src/update)
+//   plugin-launcher autoupdate               (what the WinForge-update task runs as SYSTEM: src/update)
 // Exit code 0 = done, 1 = failed, 2 = bad arguments or --yes missing. Run it from an elevated terminal: the manifest
 // demands admin, and from a normal one Windows opens a separate elevated console whose output is lost.
 
@@ -97,7 +97,7 @@ pub(crate) fn cli(args: &[String]) -> i32 {
         Box::new(std::io::stdout())
     } else {
         unsafe { AttachConsole(ATTACH_PARENT_PROCESS) };
-        winrust_common::utf8_console();
+        winforge_common::utf8_console();
         fs::OpenOptions::new().write(true).open("CONOUT$").map_or_else(|_| Box::new(std::io::sink()) as Box<dyn Write>, |f| Box::new(f))
     };
     let mut say = |s: &str| {
@@ -263,8 +263,8 @@ pub(crate) fn cli(args: &[String]) -> i32 {
         ["autoupdate", "now"] => {
             let r = manual_check(|new| {
                 let old = current();
-                let prompt = tf!("Установить WinRust {new} вместо {old}? Локальные изменения будут заменены.", "Install WinRust {new} over {old}? This replaces local builds.", ar: "هل تريد تثبيت WinRust {new} فوق {old}؟ سيستبدل هذا الإصدارات المحلية.", tw: "要將 WinRust 從 {old} 更新到 {new} 嗎？更新會覆蓋目前的客製版本。", uk: "Установити WinRust {new} замість {old}? Локальні збірки буде замінено.", es: "¿Instalar WinRust {new} sobre {old}? Esto reemplaza las compilaciones locales.", tr: "WinRust {new} sürümü {old} sürümünün üzerine kurulsun mu? Yerel değişiklikler değiştirilir.", pl: "Zainstalować WinRust {new} zamiast {old}? To zastąpi lokalne kompilacje.");
-                unsafe { MessageBoxW(std::ptr::null_mut(), wide(&prompt).as_ptr(), wide("WinRust").as_ptr(), MB_YESNO | MB_DEFBUTTON2 | MB_ICONQUESTION) == IDYES }
+                let prompt = tf!("Установить WinForge {new} вместо {old}? Локальные изменения будут заменены.", "Install WinForge {new} over {old}? This replaces local builds.", ar: "هل تريد تثبيت WinForge {new} فوق {old}؟ سيستبدل هذا الإصدارات المحلية.", tw: "要將 WinForge 從 {old} 更新到 {new} 嗎？更新會覆蓋目前的客製版本。", uk: "Установити WinForge {new} замість {old}? Локальні збірки буде замінено.", es: "¿Instalar WinForge {new} sobre {old}? Esto reemplaza las compilaciones locales.", tr: "WinForge {new} sürümü {old} sürümünün üzerine kurulsun mu? Yerel değişiklikler değiştirilir.", pl: "Zainstalować WinForge {new} zamiast {old}? To zastąpi lokalne kompilacje.");
+                unsafe { MessageBoxW(std::ptr::null_mut(), wide(&prompt).as_ptr(), wide("WinForge").as_ptr(), MB_YESNO | MB_DEFBUTTON2 | MB_ICONQUESTION) == IDYES }
             });
             let text = match &r {
                 Ok(m) if m.is_empty() => t!("Всё актуально", "Up to date", ar: "محدّث", ja: "最新です", pt: "Atualizado", zh: "已是最新", es: "Al día", de: "Auf dem neuesten Stand", fr: "À jour", tr: "Güncel", tw: "已是最新版本", ko: "최신 상태입니다", uk: "Усе актуально", pl: "Aktualne").to_string(),
@@ -272,7 +272,7 @@ pub(crate) fn cli(args: &[String]) -> i32 {
             };
             let wide = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
             let icon = if r.is_ok() { MB_ICONINFORMATION } else { MB_ICONWARNING };
-            unsafe { MessageBoxW(std::ptr::null_mut(), wide(&text).as_ptr(), wide("WinRust").as_ptr(), icon) };
+            unsafe { MessageBoxW(std::ptr::null_mut(), wide(&text).as_ptr(), wide("WinForge").as_ptr(), icon) };
             r
         }
         ["autoupdate", "on"] => set_autoupdate(true),

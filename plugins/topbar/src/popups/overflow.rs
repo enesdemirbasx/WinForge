@@ -89,7 +89,7 @@ fn measure_fly(count: usize) -> (usize, i32, i32) {
         let dc = CreateCompatibleDC(null_mut());
         let f = hint_font(fly_px(12));
         let of = SelectObject(dc, f);
-        let (_, bh) = winrust_common::dwrite::measure_text(dc, fly_hint(count == 0), w - 2 * fly_px(10), DT_LEFT | DT_NOPREFIX | DT_WORDBREAK);
+        let (_, bh) = winforge_common::dwrite::measure_text(dc, fly_hint(count == 0), w - 2 * fly_px(10), DT_LEFT | DT_NOPREFIX | DT_WORDBREAK);
         SelectObject(dc, of);
         DeleteObject(f);
         DeleteDC(dc);
@@ -147,14 +147,14 @@ pub(crate) unsafe fn fly_toggle() {
     FHOT.set(-1);
     FLY_OVER.set((null_mut(), 0));
     let (x, y, fw, fh) = fly_layout(w, now_ms());
-    let animate = winrust_common::motion::enabled();
+    let animate = winforge_common::motion::enabled();
     SetLayeredWindowAttributes(w, 0, if animate { 0 } else { 255 }, LWA_ALPHA); // tf_step fades it in; opaque at once with animation effects off
     let slide = if animate { tf_slide(0.0) } else { 0 };
     SetWindowPos(w, HWND_TOPMOST, x, y + slide, fw, fh, SWP_SHOWWINDOW);
     crate::fullscreen::keep_bar_awake();
     InvalidateRect(BAR.load(Relaxed) as HWND, null(), 0); // the bar's chevron turns with it
     if animate {
-        winrust_common::frames::next(w, 1);
+        winforge_common::frames::next(w, 1);
     }
     force_fg(w); // Escape dismisses the panel while it has focus
 }
@@ -224,7 +224,7 @@ pub(super) unsafe fn tf_slide(e: f32) -> i32 {
 /// Opening progress 0..1 of the tray flyout, eased, and of its icon `n` (each one starts 25 ms after the previous).
 /// With Windows' animation effects off the flyout is there at once.
 pub(super) unsafe fn tf_progress(n: i32) -> f32 {
-    if !winrust_common::motion::enabled() {
+    if !winforge_common::motion::enabled() {
         return 1.0;
     }
     let age = now_ms().saturating_sub(TF_ANIM.get().0) as f32;

@@ -37,7 +37,7 @@ use catalog::{Cat, Group};
 use dns::set_allowed;
 use probe::{dns_allow_path, flush_dns, journal_path, read_allowlist, undo_path};
 use undo::{undo, undo_file};
-use winrust_common::{t, tf};
+use winforge_common::{t, tf};
 
 fn state_word(on: bool) -> &'static str {
     if on {
@@ -60,9 +60,9 @@ fn usage(msg: String) -> ! {
 }
 
 fn main() {
-    winrust_common::launch::trust_env();
-    winrust_common::utf8_console();
-    let args: Vec<String> = winrust_common::launch::args().skip(1).collect();
+    winforge_common::launch::trust_env();
+    winforge_common::utf8_console();
+    let args: Vec<String> = winforge_common::launch::args().skip(1).collect();
     let (mut names, mut flags, mut item, mut cat) = (vec![], vec![], None, None);
     let (mut allow, mut unallow) = (vec![], vec![]);
     let mut i = 0;
@@ -178,7 +178,7 @@ fn main() {
 mod tests {
     use crate::{apply::*, catalog::*, probe::*, undo::*};
     use std::{env, fs, io, path::Path};
-    use winrust_common::tweaks::{bg_regs, ntfs_regs, vbs_regs};
+    use winforge_common::tweaks::{bg_regs, ntfs_regs, vbs_regs};
 
     #[test]
     fn undo_treats_only_a_missing_journal_as_success() {
@@ -194,7 +194,7 @@ mod tests {
     #[test]
     fn undo_leaves_journal_intact_until_a_retry_succeeds() {
         let dir = env::temp_dir().join(format!(
-            "winrust-debloat-undo-{}-{}",
+            "winforge-debloat-undo-{}-{}",
             std::process::id(),
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos(),
         ));
@@ -284,7 +284,7 @@ mod tests {
         let nt = r"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion";
         assert!(matches!(reg_val(nt, "CurrentMajorVersionNumber"), Val::Dword(d) if d >= 10));
         assert_eq!(reg_val(nt, "ProductName"), Val::Other, "REG_SZ is not ours to overwrite");
-        assert_eq!(reg_val(nt, "no-such-value-winrust"), Val::Missing);
+        assert_eq!(reg_val(nt, "no-such-value-winforge"), Val::Missing);
         // the native start mode agrees with what sc.exe (the old way) reports, for every service debloat touches.
         // sc.exe translates the field name (START_TYPE is TIPO_INICIO on a Spanish Windows) but not the value
         // ("2   AUTO_START"), so the line is found by its value: a number, then the mode.
@@ -326,7 +326,7 @@ mod tests {
 
     #[test]
     fn undo_refuses_what_debloat_never_changes() {
-        for ours in ["svc|DiagTrack|auto", r"reg|HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-338388Value|-", r"task|\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser Exp", r"reg|HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection|AllowTelemetry|-", r"task|\Adobe Acrobat Update Task", r"newtask|\WinRust\Update apps"] {
+        for ours in ["svc|DiagTrack|auto", r"reg|HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-338388Value|-", r"task|\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser Exp", r"reg|HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection|AllowTelemetry|-", r"task|\Adobe Acrobat Update Task", r"newtask|\WinForge\Update apps"] {
             assert!(known(&parse_undo_line(ours).unwrap()), "{ours}");
         }
         for planted in ["svc|WinDefend|disabled", r"reg|HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System|EnableLUA|0", r"reg|HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-1Value|-", r"task|\Microsoft\x", r"newtask|\Microsoft\x"] {
@@ -336,7 +336,7 @@ mod tests {
 
     #[test]
     fn undo_accepts_a_service_that_is_gone() {
-        let gone = upd_services().into_iter().map(|s| s.0).find(|s| !winrust_common::svc::exists(s));
+        let gone = upd_services().into_iter().map(|s| s.0).find(|s| !winforge_common::svc::exists(s));
         if let Some(name) = gone {
             assert!(restore_entry(UndoEntry::Service { name, mode: "demand" }), "{name}");
         }
@@ -351,7 +351,7 @@ mod tests {
 
     #[test]
     fn hosts_keeps_bytes_that_are_not_utf8() {
-        let path = env::temp_dir().join(format!("winrust-hosts-{}", std::process::id()));
+        let path = env::temp_dir().join(format!("winforge-hosts-{}", std::process::id()));
         fs::write(&path, b"# \xcf\xf0\r\n").unwrap();
         write_hosts(&path, &read_hosts(&path).unwrap()).unwrap();
         assert_eq!(fs::read(&path).unwrap(), b"# \xcf\xf0\r\n");

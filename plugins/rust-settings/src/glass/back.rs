@@ -13,7 +13,7 @@ const NO_AURORA_FILE: &str = "settings-no-aurora.txt";
 static AURORA_CACHE: AtomicU8 = AtomicU8::new(u8::MAX); // 0 = off, 1 = on, MAX = unread
 
 fn settings_dir() -> Option<PathBuf> {
-    std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join("WinRust"))
+    std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join("WinForge"))
 }
 
 /// Parses `settings-no-aurora.txt`: `"1"` disables Aurora; absent or any other content keeps it enabled.
@@ -301,7 +301,7 @@ mod tests {
 
     #[test]
     fn aurora_preference_round_trips_in_temp_dir() {
-        let dir = std::env::temp_dir().join(format!("winrust-settings-aurora-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("winforge-settings-aurora-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         assert!(aurora_enabled_in(Some(&dir)), "missing file defaults to aurora ON");
         assert!(aurora_enabled_in(None));

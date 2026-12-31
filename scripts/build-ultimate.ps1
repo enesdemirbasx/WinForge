@@ -1,4 +1,4 @@
-# Builds WinRust Ultimate Installer.exe (M20): one self-contained exe with every plugin embedded as payload.
+# Builds WinForge Ultimate Installer.exe (M20): one self-contained exe with every plugin embedded as payload.
 #   powershell -ExecutionPolicy Bypass -File scripts\build-ultimate.ps1
 # The launcher is the installer, the component manager and the updater; the name of the shipped file is this one.
 # There is no code signing certificate: the file is reported as unsigned and never shown as signed.
@@ -9,7 +9,7 @@ $src = Join-Path $root 'target\release\plugin-launcher.exe'
 if (-not (Test-Path -LiteralPath $src -PathType Leaf)) { throw "Launcher build output not found: $src" }
 $outDir = Join-Path $root 'dist'
 New-Item -ItemType Directory -Force $outDir | Out-Null
-$out = Join-Path $outDir 'WinRust Ultimate Installer.exe'
+$out = Join-Path $outDir 'WinForge Ultimate Installer.exe'
 Copy-Item -LiteralPath $src -Destination $out -Force
 $sha = (Get-FileHash -LiteralPath $out -Algorithm SHA256).Hash.ToLower()
 $size = [math]::Round((Get-Item -LiteralPath $out).Length / 1MB, 1)

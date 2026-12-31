@@ -1,4 +1,4 @@
-//! Windows Terminal in the WinRust look: a JSON fragment (a "WinRust" profile and a colour scheme for it, cmd and
+//! Windows Terminal in the WinForge look: a JSON fragment (a "WinForge" profile and a colour scheme for it, cmd and
 //! Windows PowerShell) under %LOCALAPPDATA%, so the user's settings.json is never touched.
 //! cmd greets with `fetch` (the logo beside a system summary) through its AutoRun value, however it was opened.
 use crate::style::{self, Pal};
@@ -9,7 +9,7 @@ const POWERSHELL: &str = "{61c54bbd-c2c6-5271-96e7-009a87ff44bf}";
 
 fn dir() -> Option<PathBuf> {
     let local = std::env::var_os("LOCALAPPDATA").filter(|v| !v.is_empty())?;
-    Some(PathBuf::from(local).join(r"Microsoft\Windows Terminal\Fragments\WinRust"))
+    Some(PathBuf::from(local).join(r"Microsoft\Windows Terminal\Fragments\WinForge"))
 }
 
 pub fn enabled() -> bool {
@@ -21,12 +21,12 @@ const AUTORUN: &str = r"HKCU\Software\Microsoft\Command Processor";
 /// Our part of cmd's AutoRun. Once per process tree (the variable is inherited, so scripts stay quiet), and nothing
 /// if the exe is gone. `fetch` writes to the console itself, so redirected output of `cmd /c` stays clean.
 fn greeting(exe: &str) -> String {
-    format!(r#"(if not defined WINRUST_FETCH if exist "{exe}" (set WINRUST_FETCH=1&start /b /wait "" "{exe}" --fetch))"#)
+    format!(r#"(if not defined WINFORGE_FETCH if exist "{exe}" (set WINFORGE_FETCH=1&start /b /wait "" "{exe}" --fetch))"#)
 }
 
 /// `old` AutoRun without our part, the user's own commands kept.
 fn without_greeting(old: &str) -> String {
-    let Some(start) = old.find("(if not defined WINRUST_FETCH ") else { return old.into() };
+    let Some(start) = old.find("(if not defined WINFORGE_FETCH ") else { return old.into() };
     let end = old[start..].find("--fetch))").map_or(old.len(), |i| start + i + "--fetch))".len());
     let (head, tail) = (old[..start].trim_end_matches('&'), old[end..].trim_start_matches('&'));
     let join = if head.is_empty() || tail.is_empty() { "" } else { "&" };
@@ -85,10 +85,10 @@ fn hex(c: u32) -> String {
 }
 
 fn profiles() -> String {
-    let look = r#""colorScheme": "WinRust", "useAcrylic": true, "opacity": 85, "padding": "14""#;
+    let look = r#""colorScheme": "WinForge", "useAcrylic": true, "opacity": 85, "padding": "14""#;
     format!(
         r#"{{ "profiles": [
-  {{ "name": "WinRust", "commandline": "cmd.exe", "startingDirectory": "%USERPROFILE%", {look} }},
+  {{ "name": "WinForge", "commandline": "cmd.exe", "startingDirectory": "%USERPROFILE%", {look} }},
   {{ "updates": "{CMD}", {look} }},
   {{ "updates": "{POWERSHELL}", {look} }}
 ] }}
@@ -109,7 +109,7 @@ fn scheme(p: &Pal) -> String {
         "brightBlack", "brightRed", "brightGreen", "brightYellow", "brightBlue", "brightPurple", "brightCyan", "brightWhite"];
     let ansi: String = NAMES.iter().zip(ansi).map(|(n, c)| format!(",\n  \"{n}\": \"#{c}\"")).collect();
     format!(
-        "{{ \"schemes\": [ {{\n  \"name\": \"WinRust\",\n  \"background\": \"{}\",\n  \"foreground\": \"{}\",\n  \"cursorColor\": \"{}\",\n  \"selectionBackground\": \"{}\"{ansi}\n}} ] }}\n",
+        "{{ \"schemes\": [ {{\n  \"name\": \"WinForge\",\n  \"background\": \"{}\",\n  \"foreground\": \"{}\",\n  \"cursorColor\": \"{}\",\n  \"selectionBackground\": \"{}\"{ansi}\n}} ] }}\n",
         hex(p.bg), hex(p.text), hex(p.accent), hex(p.active),
     )
 }
@@ -181,7 +181,7 @@ fn info() -> Vec<(String, String)> {
         ("Kernel", format!("NT build {build}")),
         ("Uptime", format!("{}d {}h {}m", up / 1440, up / 60 % 24, up % 60)),
         ("Shell", "cmd".into()),
-        ("WM", format!("WinRust ({})", style::bar_style().title())),
+        ("WM", format!("WinForge ({})", style::bar_style().title())),
         ("CPU", get(r"HKLM\HARDWARE\DESCRIPTION\System\CentralProcessor\0", "ProcessorNameString").trim().into()),
         ("Memory", format!("{:.1} GiB / {:.1} GiB ({}%)", gib(m.ullTotalPhys - m.ullAvailPhys), gib(m.ullTotalPhys), m.dwMemoryLoad)),
     ].map(|(label, value)| (label.to_string(), value)));

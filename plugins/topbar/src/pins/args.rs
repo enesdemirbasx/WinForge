@@ -9,7 +9,7 @@ pub(crate) fn proc_args(pid: u32, exe: &str) -> String {
         return String::new();
     }
     // the PEB first (microseconds); WMI only for a process that cannot be opened for reading
-    let cl = winrust_common::proc::cmdline(pid).or_else(|| wmi::string(r"root\cimv2", &format!("SELECT CommandLine FROM Win32_Process WHERE ProcessId={pid}"), "CommandLine"));
+    let cl = winforge_common::proc::cmdline(pid).or_else(|| wmi::string(r"root\cimv2", &format!("SELECT CommandLine FROM Win32_Process WHERE ProcessId={pid}"), "CommandLine"));
     without_document(after_exe(cl.unwrap_or_default().trim(), exe), |p| std::path::Path::new(p).is_file())
 }
 

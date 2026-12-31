@@ -42,7 +42,7 @@ pub(crate) unsafe fn paint_lang_list(h: HWND) {
     let pad = (4.0 * s) as i32;
     let ih = (LANG_ITEM_H * s) as i32;
     let hover = LANG_HOVER.get();
-    let font = CreateFontW(-(13.0 * s) as i32, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, wide(winrust_common::style::sans_face()).as_ptr());
+    let font = CreateFontW(-(13.0 * s) as i32, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, wide(winforge_common::style::sans_face()).as_ptr());
     for (i, l) in LANGS.iter().enumerate() {
         let r = RECT { left: (4.0 * s) as i32, top: pad + ih * i as i32, right: rc.right - (4.0 * s) as i32, bottom: pad + ih * (i as i32 + 1) };
         if i == hover {
@@ -57,7 +57,7 @@ pub(crate) unsafe fn paint_lang_list(h: HWND) {
         let mut tr = r;
         DrawTextW(dc, wide(l.name()).as_ptr(), -1, &mut tr, DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX);
         if cur {
-            let icon = CreateFontW(-(12.0 * s) as i32, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, wide(winrust_common::style::icon_face()).as_ptr());
+            let icon = CreateFontW(-(12.0 * s) as i32, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, wide(winforge_common::style::icon_face()).as_ptr());
             let fi = SelectObject(dc, icon);
             let mut tr = r;
             DrawTextW(dc, wide("\u{E73E}").as_ptr(), -1, &mut tr, DT_RIGHT | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX);
@@ -173,22 +173,22 @@ pub(crate) fn lang_changed(hwnd: HWND, written: bool) {
     let (text, ok) = if written {
         (
             t!(
-                "Язык изменён во всех программах WinRust.",
-                "Language changed in every WinRust program.", ar: "تغيّرت اللغة في جميع برامج WinRust.",
-                ja: "すべての WinRust プログラムの言語を変更しました。",
-                pt: "Idioma alterado em todos os programas da WinRust.",
-                zh: "所有 WinRust 程序的语言都已切换。", es: "Idioma cambiado en todos los programas de WinRust.", de: "Die Sprache wurde in allen WinRust-Programmen geändert.", fr: "La langue a été changée dans tous les programmes WinRust.", tr: "Dil bütün WinRust programlarında değiştirildi.", tw: "所有 WinRust 程式的語言均已切換。", ko: "모든 WinRust 프로그램의 언어가 변경되었습니다.", uk: "Мову змінено в усіх програмах WinRust.", pl: "Zmieniono język we wszystkich programach WinRust."
+                "Язык изменён во всех программах WinForge.",
+                "Language changed in every WinForge program.", ar: "تغيّرت اللغة في جميع برامج WinForge.",
+                ja: "すべての WinForge プログラムの言語を変更しました。",
+                pt: "Idioma alterado em todos os programas da WinForge.",
+                zh: "所有 WinForge 程序的语言都已切换。", es: "Idioma cambiado en todos los programas de WinForge.", de: "Die Sprache wurde in allen WinForge-Programmen geändert.", fr: "La langue a été changée dans tous les programmes WinForge.", tr: "Dil bütün WinForge programlarında değiştirildi.", tw: "所有 WinForge 程式的語言均已切換。", ko: "모든 WinForge 프로그램의 언어가 변경되었습니다.", uk: "Мову змінено в усіх програмах WinForge.", pl: "Zmieniono język we wszystkich programach WinForge."
             ),
             true,
         )
     } else {
         (
             t!(
-                "Язык переключён только в этом окне: %ProgramData%\\WinRust\\lang.txt защищён от записи. Запустите установщик от имени администратора, чтобы он применился везде.",
-                "Only this window switched: %ProgramData%\\WinRust\\lang.txt could not be written. Run the installer as administrator to apply the language everywhere.", ar: "تبدّلت هذه النافذة فقط: تعذّرت الكتابة في %ProgramData%\\WinRust\\lang.txt. شغّل المثبّت كمسؤول لتطبيق اللغة في كل مكان.",
-                ja: "このウィンドウだけが切り替わりました: %ProgramData%\\WinRust\\lang.txt に書き込めません。すべてに反映するにはインストーラーを管理者として実行してください。",
-                pt: "Somente esta janela mudou: não foi possível gravar %ProgramData%\\WinRust\\lang.txt. Execute o instalador como administrador para aplicar o idioma em todos.",
-                zh: "只有这个窗口切换了：无法写入 %ProgramData%\\WinRust\\lang.txt。请以管理员身份运行安装程序，才能让所有程序都生效。", es: "Solo cambió esta ventana: no se pudo escribir %ProgramData%\\WinRust\\lang.txt. Ejecuta el instalador como administrador para aplicar el idioma en todas.", de: "Nur dieses Fenster wurde umgestellt: %ProgramData%\\WinRust\\lang.txt konnte nicht geschrieben werden. Führen Sie das Setup als Administrator aus, um die Sprache überall zu übernehmen.", fr: "La langue n’a changé que dans cette fenêtre : impossible d’écrire %ProgramData%\\WinRust\\lang.txt. Relancez l’installeur en tant qu’administrateur pour appliquer la langue partout.", tr: "Yalnızca bu pencerenin dili değişti: %ProgramData%\\WinRust\\lang.txt yazılamadı. Her yerde uygulamak için kurucuyu yönetici olarak açın.", tw: "僅切換此視窗：無法寫入 %ProgramData%\\WinRust\\lang.txt。請以系統管理員身分執行安裝程式，以套用至所有程式。", ko: "이 창에만 언어가 적용되었습니다. %ProgramData%\\WinRust\\lang.txt에 쓸 수 없습니다. 모든 프로그램에 적용하려면 설치 프로그램을 관리자 권한으로 실행하세요.", uk: "Мову перемкнуто лише в цьому вікні: %ProgramData%\\WinRust\\lang.txt захищено від запису. Запустіть інсталятор від імені адміністратора, щоб вона застосувалася скрізь.", pl: "Zmieniono tylko w tym oknie: nie udało się zapisać %ProgramData%\\WinRust\\lang.txt. Uruchom instalator jako administrator, aby zastosować język wszędzie."
+                "Язык переключён только в этом окне: %ProgramData%\\WinForge\\lang.txt защищён от записи. Запустите установщик от имени администратора, чтобы он применился везде.",
+                "Only this window switched: %ProgramData%\\WinForge\\lang.txt could not be written. Run the installer as administrator to apply the language everywhere.", ar: "تبدّلت هذه النافذة فقط: تعذّرت الكتابة في %ProgramData%\\WinForge\\lang.txt. شغّل المثبّت كمسؤول لتطبيق اللغة في كل مكان.",
+                ja: "このウィンドウだけが切り替わりました: %ProgramData%\\WinForge\\lang.txt に書き込めません。すべてに反映するにはインストーラーを管理者として実行してください。",
+                pt: "Somente esta janela mudou: não foi possível gravar %ProgramData%\\WinForge\\lang.txt. Execute o instalador como administrador para aplicar o idioma em todos.",
+                zh: "只有这个窗口切换了：无法写入 %ProgramData%\\WinForge\\lang.txt。请以管理员身份运行安装程序，才能让所有程序都生效。", es: "Solo cambió esta ventana: no se pudo escribir %ProgramData%\\WinForge\\lang.txt. Ejecuta el instalador como administrador para aplicar el idioma en todas.", de: "Nur dieses Fenster wurde umgestellt: %ProgramData%\\WinForge\\lang.txt konnte nicht geschrieben werden. Führen Sie das Setup als Administrator aus, um die Sprache überall zu übernehmen.", fr: "La langue n’a changé que dans cette fenêtre : impossible d’écrire %ProgramData%\\WinForge\\lang.txt. Relancez l’installeur en tant qu’administrateur pour appliquer la langue partout.", tr: "Yalnızca bu pencerenin dili değişti: %ProgramData%\\WinForge\\lang.txt yazılamadı. Her yerde uygulamak için kurucuyu yönetici olarak açın.", tw: "僅切換此視窗：無法寫入 %ProgramData%\\WinForge\\lang.txt。請以系統管理員身分執行安裝程式，以套用至所有程式。", ko: "이 창에만 언어가 적용되었습니다. %ProgramData%\\WinForge\\lang.txt에 쓸 수 없습니다. 모든 프로그램에 적용하려면 설치 프로그램을 관리자 권한으로 실행하세요.", uk: "Мову перемкнуто лише в цьому вікні: %ProgramData%\\WinForge\\lang.txt захищено від запису. Запустіть інсталятор від імені адміністратора, щоб вона застосувалася скрізь.", pl: "Zmieniono tylko w tym oknie: nie udało się zapisać %ProgramData%\\WinForge\\lang.txt. Uruchom instalator jako administrator, aby zastosować język wszędzie."
             ),
             false,
         )

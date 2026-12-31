@@ -4,7 +4,7 @@
 /// What runs after `check()` in `autoupdate`.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Stage2 {
-    /// Run the freshly swapped `WinRust.exe autoupdate apply` (or `autoupdate` for a legacy release) as a child
+    /// Run the freshly swapped `WinForge.exe autoupdate apply` (or `autoupdate` for a legacy release) as a child
     /// process. The UpdateLock must be released first: the child acquires the same mutex itself.
     Child,
     /// Apply the embedded plugins in this process with `from_self`. The UpdateLock stays held.
@@ -13,8 +13,8 @@ pub(crate) enum Stage2 {
     Skip,
 }
 
-/// Picks the Stage 2 action. `swapped_self`: `check()` put in a new WinRust.exe; `standalone`: this exe is
-/// `WinRust Updater.exe`; `check_ok`: the release check succeeded; `approved`: a manual update the user approved;
+/// Picks the Stage 2 action. `swapped_self`: `check()` put in a new WinForge.exe; `standalone`: this exe is
+/// `WinForge Updater.exe`; `check_ok`: the release check succeeded; `approved`: a manual update the user approved;
 /// `plugins_pending`: version.txt names a version other than plugins.txt.
 pub(crate) fn stage2_action(swapped_self: bool, standalone: bool, check_ok: bool, approved: bool, plugins_pending: bool) -> Stage2 {
     if swapped_self || (standalone && check_ok && plugins_pending) {

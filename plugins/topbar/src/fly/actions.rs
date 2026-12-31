@@ -191,7 +191,7 @@ pub(super) unsafe fn run_act(a: Act, rect: RECT, x: i32) {
             7 => {
                 let on = !crate::quick::night_light().unwrap_or(false);
                 if crate::quick::night_strengths() {
-                    // WinRust Settings takes a moment to switch its own filter: not on the panel's thread
+                    // WinForge Settings takes a moment to switch its own filter: not on the panel's thread
                     crate::shared::spawn(move || {
                         crate::quick::set_night_light(on);
                         radios_changed();
@@ -227,7 +227,7 @@ pub(super) unsafe fn run_act(a: Act, rect: RECT, x: i32) {
             let mut items = vec![MItem::new(t!("Выкл.", "Off", ar: "إيقاف", ja: "オフ", pt: "Desligado", zh: "关", es: "Desactivado", de: "Aus", fr: "Désactivé", tr: "Kapalı", tw: "關閉", uk: "Вимк.", pl: "Wył.")).on(now == 0)];
             items.extend(crate::quick::NIGHT_STEPS.iter().map(|&k| MItem::new(night_step_label(k)).on(now == k)));
             items[1].sep = true;
-            // WinRust Settings takes a moment to switch it: not on the panel's thread
+            // WinForge Settings takes a moment to switch it: not on the panel's thread
             tile_menu(None, items, |i| {
                 let k = i.checked_sub(1).and_then(|i| crate::quick::NIGHT_STEPS.get(i).copied()).unwrap_or(0);
                 crate::shared::spawn(move || _ = crate::quick::set_night_kelvin(k));
@@ -287,7 +287,7 @@ pub(super) unsafe fn run_act(a: Act, rect: RECT, x: i32) {
             if open_store() {
                 close();
             } else {
-                note(t!("Магазин модов работает вместе с поиском rust-search: установите его в WinRust", "The mod store comes with rust-search: install it from WinRust", ar: "يأتي متجر الإضافات مع rust-search: ثبّته من WinRust", ja: "MOD ストアは rust-search と一緒に動作します: WinRust でインストールしてください", pt: "A loja de mods vem com o rust-search: instale-o pela WinRust", zh: "模组商店需要 rust-search：请在 WinRust 中安装", es: "La tienda de mods viene con rust-search: instálalo desde WinRust", de: "Der Mod-Store gehört zu rust-search: Installieren Sie es über WinRust", fr: "La boutique de mods est fournie avec rust-search : installez-le depuis WinRust", tr: "Mod mağazası rust-search ile gelir; WinRust üzerinden yükle", tw: "模組商店隨附於 rust-search：請從 WinRust 安裝", uk: "Магазин модів працює разом із пошуком rust-search: встановіть його у WinRust", pl: "Sklep z modami jest częścią rust-search: zainstaluj go w WinRust"));
+                note(t!("Магазин модов работает вместе с поиском rust-search: установите его в WinForge", "The mod store comes with rust-search: install it from WinForge", ar: "يأتي متجر الإضافات مع rust-search: ثبّته من WinForge", ja: "MOD ストアは rust-search と一緒に動作します: WinForge でインストールしてください", pt: "A loja de mods vem com o rust-search: instale-o pela WinForge", zh: "模组商店需要 rust-search：请在 WinForge 中安装", es: "La tienda de mods viene con rust-search: instálalo desde WinForge", de: "Der Mod-Store gehört zu rust-search: Installieren Sie es über WinForge", fr: "La boutique de mods est fournie avec rust-search : installez-le depuis WinForge", tr: "Mod mağazası rust-search ile gelir; WinForge üzerinden yükle", tw: "模組商店隨附於 rust-search：請從 WinForge 安裝", uk: "Магазин модів працює разом із пошуком rust-search: встановіть його у WinForge", pl: "Sklep z modami jest częścią rust-search: zainstaluj go w WinForge"));
             }
         }
         other => actions_panel::run_panel_act(other, rect, x),

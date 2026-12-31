@@ -4,7 +4,7 @@ use super::*;
 use i18n::files::{Target, windows_explorer};
 
 pub(super) const NAME: &str = "Rust Explorer";
-pub(super) const UNPINNED: &str = "winrust:file-manager|";
+pub(super) const UNPINNED: &str = "winforge:file-manager|";
 const EXPLORER_AUMID: &str = "microsoft.windows.explorer";
 
 // Process-wide: the low-level keyboard hook runs on its own thread and decides there whether default Win+E is ours (#1084).
@@ -110,7 +110,7 @@ mod tests {
 
     #[test]
     fn shortcuts_with_their_own_settings_keep_the_shell_path() {
-        let dir = std::env::temp_dir().join(format!("winrust-lnk-settings-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("winforge-lnk-settings-{}", std::process::id()));
         std::fs::create_dir(&dir).unwrap();
         let target = r"C:\Windows\System32\notepad.exe";
         let save = |sl: &IShellLinkW, name: &str| {
@@ -164,7 +164,7 @@ mod tests {
 
     #[test]
     fn original_and_rust_shortcuts_share_the_first_slot_only_when_replacing_explorer() {
-        let dir = std::env::temp_dir().join(format!("winrust-explorer-pins-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("winforge-explorer-pins-{}", std::process::id()));
         std::fs::create_dir(&dir).unwrap();
         unsafe {
             CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok().unwrap();

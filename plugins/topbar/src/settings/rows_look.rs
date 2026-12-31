@@ -2,9 +2,9 @@
 
 use super::*;
 
-/// The theme and colours are picked in WinRust Settings. Tests walk every row, whatever this computer has installed.
+/// The theme and colours are picked in WinForge Settings. Tests walk every row, whatever this computer has installed.
 pub(super) fn in_settings() -> bool {
-    !cfg!(test) && crate::winrust_settings().is_some()
+    !cfg!(test) && crate::winforge_settings().is_some()
 }
 
 /// The sections' names: without the theme and colours, the first one says what is left in it.
@@ -18,7 +18,7 @@ pub(super) fn named(mut all: [(&'static str, &'static str, &'static str); 12]) -
 
 pub(super) unsafe fn theme_rows() -> Vec<Row> {
     use i18n::style::{self as st, ALL, PALS};
-    // where WinRust Settings is installed its Personalization picks the theme and colours; the bar alone keeps them here
+    // where WinForge Settings is installed its Personalization picks the theme and colours; the bar alone keeps them here
     let own = !in_settings();
     let mut v = vec![head(t!("Тема", "Theme", ar: "السمة", ja: "テーマ", pt: "Tema", zh: "主题", es: "Tema", de: "Design", fr: "Thème", tr: "Tema", tw: "佈景主題", ko: "테마", uk: "Тема", pl: "Motyw"))];
     if own {
@@ -90,8 +90,8 @@ pub(super) unsafe fn theme_rows() -> Vec<Row> {
     v.push(choice(t!("Затемнять после ухода курсора", "Dim after the mouse leaves", ar: "التعتيم بعد مغادرة الماوس", ja: "ポインターが離れてから暗くするまで", pt: "Escurecer após o mouse sair", zh: "鼠标离开后延迟变暗", cs: "Ztmavit po opuštění myší", es: "Atenuar al retirar el ratón", de: "Nach Verlassen mit der Maus abdunkeln", fr: "Assombrir après le départ du curseur", tr: "Fare ayrıldıktan sonra karart", tw: "滑鼠離開後延遲變暗", ko: "마우스가 떠난 후 어둡게 하기", uk: "Затемнювати після відходу курсора", pl: "Przyciemniaj po odejściu myszy"), &delays, crate::dim::delay_opt(), |opt_v| {
         crate::set_opt(Opt::DimDelay, opt_v);
     }));
-    if let Some(exe) = crate::winrust_settings() {
-        v.push(head("WinRust"));
+    if let Some(exe) = crate::winforge_settings() {
+        v.push(head("WinForge"));
         v.push(Row::new(crate::tip_text(crate::GEAR), Kind::Action, move |_| _ = i18n::launch::program(&exe.to_string_lossy())));
     }
     v

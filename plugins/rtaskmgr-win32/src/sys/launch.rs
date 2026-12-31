@@ -52,16 +52,16 @@ pub fn relaunch_as_admin(args: &str) -> bool {
     unsafe { winapi::um::shellapi::ShellExecuteW(null_mut(), verb.as_ptr(), path.as_ptr(), params.as_ptr(), std::ptr::null(), 1) as usize > 32 }
 }
 
-/// Запускает `recover --yes` установленного WinRust (установщик или обновлятор) с запросом UAC:
+/// Запускает `recover --yes` установленного WinForge (установщик или обновлятор) с запросом UAC:
 /// снимает плагины, возвращает Проводник и печатает отчёт о безопасности (сама безопасность не меняется).
 pub fn run_recover() -> Result<(), String> {
     let base = std::env::var("ProgramFiles").unwrap_or_else(|_| r"C:\Program Files".into());
-    let dir = format!(r"{base}\WinRust");
-    let exe = ["WinRust.exe", "WinRust Updater.exe"]
+    let dir = format!(r"{base}\WinForge");
+    let exe = ["WinForge.exe", "WinForge Updater.exe"]
         .iter()
         .map(|n| format!(r"{dir}\{n}"))
         .find(|p| std::path::Path::new(p).exists())
-        .ok_or_else(|| t!("WinRust не установлен в Program Files", "WinRust is not installed in Program Files", ar: "WinRust غير مثبّت في Program Files", ja: "WinRust は Program Files にインストールされていません", pt: "O WinRust não está instalado em Program Files", zh: "WinRust 未安装在 Program Files 中", es: "WinRust no está instalado en Program Files", de: "WinRust ist nicht in Programme installiert", fr: "WinRust n’est pas installé dans Program Files", tr: "WinRust Program Files içinde kurulu değil", tw: "WinRust 未安裝在 Program Files 中", uk: "WinRust не встановлено в Program Files", pl: "WinRust nie jest zainstalowany w Program Files").to_string())?;
+        .ok_or_else(|| t!("WinForge не установлен в Program Files", "WinForge is not installed in Program Files", ar: "WinForge غير مثبّت في Program Files", ja: "WinForge は Program Files にインストールされていません", pt: "O WinForge não está instalado em Program Files", zh: "WinForge 未安装在 Program Files 中", es: "WinForge no está instalado en Program Files", de: "WinForge ist nicht in Programme installiert", fr: "WinForge n’est pas installé dans Program Files", tr: "WinForge Program Files içinde kurulu değil", tw: "WinForge 未安裝在 Program Files 中", uk: "WinForge не встановлено в Program Files", pl: "WinForge nie jest zainstalowany w Program Files").to_string())?;
     let (verb, file, params) = (wide("runas"), wide(&exe), wide("recover --yes"));
     let r = unsafe { winapi::um::shellapi::ShellExecuteW(null_mut(), verb.as_ptr(), file.as_ptr(), params.as_ptr(), std::ptr::null(), 1) } as usize;
     if r > 32 {

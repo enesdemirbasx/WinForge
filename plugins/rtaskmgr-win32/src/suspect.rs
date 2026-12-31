@@ -62,17 +62,17 @@ const TRUSTED_MS_SIGNERS: [&str; 5] = [
     "Microsoft Windows Component Publisher",
 ];
 
-/// Относительные пути собственных программ WinRust внутри защищённой папки `%ProgramFiles%`.
-const WINRUST_EXES: [&str; 23] = [
-    r"winrust\winrust.exe",
-    r"winrust\winrust updater.exe",
+/// Относительные пути собственных программ WinForge внутри защищённой папки `%ProgramFiles%`.
+const WINFORGE_EXES: [&str; 23] = [
+    r"winforge\winforge.exe",
+    r"winforge\winforge updater.exe",
     r"topbar\topbar.exe",
     r"topbar\reshell.exe",
     r"topbar\oxid-settings.exe",
     r"topbar\rusty-lyrics.exe",
     r"rust-explorer\rust-explorer.exe",
     r"rust-explorer\rs-shell.exe",
-    r"winrust-files\rs-files.exe",
+    r"winforge-files\rs-files.exe",
     r"rs-search\rs.exe",
     r"rs-search\rs-launcher.exe",
     r"rtaskmgr\rtaskmgr-win32.exe",
@@ -82,7 +82,7 @@ const WINRUST_EXES: [&str; 23] = [
     r"rust-settings\rs-wallpaper.exe",
     r"rust-shortcuts\rust-shortcuts.exe",
     r"photoview\photoview.exe",
-    r"winrust-disk\wiztree.exe",
+    r"winforge-disk\wiztree.exe",
     r"wiztree\wiztree.exe",
     r"wintools\wintools.exe",
     r"debloat\debloat.exe",
@@ -119,14 +119,14 @@ fn in_store_package(exe: &str, windir: &str) -> bool {
     windir.get(..2).and_then(|drive| exe.strip_prefix(drive)).is_some_and(|e| e.starts_with(r"\program files\windowsapps\"))
 }
 
-/// True only for known WinRust binaries installed under the real `%ProgramFiles%` directory (including `.old*` copies
+/// True only for known WinForge binaries installed under the real `%ProgramFiles%` directory (including `.old*` copies
 /// still running during an in-place update). Never matches user-writable folders or path traversal.
-fn is_winrust_installed(exe_lower: &str, progfiles_prefix: &str) -> bool {
+fn is_winforge_installed(exe_lower: &str, progfiles_prefix: &str) -> bool {
     if exe_lower.contains("..") {
         return false;
     }
     let Some(rel) = exe_lower.strip_prefix(progfiles_prefix) else { return false };
-    WINRUST_EXES.iter().any(|&known| rel == known || rel.strip_prefix(known).is_some_and(|rest| rest.starts_with(".old")))
+    WINFORGE_EXES.iter().any(|&known| rel == known || rel.strip_prefix(known).is_some_and(|rest| rest.starts_with(".old")))
 }
 
 fn is_trusted_microsoft_signer(signer: &str) -> bool {
@@ -160,7 +160,7 @@ pub fn assess(f: &Facts) -> Vec<Reason> {
             add(2, tf!("Запущен из {what}: {} — постоянные программы обычно стоят в Program Files или AppData\\Local\\Programs", "Started from {what}: {} - permanent programs usually live in Program Files or AppData\\Local\\Programs", ar: "بدأ من {what}: {} - تعيش البرامج الدائمة عادةً في Program Files أو AppData\\Local\\Programs", ja: "{what}から起動されました: {} - 常駐するプログラムは通常 Program Files または AppData\\Local\\Programs にあります", pt: "Iniciado de {what}: {} - programas permanentes costumam ficar em Program Files ou AppData\\Local\\Programs", zh: "从{what}启动：{}——常驻程序通常位于 Program Files 或 AppData\\Local\\Programs", es: "Iniciado desde {what}: {}; los programas permanentes suelen estar en Program Files o AppData\\Local\\Programs", de: "Gestartet aus {what}: {} - dauerhaft installierte Programme liegen meist in Program Files oder AppData\\Local\\Programs", fr: "Lancé depuis {what} : {} — les programmes installés se trouvent généralement dans Program Files ou AppData\\Local\\Programs", tr: "{what} konumundan başladı: {} - kalıcı programlar genellikle Program Files veya AppData\\Local\\Programs altında bulunur", tw: "從{what}啟動：{}——常駐程式通常位於 Program Files 或 AppData\\Local\\Programs", uk: "Запущено з {what}: {} — постійні програми зазвичай містяться в Program Files або AppData\\Local\\Programs", pl: "Uruchomiony z {what}: {} — stałe programy zwykle znajdują się w Program Files lub AppData\\Local\\Programs", short(exe)));
         }
         let trusted_unsigned = in_store_package(&e, &windir_prefix)
-            || is_winrust_installed(&e, &progfiles_prefix)
+            || is_winforge_installed(&e, &progfiles_prefix)
             || (f.is_self && risky.is_none());
         if !in_windows {
             match f.sig {
@@ -435,7 +435,7 @@ mod tests {
     }
 
     #[test]
-    fn winrust_processes_in_program_files_and_self_are_clean_while_temp_decoys_stay_flagged() {
+    fn winforge_processes_in_program_files_and_self_are_clean_while_temp_decoys_stay_flagged() {
         for (name, exe) in [
             ("topbar.exe", r"C:\Program Files\topbar\topbar.exe"),
             ("topbar.exe", r"C:\Program Files\topbar\topbar.exe.old1"),
@@ -447,20 +447,20 @@ mod tests {
             ("rs.exe", r"C:\Program Files\rs-search\rs.exe"),
         ] {
             let r = assess(&facts(name, exe, Some("explorer.exe"), true, Sig::Unsigned));
-            assert!(r.is_empty(), "expected clean for installed WinRust binary {exe}: {r:?}");
+            assert!(r.is_empty(), "expected clean for installed WinForge binary {exe}: {r:?}");
         }
-        // Broken signature or deleted file on a WinRust path still flags.
+        // Broken signature or deleted file on a WinForge path still flags.
         assert_eq!(sev(&assess(&facts("topbar.exe", r"C:\Program Files\topbar\topbar.exe", None, true, Sig::Invalid))), 2);
         assert_eq!(sev(&assess(&facts("topbar.exe", r"C:\Program Files\topbar\topbar.exe", None, false, Sig::Unsigned))), 3);
 
         // Current rtaskmgr process itself is clean even when run outside Program Files (e.g. dev build),
         // unless it is in a risky directory or has an invalid signature.
-        let self_dev = Facts { is_self: true, ..facts("rtaskmgr-win32.exe", r"C:\dev\WinRust\target\release\rtaskmgr-win32.exe", None, true, Sig::Unsigned) };
+        let self_dev = Facts { is_self: true, ..facts("rtaskmgr-win32.exe", r"C:\dev\WinForge\target\release\rtaskmgr-win32.exe", None, true, Sig::Unsigned) };
         assert!(assess(&self_dev).is_empty());
         let self_temp = Facts { is_self: true, ..facts("rtaskmgr-win32.exe", r"C:\Users\me\AppData\Local\Temp\rtaskmgr-win32.exe", None, true, Sig::Unsigned) };
         assert_eq!(sev(&assess(&self_temp)), 2);
 
-        // Security guard: unsigned decoys named after WinRust binaries outside protected Program Files stay flagged!
+        // Security guard: unsigned decoys named after WinForge binaries outside protected Program Files stay flagged!
         for exe in [
             r"C:\Users\me\AppData\Local\Temp\topbar.exe",
             r"C:\Users\me\Downloads\rust-explorer.exe",

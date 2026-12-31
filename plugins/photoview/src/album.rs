@@ -1,5 +1,5 @@
 use std::{ffi::OsStr, os::windows::ffi::OsStrExt, path::{Path, PathBuf}};
-use winrust_common::files::name_key;
+use winforge_common::files::name_key;
 
 pub(super) fn pictures(dir: &Path) -> Vec<PathBuf> {
     use std::os::windows::fs::FileTypeExt;

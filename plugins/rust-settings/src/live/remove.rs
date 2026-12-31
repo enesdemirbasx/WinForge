@@ -3,7 +3,7 @@
 use super::{RUN, RUN_NAME, engine, engine::engine_stop_if, is_video, own_dir};
 use crate::{App, ROW_H, ROWS_TOP, sys};
 use std::path::{Path, PathBuf};
-use winrust_common::live_wallpaper::Live;
+use winforge_common::live_wallpaper::Live;
 
 const SHARING_VIOLATION: i32 = 32;
 const REMOVE_RETRY_DELAY: std::time::Duration = std::time::Duration::from_millis(200);
@@ -52,7 +52,7 @@ fn checked_own_video(path: &Path, dir: &Path) -> Result<PathBuf, String> {
     let base = std::fs::canonicalize(dir).map_err(|e| e.to_string())?;
     let target = std::fs::canonicalize(path).map_err(|e| e.to_string())?;
     if !target.starts_with(&base) || target == base || target.parent() != Some(base.as_path()) || !target.is_file() || !is_video(&target) {
-        return Err(t!("Можно удалять только свои видео из папки WinRust Wallpapers", "Only your own videos in WinRust Wallpapers can be removed", ar: "لا يمكن إزالة إلا مقاطع الفيديو الخاصة بك في WinRust Wallpapers", ja: "WinRust Wallpapers フォルダー内の自分の動画のみ削除できます", pt: "Apenas seus próprios vídeos em WinRust Wallpapers podem ser removidos", zh: "只能删除 WinRust Wallpapers 文件夹中的自有视频", es: "Solo se pueden quitar tus propios vídeos de WinRust Wallpapers", de: "Es können nur eigene Videos aus WinRust Wallpapers entfernt werden", fr: "Seules vos propres vidéos dans WinRust Wallpapers peuvent être supprimées", tr: "Yalnızca WinRust Wallpapers klasöründeki kendi videolarınız kaldırılabilir", tw: "只能移除 WinRust Wallpapers 資料夾中的自有影片", ko: "WinRust Wallpapers 폴더의 내 동영상만 제거할 수 있습니다", uk: "Можна видаляти лише власні відео з теки WinRust Wallpapers", pl: "Można usuwać tylko własne filmy z folderu WinRust Wallpapers").into());
+        return Err(t!("Можно удалять только свои видео из папки WinForge Wallpapers", "Only your own videos in WinForge Wallpapers can be removed", ar: "لا يمكن إزالة إلا مقاطع الفيديو الخاصة بك في WinForge Wallpapers", ja: "WinForge Wallpapers フォルダー内の自分の動画のみ削除できます", pt: "Apenas seus próprios vídeos em WinForge Wallpapers podem ser removidos", zh: "只能删除 WinForge Wallpapers 文件夹中的自有视频", es: "Solo se pueden quitar tus propios vídeos de WinForge Wallpapers", de: "Es können nur eigene Videos aus WinForge Wallpapers entfernt werden", fr: "Seules vos propres vidéos dans WinForge Wallpapers peuvent être supprimées", tr: "Yalnızca WinForge Wallpapers klasöründeki kendi videolarınız kaldırılabilir", tw: "只能移除 WinForge Wallpapers 資料夾中的自有影片", ko: "WinForge Wallpapers 폴더의 내 동영상만 제거할 수 있습니다", uk: "Можна видаляти лише власні відео з теки WinForge Wallpapers", pl: "Można usuwać tylko własne filmy z folderu WinForge Wallpapers").into());
     }
     Ok(target)
 }
@@ -178,8 +178,8 @@ mod tests {
 
     #[test]
     fn only_direct_videos_in_the_own_folder_are_own() {
-        let base = std::env::temp_dir().join(format!("winrust-in-own-{}", std::process::id()));
-        let own = base.join("WinRust Wallpapers");
+        let base = std::env::temp_dir().join(format!("winforge-in-own-{}", std::process::id()));
+        let own = base.join("WinForge Wallpapers");
         let other = base.join("workshop");
         let nested = own.join("sub");
         for d in [&own, &other, &nested] { std::fs::create_dir_all(d).unwrap(); }
@@ -206,12 +206,12 @@ mod tests {
 
     #[test]
     fn path_key_ignores_prefix_separators_and_case() {
-        let plain = r"C:\Users\a\Videos\WinRust Wallpapers\Rain.mp4";
-        assert_eq!(path_key(r"\\?\C:\Users\a\Videos\WinRust Wallpapers\Rain.mp4"), path_key(plain));
-        assert_eq!(path_key(plain), r"c:\users\a\videos\winrust wallpapers\rain.mp4");
-        assert_eq!(path_key(r"C:/Users/a/Videos/WinRust Wallpapers/Rain.mp4"), path_key(plain));
+        let plain = r"C:\Users\a\Videos\WinForge Wallpapers\Rain.mp4";
+        assert_eq!(path_key(r"\\?\C:\Users\a\Videos\WinForge Wallpapers\Rain.mp4"), path_key(plain));
+        assert_eq!(path_key(plain), r"c:\users\a\videos\winforge wallpapers\rain.mp4");
+        assert_eq!(path_key(r"C:/Users/a/Videos/WinForge Wallpapers/Rain.mp4"), path_key(plain));
         assert_eq!(path_key(r"\\?\UNC\server\share\Rain.mp4"), r"\\server\share\rain.mp4");
-        assert_ne!(path_key(plain), path_key(r"\\?\C:\Users\a\Videos\WinRust Wallpapers\Rain (2).mp4"));
+        assert_ne!(path_key(plain), path_key(r"\\?\C:\Users\a\Videos\WinForge Wallpapers\Rain (2).mp4"));
     }
 
     #[test]

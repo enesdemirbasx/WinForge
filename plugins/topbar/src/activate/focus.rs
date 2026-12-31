@@ -7,15 +7,15 @@ static SWITCH_GEN: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::
 
 /// SetForegroundWindow that also works when the request comes from a keyboard hook (we have not "received input" then).
 pub(crate) unsafe fn force_fg(hw: HWND) {
-    winrust_common::fg::force(hw);
+    winforge_common::fg::force(hw);
 }
 
 unsafe fn force_fg_restore(hw: HWND) {
-    winrust_common::fg::force_restore(hw);
+    winforge_common::fg::force_restore(hw);
 }
 
 unsafe fn force_fg_restore_async(hw: HWND) {
-    winrust_common::fg::force_restore_async(hw);
+    winforge_common::fg::force_restore_async(hw);
 }
 
 // Covers ShowWindowAsync / switch-thread lag so rapid clicks alternate cleanly without the GetDoubleClickTime() lockout (#1507).
@@ -127,7 +127,7 @@ unsafe fn bring_ex(w: HWND, fast: bool, epoch: u64) {
         return;
     }
     if IsHungAppWindow(w) != 0 {
-        let _no_transitions = (IsIconic(w) != 0).then(|| winrust_common::fg::NoTransitions::new(w));
+        let _no_transitions = (IsIconic(w) != 0).then(|| winforge_common::fg::NoTransitions::new(w));
         if IsIconic(w) != 0 {
             ShowWindowAsync(w, SW_RESTORE);
         }
@@ -148,7 +148,7 @@ unsafe fn bring_ex(w: HWND, fast: bool, epoch: u64) {
         return;
     }
     if was_max && placed {
-        let _no_transitions = winrust_common::fg::NoTransitions::new(w);
+        let _no_transitions = winforge_common::fg::NoTransitions::new(w);
         if wp.rcNormalPosition.right > wp.rcNormalPosition.left && wp.rcNormalPosition.bottom > wp.rcNormalPosition.top {
             let mut mi: MONITORINFO = zeroed();
             mi.cbSize = size_of::<MONITORINFO>() as u32;

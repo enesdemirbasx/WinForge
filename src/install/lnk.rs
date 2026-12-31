@@ -35,7 +35,7 @@ pub(crate) fn shortcut(lnk: &Path, target: &Path, args: &str) -> Result<(), Stri
 
 /// Name of the shortcut on the user's desktop that runs `recover --yes`: the way back to a working shell when ours
 /// does not come up (M16).
-pub(crate) const RECOVERY_LNK: &str = "WinRust Recovery.lnk";
+pub(crate) const RECOVERY_LNK: &str = "WinForge Recovery.lnk";
 
 /// `<desktop>\<name>` when the Desktop folder is known; None when Windows could not tell us where it is.
 pub(crate) fn desktop_lnk(desktop: &str, name: &str) -> Option<std::path::PathBuf> {
@@ -48,10 +48,10 @@ pub(crate) fn recovery_shortcut(desktop: &str, exe: &Path) -> Result<(), String>
     shortcut(&lnk, exe, "recover --yes")
 }
 
-/// The installed exe a shortcut can call: `WinRust.exe`, else `WinRust Updater.exe`.
+/// The installed exe a shortcut can call: `WinForge.exe`, else `WinForge Updater.exe`.
 pub(crate) fn installed_launcher() -> Option<std::path::PathBuf> {
-    let dir = Path::new(&winrust_common::launch::program_files_dir()).join("WinRust");
-    ["WinRust.exe", "WinRust Updater.exe"].iter().map(|n| dir.join(n)).find(|p| p.is_file())
+    let dir = Path::new(&winforge_common::launch::program_files_dir()).join("WinForge");
+    ["WinForge.exe", "WinForge Updater.exe"].iter().map(|n| dir.join(n)).find(|p| p.is_file())
 }
 
 #[cfg(test)]
@@ -81,7 +81,7 @@ mod tests {
 
     #[test]
     fn writes_a_shortcut_the_shell_reads_back_with_its_target_and_arguments() {
-        let dir = std::env::temp_dir().join(format!("winrust-lnk-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("winforge-lnk-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let lnk = dir.join("It's a test.lnk");
@@ -99,10 +99,10 @@ mod tests {
 
     #[test]
     fn recovery_shortcut_runs_recover_yes_from_the_desktop_folder() {
-        let desktop = std::env::temp_dir().join(format!("winrust-desktop-test-{}", std::process::id()));
+        let desktop = std::env::temp_dir().join(format!("winforge-desktop-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&desktop);
         std::fs::create_dir_all(&desktop).unwrap();
-        let exe = desktop.join("WinRust.exe");
+        let exe = desktop.join("WinForge.exe");
         recovery_shortcut(&desktop.display().to_string(), &exe).unwrap();
         let lnk = desktop.join(RECOVERY_LNK);
         assert!(desktop_lnk("", RECOVERY_LNK).is_none());

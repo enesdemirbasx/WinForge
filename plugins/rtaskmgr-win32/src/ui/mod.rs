@@ -41,7 +41,7 @@ pub struct Theme {
 
 /// Windows 98: grey face, white list, navy accent, whatever the light / dark choice says.
 fn win98_theme() -> Theme {
-    let p = winrust_common::style::pal();
+    let p = winforge_common::style::pal();
     let rgb = |c: u32| Rgb(c as u8, (c >> 8) as u8, (c >> 16) as u8);
     let white = Rgb(255, 255, 255);
     Theme {
@@ -62,14 +62,14 @@ fn win98_theme() -> Theme {
     }
 }
 
-/// Whether the WinRust Windows 98 style overrides the light / dark choice, which then does nothing (#2771).
+/// Whether the WinForge Windows 98 style overrides the light / dark choice, which then does nothing (#2771).
 pub fn theme_fixed() -> bool {
-    winrust_common::style::style() == winrust_common::style::Style::Win98
+    winforge_common::style::style() == winforge_common::style::Style::Win98
 }
 
 /// Shown in place of the light / dark choice while `theme_fixed`.
 pub fn theme_fixed_note() -> &'static str {
-    winrust_common::t!("Цвета задаёт стиль Windows 98", "The Windows 98 style sets the colors", ar: "نمط Windows 98 يحدد الألوان", ja: "色は Windows 98 スタイルで決まります", pt: "As cores são definidas pelo estilo Windows 98", zh: "颜色由 Windows 98 风格决定", es: "Los colores los define el estilo Windows 98", de: "Die Farben legt der Windows 98-Stil fest", fr: "Les couleurs sont définies par le style Windows 98", tr: "Renkleri Windows 98 stili belirler", tw: "色彩由 Windows 98 風格決定", ko: "색상은 Windows 98 스타일이 정합니다", uk: "Кольори задає стиль Windows 98", pl: "Styl Windows 98 ustawia kolory")
+    winforge_common::t!("Цвета задаёт стиль Windows 98", "The Windows 98 style sets the colors", ar: "نمط Windows 98 يحدد الألوان", ja: "色は Windows 98 スタイルで決まります", pt: "As cores são definidas pelo estilo Windows 98", zh: "颜色由 Windows 98 风格决定", es: "Los colores los define el estilo Windows 98", de: "Die Farben legt der Windows 98-Stil fest", fr: "Les couleurs sont définies par le style Windows 98", tr: "Renkleri Windows 98 stili belirler", tw: "色彩由 Windows 98 風格決定", ko: "색상은 Windows 98 스타일이 정합니다", uk: "Кольори задає стиль Windows 98", pl: "Styl Windows 98 ustawia kolory")
 }
 
 /// What the window wears.
@@ -169,7 +169,7 @@ fn mk(face: &str, px: i32, weight: i32) -> HFONT {
 /// Есть ли в системе шрифт значков Windows 11.
 fn icon_face() -> &'static str {
     // Segoe Fluent Icons есть в Windows 11; в Windows 10 — Segoe MDL2 Assets (те же коды символов)
-    winrust_common::style::icon_face()
+    winforge_common::style::icon_face()
 }
 
 impl Fonts {
@@ -177,12 +177,12 @@ impl Fonts {
         let p = |x: f64| (x * s).round() as i32;
         Fonts {
             f: [
-                mk(winrust_common::style::sans_face(), p(13.0), 400),
-                mk(winrust_common::style::sans_face(), p(12.0), 400),
-                mk(winrust_common::style::sans_face(), p(13.0), 600),
-                mk(winrust_common::style::sans_face(), p(22.0), 600),
-                mk(winrust_common::style::sans_face(), p(20.0), 400),
-                mk(winrust_common::style::sans_face(), p(30.0), 300),
+                mk(winforge_common::style::sans_face(), p(13.0), 400),
+                mk(winforge_common::style::sans_face(), p(12.0), 400),
+                mk(winforge_common::style::sans_face(), p(13.0), 600),
+                mk(winforge_common::style::sans_face(), p(22.0), 600),
+                mk(winforge_common::style::sans_face(), p(20.0), 400),
+                mk(winforge_common::style::sans_face(), p(30.0), 300),
                 mk(icon_face(), p(16.0), 400),
                 mk(icon_face(), p(13.0), 400),
             ],

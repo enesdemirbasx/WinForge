@@ -170,7 +170,7 @@ unsafe fn run_worker_loop(
     mut with_state: impl FnMut(&mut dyn FnMut(&mut State)),
 ) {
     let mut msg: MSG = zeroed();
-    while winrust_common::msg::next(&mut msg) {
+    while winforge_common::msg::next(&mut msg) {
         match msg.message {
             MSG_SYNC => {
                 let (w, g, h, t) = (wanted.load(Acquire), watch_gen.load(Acquire), is_hooked(), now());

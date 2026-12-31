@@ -1,4 +1,4 @@
-//! Cached readers/writers backed by %ProgramData%\WinRust files; a change is seen within a second (`stale`).
+//! Cached readers/writers backed by %ProgramData%\WinForge files; a change is seen within a second (`stale`).
 use super::{data_dir, data_file, storage::{read_file_in, write_file_in}};
 use std::{
     io,
@@ -42,7 +42,7 @@ impl Folder {
     }
 }
 
-/// Whether a value of %ProgramData%\WinRust read at `at` may have changed on the disk.
+/// Whether a value of %ProgramData%\WinForge read at `at` may have changed on the disk.
 pub(super) fn stale(at: u64) -> bool {
     static DATA: Folder = Folder::new();
     DATA.stale(at, now_ms(), || {
@@ -101,7 +101,7 @@ impl Flag {
     }
 }
 
-/// A small integer setting in %ProgramData%\WinRust\<file>, read again when it changed (`stale`).
+/// A small integer setting in %ProgramData%\WinForge\<file>, read again when it changed (`stale`).
 pub(super) struct CachedU8 {
     file: &'static str,
     val: AtomicU8,
@@ -143,7 +143,7 @@ impl CachedU8 {
     }
 }
 
-/// A structured setting in %ProgramData%\WinRust\<file>, read again when it changed (`stale`).
+/// A structured setting in %ProgramData%\WinForge\<file>, read again when it changed (`stale`).
 pub(super) struct Cached<T> {
     file: &'static str,
     val: std::sync::Mutex<T>,
@@ -200,7 +200,7 @@ mod tests {
 
     #[test]
     fn warm_cache_hits_skip_dir_resolution_until_invalidated() {
-        let dir = std::env::temp_dir().join(format!("winrust-cache-lazy-dir-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("winforge-cache-lazy-dir-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("flag.txt"), "1").unwrap();

@@ -1,16 +1,16 @@
-# WinRust M19 — VM Test Sonuçları (31.12.2026 koşuları)
+# WinForge M19 — VM Test Sonuçları (31.12.2026 koşuları)
 
 > **İki koşu var.** §1–§5 **ilk koşu** (eski kurucu `480e9f49…1bc872`, kirli başlangıç; raporlar artık
 > `docs/vm-reports/eski/` altında, kullanıcı tarafından ayrıldı). **İkinci koşu** (düzeltilmiş kurucu
-> `de2f32f9…6470e`, temiz başlangıç, 17:47–17:58) **§6**'da ve raporları `docs/vm-reports/winrust-reports/` içinde.
+> `de2f32f9…6470e`, temiz başlangıç, 17:47–17:58) **§6**'da ve raporları `docs/vm-reports/winforge-reports/` içinde.
 
 ## İlk koşu
 
-Rapor klasörü (arşiv): `docs/vm-reports/eski/winrust-reports/` (16 dosya, `OZET.txt` + `steps.log` + `before`, `after-install`,
+Rapor klasörü (arşiv): `docs/vm-reports/eski/winforge-reports/` (16 dosya, `OZET.txt` + `steps.log` + `before`, `after-install`,
 `after-uninstall`, `after-rollback`, `after-recover`, `after-trial` raporları + kurulum günlüğü kopyaları + `list-*.txt`).
 Çalıştırılan betik: `scripts\vm-run-tests.ps1` (o tarihte `vm-collect.ps1` SHA-256 `52f43e16…0e19`).
 Kurucu: `480e9f490ad129cb9dee04d99068ce3664cffb21b7e6f221e5bb7f81e91bc872` (31.12.2026 sabahı derlemesi;
-bu oturumdaki düzeltmelerden **önceki** sürüm). Ortam: Hyper-V VM `WinRustTest`, Windows 11 Pro 10.0.26300, 6 CPU, 3,7–3,9 GB RAM,
+bu oturumdaki düzeltmelerden **önceki** sürüm). Ortam: Hyper-V VM `WinForgeTest`, Windows 11 Pro 10.0.26300, 6 CPU, 3,7–3,9 GB RAM,
 kullanıcı `Test\Test1` (yönetici).
 
 Bu belge talimatın §20/§21 kurallarına göre **başarısız, kısmi ve yapılmamış testleri gizlemez**.
@@ -31,8 +31,8 @@ Bu belge talimatın §20/§21 kurallarına göre **başarısız, kısmi ve yapı
 
 ### 2.1 Başlangıç durumu (`before`, 15:38:33) — **VM temiz değildi**
 
-- `C:\Program Files\WinRust\journal\rust-search.txt` (505 bayt, 14:53:09) ve `\rs-launcher`, `\rs-search-C` görevleri
-  önceki bir `rust-search` kurulumundan (14:53) kalmıştı. `HKLM\SOFTWARE\WinRust` yoktu, `C:\ProgramData\WinRust` yoktu.
+- `C:\Program Files\WinForge\journal\rust-search.txt` (505 bayt, 14:53:09) ve `\rs-launcher`, `\rs-search-C` görevleri
+  önceki bir `rust-search` kurulumundan (14:53) kalmıştı. `HKLM\SOFTWARE\WinForge` yoktu, `C:\ProgramData\WinForge` yoktu.
 - Sonuç: Test 1'in "temiz kurulum" koşulu sağlanamadı. `rust-search` bu yüzden "zaten inik" dedi ve bu koşuda
   `rust-search` journal'ı **yeniden yazılmadı**.
 - Journal içeriği (eski kuruluma ait): `tx|6b3641c0-0`, `svc|WSearch|delayed-auto`, `applied|svc|WSearch|disabled`,
@@ -41,9 +41,9 @@ Bu belge talimatın §20/§21 kurallarına göre **başarısız, kısmi ve yapı
 
 ### 2.2 Kurulum (`after-install`, 15:40:44)
 
-- Oluşanlar: `C:\Program Files\WinRust\WinRust.exe` (50.046.464 B), `version.txt` (6), `WinRust Updater.exe`,
-  `lang.txt` (`tr`), `topbar.exe` süreci (pid 4980), `\WinRust-update [Ready]` görevi,
-  `HKLM\SOFTWARE\WinRust\PhotoView\Capabilities` (ApplicationName + 11 uzantı).
+- Oluşanlar: `C:\Program Files\WinForge\WinForge.exe` (50.046.464 B), `version.txt` (6), `WinForge Updater.exe`,
+  `lang.txt` (`tr`), `topbar.exe` süreci (pid 4980), `\WinForge-update [Ready]` görevi,
+  `HKLM\SOFTWARE\WinForge\PhotoView\Capabilities` (ApplicationName + 11 uzantı).
 - Shell (`explorer.exe`) ve `HKCU\Software\rs-shell` değişmedi (Explorer değiştirme Test 4 kapsamında, açılmadı).
 - Tek uyarı: `install.log` → `rtaskmgr-win32: yüklendi geri yükleme noktası oluşturulmadı: SRSetRestorePointW: status 1058`.
   **Ürün hatası değil**: 1058 = `ERROR_SERVICE_DISABLED`, VM'de Sistem Geri Yükleme servisi kapalı. `soft()` ile
@@ -53,26 +53,26 @@ Bu belge talimatın §20/§21 kurallarına göre **başarısız, kısmi ve yapı
 ### 2.3 Kaldırma (`after-uninstall`, 15:41:18)
 
 - Kaldırılanlar: `rs-launcher`, `rs-search-C` görevleri, `journal` klasörü, `HKCU\Software\rs-shell` yok, PhotoView
-  anahtarları (`HKLM\SOFTWARE\WinRust\PhotoView`, `RegisteredApplications` girdisi, `ProgID`) silindi, topbar süreci durdu.
+  anahtarları (`HKLM\SOFTWARE\WinForge\PhotoView`, `RegisteredApplications` girdisi, `ProgID`) silindi, topbar süreci durdu.
 - **Kusur 1 — topbar kalıntısı**: `list-after-uninstall.txt` → `topbar yüklendi`. Yani `C:\Program Files\topbar\topbar.exe`
   diskte kalmıştı; komut yine de "topbar kaldırıldı" ve exit 0 dedi. Bu yüzden `updater_sync()` `topbar.installed()`
-  true görüp `\WinRust-update` görevini, `C:\Program Files\WinRust\WinRust.exe`, `WinRust Updater.exe`, `version.txt`
+  true görüp `\WinForge-update` görevini, `C:\Program Files\WinForge\WinForge.exe`, `WinForge Updater.exe`, `version.txt`
   dosyalarını **silmedi**. `rollback --yes` sonrasında bunlar da silindi.
   Kök neden: `src/install/topbar.rs::bar_uninstall` içindeki `let _ = fs::remove_dir_all(bar_dir())` hatayı yutuyordu
   (topbar.exe `--claude-hooks off` çağrısından sonra 1,5 sn bekleme yeterli olmayabilir; kilitli dosya ya da geç
   kapanan süreç). Düzeltme: `swap::remove_dir(&bar_dir(), 30)` (30 × 100 ms deneme) ve hata olursa `Err` döndürmek.
-- **Kusur 2 — boş `HKLM\SOFTWARE\WinRust` anahtarı**: `before`'da yoktu; `pv_uninstall` yalnız `...\WinRust\PhotoView`
+- **Kusur 2 — boş `HKLM\SOFTWARE\WinForge` anahtarı**: `before`'da yoktu; `pv_uninstall` yalnız `...\WinForge\PhotoView`
   alt anahtarını siliyor, üst anahtar boş kalıyordu (after-uninstall, after-rollback, after-recover, after-trial).
   Düzeltme: PhotoView silindikten sonra anahtar boşsa (içinde başka değer/alt anahtar yoksa) üst anahtar da silinir.
-- `rollback --yes` (15:42:06): `C:\Program Files\WinRust` yok, görevler boş, `explorer.exe` ve Shell `explorer.exe` yerinde.
-  Boş `HKLM\SOFTWARE\WinRust` yine kaldı (Kusur 2).
-- `C:\ProgramData\WinRust\lang.txt` kalır (kullanıcının dil tercihi; tasarım gereği).
+- `rollback --yes` (15:42:06): `C:\Program Files\WinForge` yok, görevler boş, `explorer.exe` ve Shell `explorer.exe` yerinde.
+  Boş `HKLM\SOFTWARE\WinForge` yine kaldı (Kusur 2).
+- `C:\ProgramData\WinForge\lang.txt` kalır (kullanıcının dil tercihi; tasarım gereği).
 
 ### 2.4 Kurtarma (`recover --yes`, 15:42:09) — GEÇTİ
 
-- Exit 0; `C:\ProgramData\WinRust\recover-report.txt` (138 bayt) yazıldı ("Bütün pluginler yok edildi 💥." /
+- Exit 0; `C:\ProgramData\WinForge\recover-report.txt` (138 bayt) yazıldı ("Bütün pluginler yok edildi 💥." /
   "Explorer: Windows kabuğu ve görev çubuğu geri geldi." / "Windows güvenliği: anahtarlara dokunulmadı.").
-- `explorer.exe` çalışıyor, Shell `explorer.exe`, WinRust dosya/görev/servis kalıntısı yok.
+- `explorer.exe` çalışıyor, Shell `explorer.exe`, WinForge dosya/görev/servis kalıntısı yok.
 
 ### 2.5 Deneme modu (`try 1`, after-trial 16:15:25) — KISA SÜRE GEÇTİ
 
@@ -84,7 +84,7 @@ Bu belge talimatın §20/§21 kurallarına göre **başarısız, kısmi ve yapı
 ### 2.6 Kurulum günlüğü ve kanıt yolları
 
 - Gerçek günlük: `C:\ProgramData\plugin-launcher\install.log`. Eski `vm-collect.ps1` yanlış yoldan
-  (`C:\Program Files\WinRust\install.log`) okuduğu için raporlarda `(missing)` göründü. Toplu kopyalar
+  (`C:\Program Files\WinForge\install.log`) okuduğu için raporlarda `(missing)` göründü. Toplu kopyalar
   (`install-log-after-install.txt` vb.) doğru yoldan `Copy-Evidence` ile alınmıştı; içerik yukarıdaki §2.2/§2.3 ile uyumlu.
 - `vm-collect.ps1` bu koşuda plugin klasörlerini, `HKLM\SOFTWARE\plugin-launcher` anahtarını, IFEO
   `SearchHost.exe`/`taskmgr.exe` Debugger değerini, `SearchboxTaskbarMode` ve `WSearch` başlangıç tipini okumuyordu;
@@ -95,8 +95,8 @@ Bu belge talimatın §20/§21 kurallarına göre **başarısız, kısmi ve yapı
 1. `src/update/mod.rs`: `mod swap;` → `pub(crate) mod swap;` (`remove_dir` erişimi).
 2. `src/install/topbar.rs::bar_uninstall`: `fs::remove_dir_all` yerine `crate::update::swap::remove_dir(&bar_dir(), 30)`;
    silme başarısızsa `Uninstall` artık `Err` ("topbar: ...") döner, böylece sahte başarı ve `updater_sync` hatası olmaz.
-3. `src/install/tools/apps.rs::pv_uninstall` + `drop_empty_winrust_key`: PhotoView silindikten sonra
-   `HKLM\SOFTWARE\WinRust` boşsa (başka değer/alt anahtar yoksa) silinir; `reg query /s` çıktısında kök satırından
+3. `src/install/tools/apps.rs::pv_uninstall` + `drop_empty_winforge_key`: PhotoView silindikten sonra
+   `HKLM\SOFTWARE\WinForge` boşsa (başka değer/alt anahtar yoksa) silinir; `reg query /s` çıktısında kök satırından
    başka satır varsa dokunulmaz.
 4. `scripts/vm-collect.ps1`: günlük yolu `C:\ProgramData\plugin-launcher\install.log`; plugin klasörleri
    (top level) bölümü; `HKLM\SOFTWARE\plugin-launcher /s`; IFEO `taskmgr.exe`/`SearchHost.exe` Debugger;
@@ -107,7 +107,7 @@ Bu belge talimatın §20/§21 kurallarına göre **başarısız, kısmi ve yapı
 ## 4. Yeniden derleme
 
 Düzeltmelerden sonra release derleme yapıldı (`cargo build --release --locked` workspace + `rust-search` + `plugin-launcher`,
-payload tazelendi, `dist\WinRust Ultimate Installer.exe`):
+payload tazelendi, `dist\WinForge Ultimate Installer.exe`):
 
 - Boyut: 50.049.536 bayt (47,7 MB)
 - SHA-256: `de2f32f95ce6bdd7913ad6eca0106f68b0086b9369c99da6346473f7dba6470e`
@@ -119,13 +119,13 @@ Not: `scripts\build-plugins.ps1` PowerShell 5.1'de `$ErrorActionPreference='Stop
 
 ## 5. Yeniden test için gerekenler (ilk koşudan sonra yazılanlar; büyük kısmı ikinci koşuda karşılandı)
 
-1. VM'i **temiz checkpoint'ten** aç; `before` raporunda `HKLM\SOFTWARE\WinRust` → `[exit 1]`, `journal files` → `(missing)`,
+1. VM'i **temiz checkpoint'ten** aç; `before` raporunda `HKLM\SOFTWARE\WinForge` → `[exit 1]`, `journal files` → `(missing)`,
    `scheduled tasks` boş olmalı. → **İkinci koşuda karşılandı** (checkpoint'e dönülemedi; VM `recover --yes` ile
    temizlendi, `before` raporu temiz çıktı).
-2. Yeni `WinRust Ultimate Installer.exe` (yukarıdaki SHA-256) + yeni `scripts\vm-collect.ps1` + `scripts\vm-run-tests.ps1`
-   dosyalarını VM'e kopyala; `.\vm-run-tests.ps1 -Installer 'C:\Users\Test1\Desktop\WinRust Ultimate Installer.exe'`.
-   Beklenecek yeni kanıtlar: `after-uninstall` raporunda `topbar` klasörü yok ve `list` "yüklenmedi"; `\WinRust-update`
-   görevi ve `C:\Program Files\WinRust` **before-uninstall** seviyesine dönmüş; `HKLM\SOFTWARE\WinRust` `[exit 1]`;
+2. Yeni `WinForge Ultimate Installer.exe` (yukarıdaki SHA-256) + yeni `scripts\vm-collect.ps1` + `scripts\vm-run-tests.ps1`
+   dosyalarını VM'e kopyala; `.\vm-run-tests.ps1 -Installer 'C:\Users\Test1\Desktop\WinForge Ultimate Installer.exe'`.
+   Beklenecek yeni kanıtlar: `after-uninstall` raporunda `topbar` klasörü yok ve `list` "yüklenmedi"; `\WinForge-update`
+   görevi ve `C:\Program Files\WinForge` **before-uninstall** seviyesine dönmüş; `HKLM\SOFTWARE\WinForge` `[exit 1]`;
    `install.log` rapor içinde; `HKLM\SOFTWARE\plugin-launcher\rtaskmgr-win32` eski Debugger değeri (varsa) geri gelmiş.
    → **İkinci koşuda karşılandı** (§6).
 3. Elle: Test 4 (Explorer değiştirme), Test 6 (güncelleme; ağ/manifest gerekir), Test 8 (çökme kurtarma),
@@ -134,23 +134,23 @@ Not: `scripts\build-plugins.ps1` PowerShell 5.1'de `$ErrorActionPreference='Stop
 
 ## 6. İkinci koşu (31.12.2026 17:47–17:58) — düzeltilmiş kurucuyla, temiz başlangıç
 
-Rapor klasörü: `docs/vm-reports/winrust-reports/` (21 dosya: `OZET.txt`, `steps.log`, `install-preview.json`,
+Rapor klasörü: `docs/vm-reports/winforge-reports/` (21 dosya: `OZET.txt`, `steps.log`, `install-preview.json`,
 `list-after-{install,uninstall}.txt`, `journal/rust-search.txt`, `install-log-after-*.txt` ×5,
 `vm-report-{before,after-install,after-uninstall,after-rollback,after-recover,after-trial}-*.txt`).
 Ayrıca `docs/vm-reports/vm-report-before-20261231-174654.txt` (kullanıcının koşudan önce elle aldığı, betiğin
 `before` raporuyla aynı çıktı; yalnız saat farkı 17:46:54 / 17:47:58).
-Kurucu: `C:\Users\Test1\Desktop\WinRust Ultimate Installer.exe`, SHA-256 `de2f32f9…6470e`, imza `NotSigned`.
+Kurucu: `C:\Users\Test1\Desktop\WinForge Ultimate Installer.exe`, SHA-256 `de2f32f9…6470e`, imza `NotSigned`.
 `vm-collect.ps1` SHA-256 `6aace5e7…bdbb0e` (yeni sürüm), her raporda bu SHA görünüyor. `OZET.txt`: `hata sayisi=0`;
 `bench = ATLANDI: bench.ps1 yok`.
 
 ### 6.1 Başlangıç (`before`, 17:47:58) — **temiz**
 
-- `C:\Program Files\WinRust` yok, 12 plugin klasörünün hepsi `(missing)`, `journal files` → `(missing)`,
+- `C:\Program Files\WinForge` yok, 12 plugin klasörünün hepsi `(missing)`, `journal files` → `(missing)`,
   zamanlanmış görev yok, süreçlerde yalnız `explorer pid=6812`.
-- Kayıt defteri: `HKLM\SOFTWARE\WinRust` boş yanıt + `[exit 0]` (anahtar yok; nedeni §6.6), `HKCU\Software\WinRust`,
+- Kayıt defteri: `HKLM\SOFTWARE\WinForge` boş yanıt + `[exit 0]` (anahtar yok; nedeni §6.6), `HKCU\Software\WinForge`,
   `HKCU\Software\rs-shell`, `HKLM\SOFTWARE\plugin-launcher`, IFEO `taskmgr.exe` ve `SearchHost.exe` → `[exit 1]`;
   Shell `explorer.exe`; `SearchboxTaskbarMode` `0x2`; `WSearch` `AUTO_START (DELAYED)`.
-- Kalan iki dosya tasarım gereği kalıcı: `C:\ProgramData\WinRust\lang.txt` (`tr`), `recover-report.txt` (önceki
+- Kalan iki dosya tasarım gereği kalıcı: `C:\ProgramData\WinForge\lang.txt` (`tr`), `recover-report.txt` (önceki
   `recover`'ın 138 baytlık raporu). `C:\ProgramData\plugin-launcher\install.log` 1069 bayt, 15:43 tarihli (ilk koşunun
   günlüğü; günlük silinmez, eklenir).
 
@@ -159,10 +159,10 @@ Kurucu: `C:\Users\Test1\Desktop\WinRust Ultimate Installer.exe`, SHA-256 `de2f32
 - `install all --yes --lang tr` exit 0; 7 plugin ("rust-search yüklendi. Uyarılar: 1", `rtaskmgr-win32`, `topbar`,
   `wiztree`, `photoview`, `rust-settings`, `rust-shortcuts`). `list-after-install.txt`: bu 7'si `yüklendi`,
   `rust-explorer`, `rust-explorer-app`, `wintools`, `debloat`, `purge` `yüklenmedi`.
-- `after-install`: `WinRust.exe` 50.049.536 B, `version.txt` 6, `journal\rust-search.txt` 505 B; plugin klasörleri
-  (topbar 4 exe, rs-search 3 dosya, rtaskmgr 3 exe, photoview, rust-settings, rust-shortcuts, winrust-disk);
-  süreç `topbar pid=7256`; görevler `\rs-launcher [Ready]`, `\rs-search-C [Running]`, `\WinRust-update [Ready]`;
-  `HKLM\SOFTWARE\WinRust\PhotoView\Capabilities` + 11 uzantı; IFEO `taskmgr.exe` Debugger
+- `after-install`: `WinForge.exe` 50.049.536 B, `version.txt` 6, `journal\rust-search.txt` 505 B; plugin klasörleri
+  (topbar 4 exe, rs-search 3 dosya, rtaskmgr 3 exe, photoview, rust-settings, rust-shortcuts, winforge-disk);
+  süreç `topbar pid=7256`; görevler `\rs-launcher [Ready]`, `\rs-search-C [Running]`, `\WinForge-update [Ready]`;
+  `HKLM\SOFTWARE\WinForge\PhotoView\Capabilities` + 11 uzantı; IFEO `taskmgr.exe` Debugger
   `"C:\Program Files\rtaskmgr\rtaskmgr-win32.exe"`; IFEO `SearchHost.exe` Debugger `cmd.exe /c exit`;
   `SearchboxTaskbarMode 0x0`; **`WSearch` `START_TYPE : 4 DISABLED`**.
 - Journal (`journal/rust-search.txt`): **yeni tx `tx|6b366b21-0`** bu kurulumda yazıldı (eski koşunun `6b3641c0-0`
@@ -175,13 +175,13 @@ Kurucu: `C:\Users\Test1\Desktop\WinRust Ultimate Installer.exe`, SHA-256 `de2f32
 - 11 `uninstall`: `debloat`, `purge`, `wintools`, `rust-explorer-app` → "inik değil"; `rust-shortcuts`,
   `rust-settings`, `photoview`, `wiztree`, `rust-search`, `rtaskmgr-win32`, `topbar` → "kaldırıldı." Hepsi exit 0.
 - `after-uninstall` (17:52:16): **12 pluginin hepsi `yüklenmedi`** (Kusur 1 düzeldi); tüm plugin klasörleri
-  `(missing)`, `C:\Program Files\WinRust` `(missing)`, `journal` klasörü silinmiş, süreç yalnız `explorer pid=6812`,
-  görev listesi boş; `HKLM\SOFTWARE\WinRust` → `ERROR … unable to find` `[exit 1]` (**Kusur 2 düzeldi**);
+  `(missing)`, `C:\Program Files\WinForge` `(missing)`, `journal` klasörü silinmiş, süreç yalnız `explorer pid=6812`,
+  görev listesi boş; `HKLM\SOFTWARE\WinForge` → `ERROR … unable to find` `[exit 1]` (**Kusur 2 düzeldi**);
   `HKCU\Software\rs-shell` ve `HKLM\SOFTWARE\plugin-launcher` yok; IFEO `taskmgr.exe` ve `SearchHost.exe` `[exit 1]`;
   `SearchboxTaskbarMode` `0x2` (geri geldi); `WSearch` `START_TYPE : 2 AUTO_START (DELAYED)` (geri geldi);
   Shell `explorer.exe`.
 - Yeniden `install all --yes --lang tr` exit 0 → `rollback --yes` "Bütün pluginler yok edildi 💥." exit 0.
-  `after-rollback` (17:53:50): yukarıdaki temiz durumla aynı (klasörler yok, görev yok, `HKLM\SOFTWARE\WinRust` `[exit 1]`).
+  `after-rollback` (17:53:50): yukarıdaki temiz durumla aynı (klasörler yok, görev yok, `HKLM\SOFTWARE\WinForge` `[exit 1]`).
 - `recover --yes` exit 0 ("Bütün pluginler yok edildi 💥. / Explorer: Windows kabuğu ve görev çubuğu geri geldi. /
   Windows güvenliği: anahtarlara dokunulmadı."). `after-recover` (17:54:15): temiz; `recover-report.txt` 138 B.
 - `install-log-after-rollback.txt` / `-after-recover.txt`: rollback ve recover günlüğe satır eklemez (yalnız üçüncü
@@ -191,7 +191,7 @@ Kurucu: `C:\Users\Test1\Desktop\WinRust Ultimate Installer.exe`, SHA-256 `de2f32
 
 - `try 1` exit 0, "Deneme bitti; her şey eski hâlinde". Günlük: `trial: 1 min` → `trial: box closed after 60 s,
   answer 1, topbar running: true` → `trial: ended` (toplam ~62 sn). Bu koşuda tek MessageBox ~60 sn sonra kapandı.
-- `after-trial`: temiz durum (`after-recover` ile aynı): klasör yok, `HKLM\SOFTWARE\WinRust` `[exit 1]`, IFEO `[exit 1]`,
+- `after-trial`: temiz durum (`after-recover` ile aynı): klasör yok, `HKLM\SOFTWARE\WinForge` `[exit 1]`, IFEO `[exit 1]`,
   `SearchboxTaskbarMode 0x2`, görev yok, süreç yalnız explorer. Rapor zamanı doğru (17:57:29).
 - **15 dakikalık `try 15` yapılmadı.**
 
@@ -207,7 +207,7 @@ Kurucu: `C:\Users\Test1\Desktop\WinRust Ultimate Installer.exe`, SHA-256 `de2f32
 | Test 5 kısa — `try 1` | ✅ (tek MessageBox ~60 sn; `try 15` ⬜) |
 | Test 9 imza | ✅ `NotSigned` (doğru beyan); UAC/SmartScreen ve gizli pencere gözlemi ⬜ |
 | Kusur 1 (topbar kalıntısı) düzeldi mi? | ✅ bu koşuda oluşmadı; `bar_uninstall` hatayı artık `Err` döndürüyor |
-| Kusur 2 (boş `HKLM\SOFTWARE\WinRust`) düzeldi mi? | ✅ anahtar silinmiş (`[exit 1]`) |
+| Kusur 2 (boş `HKLM\SOFTWARE\WinForge`) düzeldi mi? | ✅ anahtar silinmiş (`[exit 1]`) |
 
 ### 6.5 Hâlâ yapılmayanlar
 
@@ -218,9 +218,9 @@ Kurucu: `C:\Users\Test1\Desktop\WinRust Ultimate Installer.exe`, SHA-256 `de2f32
 
 ### 6.6 Küçük gözlemler (ürün hatası değil, not)
 
-- `before` raporunda `HKLM\SOFTWARE\WinRust` için boş çıktı + `[exit 0]` görünüyor; aynı anahtar `after-uninstall`,
+- `before` raporunda `HKLM\SOFTWARE\WinForge` için boş çıktı + `[exit 0]` görünüyor; aynı anahtar `after-uninstall`,
   `after-rollback`, `after-recover`, `after-trial` raporlarında `[exit 1]`. Yani anahtar `before`'da yoktu; fark
   `vm-collect.ps1`'in `reg query` çıktısını/çıkış kodunu yazma biçiminden geliyor olabilir (kritik değil, `[exit 1]`
   beklenen değer olduğu için betikteki bu ayrıntı incelenebilir; not olarak bırakıldı).
-- `C:\ProgramData\WinRust\lang.txt`, `recover-report.txt` ve `C:\ProgramData\plugin-launcher\install.log` kurulum
+- `C:\ProgramData\WinForge\lang.txt`, `recover-report.txt` ve `C:\ProgramData\plugin-launcher\install.log` kurulum
   öncesinde ve kaldırma sonrasında kalır (tasarım gereği: dil tercihi, son kurtarma raporu, eklemeli günlük).

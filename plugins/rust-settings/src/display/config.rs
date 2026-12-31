@@ -4,7 +4,7 @@ use super::{Name, PREV_SCALE, PREV_TOPO, current_dm, name_text, refresh::path_re
 use std::ptr::{null, null_mut};
 
 // ---- scale and HDR of the selected display (DisplayConfig) ----
-// HDR is in winrust_common::hdr. The scale is not documented: types -3 / -4 of DisplayConfig(Get|Set)DeviceInfo are
+// HDR is in winforge_common::hdr. The scale is not documented: types -3 / -4 of DisplayConfig(Get|Set)DeviceInfo are
 // what Windows' own Settings app uses (stable since Windows 10 1607); the values are steps relative to the recommended scale.
 use windows_sys::Win32::Devices::Display::*;
 use windows_sys::Win32::{Foundation::{ERROR_INSUFFICIENT_BUFFER, POINT}, Graphics::Gdi::{HMONITOR, MONITOR_DEFAULTTOPRIMARY, MonitorFromPoint}};
@@ -228,11 +228,11 @@ pub fn set_scale_index(i: usize) -> bool {
 
 /// HDR of the selected display: None = it cannot do HDR, else on or off.
 pub fn hdr() -> Option<bool> {
-    winrust_common::hdr::state(&selected_path()?)
+    winforge_common::hdr::state(&selected_path()?)
 }
 
 pub fn set_hdr(on: bool) -> bool {
-    selected_path().is_some_and(|p| winrust_common::hdr::set(&p, on))
+    selected_path().is_some_and(|p| winforge_common::hdr::set(&p, on))
 }
 
 /// Sets the scale of the selected display to the raw step `rel` (relative to the recommended scale).

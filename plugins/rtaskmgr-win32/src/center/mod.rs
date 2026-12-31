@@ -10,7 +10,7 @@ use crate::data::Data;
 use crate::model::{Row, dec, fmt_cpu, section};
 use crate::ui::fmt_mem;
 use meta::{Risk, metric_title, opt_meta, risk_text, verdict_text};
-use winrust_common::perf::{
+use winforge_common::perf::{
     metric::Metric,
     profile::{self, ProfileId},
 };
@@ -49,7 +49,7 @@ pub fn rows(d: &Data) -> Vec<Row> {
 /// The last recovery report written by `recover --yes`, if any.
 fn last_report() -> Option<String> {
     let base = std::env::var("ProgramData").ok()?;
-    let s = std::fs::read_to_string(format!(r"{base}\WinRust\recover-report.txt")).ok()?;
+    let s = std::fs::read_to_string(format!(r"{base}\WinForge\recover-report.txt")).ok()?;
     let s = s.trim();
     (!s.is_empty()).then(|| s.to_string())
 }
@@ -184,7 +184,7 @@ fn meas_rows() -> Vec<Row> {
     let measuring = t!("Идёт измерение…", "Measuring…", ar: "جارٍ القياس…", ja: "測定中…", pt: "Medindo…", zh: "正在测量…", es: "Midiendo…", de: "Messung läuft…", fr: "Mesure en cours…", tr: "Ölçülüyor…", tw: "測量中…", uk: "Триває вимірювання…", pl: "Trwa pomiar…");
     let hint = t!("Нет данных — нажмите «Измерить»", "No data — press Measure", ar: "لا بيانات — اضغط «قياس»", ja: "データがありません — [測定] を押してください", pt: "Sem dados — pressione Medir", zh: "没有数据——请按“测量”", es: "Sin datos: pulsa Medir", de: "Keine Daten – „Messen“ drücken", fr: "Aucune donnée — appuyez sur Mesurer", tr: "Veri yok — Ölç düğmesine basın", tw: "沒有資料——請按「測量」", uk: "Немає даних — натисніть «Виміряти»", pl: "Brak danych — naciśnij Pomiar");
     let base = t!("Базовая точка сохранена — измените систему и нажмите «Измерить» ещё раз", "Baseline saved — change the system and press Measure again", ar: "تم حفظ نقطة الأساس — غيّر النظام واضغط «قياس» مرة أخرى", ja: "基準値を保存しました — システムを変更して [測定] をもう一度押してください", pt: "Linha de base salva — altere o sistema e pressione Medir novamente", zh: "基线已保存——请更改系统后再次按“测量”", es: "Línea base guardada: cambia el sistema y pulsa Medir otra vez", de: "Ausgangswert gespeichert – System ändern und erneut „Messen“ drücken", fr: "Référence enregistrée — modifiez le système puis appuyez de nouveau sur Mesurer", tr: "Başlangıç değeri kaydedildi — sistemi değiştirin ve Ölç düğmesine yeniden basın", tw: "已儲存基準值——請變更系統後再按一次「測量」", uk: "Базову точку збережено — змініть систему й натисніть «Виміряти» ще раз", pl: "Zapisano punkt odniesienia — zmień system i naciśnij Ponownie Pomiar");
-    winrust_common::perf::metric::ALL
+    winforge_common::perf::metric::ALL
         .iter()
         .map(|&m| {
             let ch = changes.iter().find(|c| c.metric == m);
@@ -215,7 +215,7 @@ fn meas_rows() -> Vec<Row> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use winrust_common::perf::metric::{Reading, Snapshot};
+    use winforge_common::perf::metric::{Reading, Snapshot};
 
     #[test]
     fn every_row_has_five_cells_and_sections_have_heads() {
@@ -281,7 +281,7 @@ mod tests {
         a.set(Metric::IdleCpuPct, Reading::Value(20.0));
         let mut b = Snapshot::new(20);
         b.set(Metric::IdleCpuPct, Reading::Value(10.0));
-        let ch = winrust_common::perf::compare::compare(&a, &b);
+        let ch = winforge_common::perf::compare::compare(&a, &b);
         let c = ch.iter().find(|c| c.metric == Metric::IdleCpuPct).unwrap();
         assert_eq!(verdict_text(c.verdict), "Стало лучше");
         assert_eq!(fmt_val(Metric::IdleCpuPct, 20.0), "20.0%");

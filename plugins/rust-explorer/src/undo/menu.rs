@@ -27,7 +27,7 @@ fn labels() -> (Option<String>, Option<String>) {
 
 /// Adds the rows to menu `m`; what there is none of gets no row, like Paste with nothing to paste.
 pub(crate) unsafe fn append(m: HMENU) {
-    use winrust_common::shortcuts::{Action, get};
+    use winforge_common::shortcuts::{Action, get};
     let (undo, redo) = labels();
     for (id, glyph, label, key) in [(UNDO, "\u{E7A7}", undo, get(Action::ExplorerUndo)), (REDO, "\u{E7A6}", redo, get(Action::ExplorerRedo))] {
         let Some(label) = label else { continue };

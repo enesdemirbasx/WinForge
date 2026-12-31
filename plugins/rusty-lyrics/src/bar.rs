@@ -1,4 +1,4 @@
-//! Where the text goes: over a WinRust bar, beside the tray or at the left end. The bar itself is only looked at.
+//! Where the text goes: over a WinForge bar, beside the tray or at the left end. The bar itself is only looked at.
 use crate::settings::Settings;
 use crate::tray::Tray;
 use std::ptr::{null, null_mut};
@@ -7,7 +7,7 @@ use windows_sys::Win32::Graphics::Gdi::{GetMonitorInfoW, HMONITOR, MONITOR_DEFAU
 use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 use windows_sys::w;
-use winrust_common::style::{self, Pal, Side};
+use winforge_common::style::{self, Pal, Side};
 
 // logical pixels, scaled with the bar
 pub const GAP: i32 = 16; // from the text to the tray or the screen's edge
@@ -216,7 +216,7 @@ unsafe fn main_bar() -> Option<(HWND, i32)> {
     }
 }
 
-/// A WinRust bar (0 is the main one, then come `others`) and where the text goes above it. None: no bar, hidden, standing on
+/// A WinForge bar (0 is the main one, then come `others`) and where the text goes above it. None: no bar, hidden, standing on
 /// a side, or a dock. `own` is the window of the text.
 pub fn place(i: usize, &Settings { left, width, size, one, .. }: &Settings, own: HWND, seen: &mut Seen) -> Option<(HWND, Spot)> {
     unsafe {

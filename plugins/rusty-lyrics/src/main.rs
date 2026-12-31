@@ -1,11 +1,11 @@
-//! Rusty lyrics: two lines of synced Spotify lyrics on the WinRust bar, and more of them while the mouse is there.
+//! Rusty lyrics: two lines of synced Spotify lyrics on the WinForge bar, and more of them while the mouse is there.
 //! Its windows are its own, over the bar: neither the bar nor View Bar Spotify beside the text has to do anything for it.
 //!   rusty-lyrics.exe                 runs if the settings say so (they say no until someone switches it on)
 //!   rusty-lyrics.exe --show on|off   switches it on or off
 //!   rusty-lyrics.exe --settings      opens the settings window, a process of its own
 #![windows_subsystem = "windows"]
 #[macro_use]
-extern crate winrust_common;
+extern crate winforge_common;
 
 mod anim;
 mod app;
@@ -36,7 +36,7 @@ use windows_sys::Win32::System::Threading::CreateMutexW;
 use windows_sys::Win32::UI::HiDpi::{DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, SetProcessDpiAwarenessContext};
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 use windows_sys::w;
-use winrust_common::style;
+use winforge_common::style;
 
 thread_local!(static APP: RefCell<Option<App>> = const { RefCell::new(None) });
 
@@ -56,7 +56,7 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> 
         WM_LBUTTONDOWN | WM_RBUTTONDOWN => app(|a| a.press(msg)),
         WM_RBUTTONUP => if app(|a| a.release(msg)).is_some() { menu(hwnd) },
         WM_LBUTTONUP => match app(|a| a.release(msg)) {
-            Some(Click::Spotify) => _ = winrust_common::launch::program("spotify:"),
+            Some(Click::Spotify) => _ = winforge_common::launch::program("spotify:"),
             Some(Click::Pause) => player::toggle(),
             _ => {}
         },
@@ -70,10 +70,10 @@ fn menu(hwnd: HWND) {
     let Some((set, place, dpi)) = app(|a| a.open_menu(hwnd)) else { return };
     match menu::ask(&set, place, dpi) {
         Some(Picked::Set(key, word)) => saved(settings::set(set.show, key, &word)),
-        Some(Picked::Author) => _ = winrust_common::launch::url("https://github.com/Mindus1"),
+        Some(Picked::Author) => _ = winforge_common::launch::url("https://github.com/Mindus1"),
         Some(Picked::Customize) => if let Ok(exe) = std::env::current_exe() {
             unsafe { AllowSetForegroundWindow(ASFW_ANY) }; // its window comes to the front
-            winrust_common::launch::executable_args(&exe, &["--settings"]);
+            winforge_common::launch::executable_args(&exe, &["--settings"]);
         },
         None => {}
     }
@@ -86,8 +86,8 @@ pub fn saved(done: std::io::Result<()>) {
 }
 
 fn main() {
-    winrust_common::crash::log_panics("rusty-lyrics");
-    let args: Vec<String> = winrust_common::launch::args().skip(1).collect();
+    winforge_common::crash::log_panics("rusty-lyrics");
+    let args: Vec<String> = winforge_common::launch::args().skip(1).collect();
     let show = (args.first().map(String::as_str) == Some("--show")).then(|| args.get(1).map(String::as_str) != Some("off"));
     let _ = settings::prepare(show);
     if args.first().map(String::as_str) == Some("--settings") {
@@ -108,6 +108,6 @@ fn main() {
         SetTimer(first.hwnd(), WATCH, WATCH_MS, None);
         APP.set(Some(first));
         let mut m = MSG::default();
-        while winrust_common::msg::next(&mut m) { DispatchMessageW(&m); }
+        while winforge_common::msg::next(&mut m) { DispatchMessageW(&m); }
     }
 }

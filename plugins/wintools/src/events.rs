@@ -4,7 +4,7 @@ use crate::gui::*;
 use std::cell::{Cell, OnceCell, RefCell};
 use std::ptr::{null, null_mut};
 use windows_sys::Win32::System::EventLog::*;
-use winrust_common::{t, tf};
+use winforge_common::{t, tf};
 
 mod copy;
 mod message;

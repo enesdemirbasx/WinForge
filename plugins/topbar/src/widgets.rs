@@ -1,5 +1,5 @@
 //! topbar: widgets: the built-in processor and memory ones (#205) and the mods'. The `widget` blocks of the mods run in rs-launcher (with the user's normal rights, never in this
-//! elevated bar); their texts arrive in %LOCALAPPDATA%\WinRust\widgets.txt, one per line, rewritten only when one
+//! elevated bar); their texts arrive in %LOCALAPPDATA%\WinForge\widgets.txt, one per line, rewritten only when one
 //! changes. They sit as small pills between the tray icons and the system group. Not on a side bar: text does not fit.
 //!
 //! A pill keeps the room it was given. `Layout` takes the widgets' width off the row (`sys.0 - widgets::width()`), and the
@@ -20,7 +20,7 @@ static TEXTS: Mutex<Vec<String>> = Mutex::new(Vec::new());
 static STAMP: Mutex<Option<std::time::SystemTime>> = Mutex::new(None);
 
 fn file() -> Option<PathBuf> {
-    winrust_common::mods::widgets_file()
+    winforge_common::mods::widgets_file()
 }
 
 static OWN: Mutex<Vec<String>> = Mutex::new(Vec::new()); // the built-in ones, left of the mods'
@@ -252,7 +252,7 @@ fn poll_mods() -> bool {
 
 /// At most 6 widgets of at most 40 characters: a mod must not push the tray off the bar.
 fn parse(s: &str) -> Vec<String> {
-    winrust_common::mods::parse_widgets(s)
+    winforge_common::mods::parse_widgets(s)
 }
 
 const PAD: i32 = 10; // inside a pill, each side
@@ -279,7 +279,7 @@ fn slots(dc: HDC, f: HFONT, t: &[String]) -> Vec<i32> {
     let widths = latched(&mut all, cell, t.len());
     for (i, s) in t.iter().enumerate() {
         let sam = sample(s);
-        let want = if let Some(p) = winrust_common::mods::parts::decode(s) {
+        let want = if let Some(p) = winforge_common::mods::parts::decode(s) {
             (unsafe { draw::content_width(dc, f, &p) }) + 2 * sc(PAD)
         } else if sam.contains('\n') {
             sam.lines().map(|l| unsafe { text_size(dc, f, l).0 }).max().unwrap_or(0) + 2 * sc(PAD)
@@ -326,7 +326,7 @@ pub(crate) unsafe fn paint_for(dc: HDC, x0: i32, top: i32, bot: i32, glass: bool
         let pill = mix(pal().bg, pal().hover, 0.8);
         if glass { crate::mac::wash(dc, r, 0.1, sc(8)); } else if alpha == 255 { fill(dc, r, pill, sc(8)); }
         SelectObject(dc, f_small);
-        if let Some(p) = winrust_common::mods::parts::decode(s) {
+        if let Some(p) = winforge_common::mods::parts::decode(s) {
             draw::pill(dc, f_small, &p, RECT { left: x + sc(PAD), top: pt, right: x + w - sc(PAD), bottom: pb }, pill);
         } else if s.contains('\n') {
             // the compact pill: one line per reading, each centred in its own half, never overlapping

@@ -120,12 +120,12 @@ fn settled_row_requires_exact_positions_and_current_button_identities() {
 
 #[test]
 fn power_buttons_at_rest_keep_translucent_bar_background() {
-    const CHILD: &str = "WINRUST_POWER_BACKDROP_TEST_CHILD";
+    const CHILD: &str = "WINFORGE_POWER_BACKDROP_TEST_CHILD";
     if std::env::var_os(CHILD).is_none() {
-        let profile = std::env::temp_dir().join(format!("winrust-power-backdrop-{}", std::process::id()));
+        let profile = std::env::temp_dir().join(format!("winforge-power-backdrop-{}", std::process::id()));
         let result = std::process::Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "paint::paint_tests::power_buttons_at_rest_keep_translucent_bar_background", "--nocapture"])
-            .env(CHILD, "1").env("APPDATA", &profile).env_remove("WINRUST_STYLE").output().unwrap();
+            .env(CHILD, "1").env("APPDATA", &profile).env_remove("WINFORGE_STYLE").output().unwrap();
         let _ = std::fs::remove_dir_all(&profile);
         assert!(result.status.success() && String::from_utf8_lossy(&result.stdout).contains("1 passed"),
             "{}\n{}", String::from_utf8_lossy(&result.stdout), String::from_utf8_lossy(&result.stderr));
@@ -150,7 +150,7 @@ fn power_buttons_at_rest_keep_translucent_bar_background() {
         assert!(!dc.is_null() && !bmp.is_null() && !bits.is_null());
         let old = SelectObject(dc, bmp);
         let cr = RECT { left: 0, top: 0, right: w, bottom: h };
-        let _pm = winrust_common::dwrite::premultiplied_scope(true);
+        let _pm = winforge_common::dwrite::premultiplied_scope(true);
         SetBkMode(dc, TRANSPARENT as i32);
 
         for style in [Style::Win11Light, Style::Win11Dark, Style::Normal] {
@@ -215,12 +215,12 @@ fn power_buttons_at_rest_keep_translucent_bar_background() {
 
 #[test]
 fn widget_pills_respect_bar_opacity_and_glass() {
-    const CHILD: &str = "WINRUST_WIDGET_OPACITY_TEST_CHILD";
+    const CHILD: &str = "WINFORGE_WIDGET_OPACITY_TEST_CHILD";
     if std::env::var_os(CHILD).is_none() {
-        let profile = std::env::temp_dir().join(format!("winrust-widget-opacity-{}", std::process::id()));
+        let profile = std::env::temp_dir().join(format!("winforge-widget-opacity-{}", std::process::id()));
         let result = std::process::Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "paint::paint_tests::widget_pills_respect_bar_opacity_and_glass", "--nocapture"])
-            .env(CHILD, "1").env("APPDATA", &profile).env_remove("WINRUST_STYLE").output().unwrap();
+            .env(CHILD, "1").env("APPDATA", &profile).env_remove("WINFORGE_STYLE").output().unwrap();
         let _ = std::fs::remove_dir_all(&profile);
         assert!(result.status.success() && String::from_utf8_lossy(&result.stdout).contains("1 passed"),
             "{}\n{}", String::from_utf8_lossy(&result.stdout), String::from_utf8_lossy(&result.stderr));
@@ -256,7 +256,7 @@ fn widget_pills_respect_bar_opacity_and_glass() {
         fill(dc, cr, pal().bg, 0);
         let mut bg = Vec::new();
         background(bits, w, h, &mut bg);
-        let _pm = winrust_common::dwrite::premultiplied_scope(true);
+        let _pm = winforge_common::dwrite::premultiplied_scope(true);
         widgets::paint_for(dc, 8, 4, 44, false, 128);
         GdiFlush();
         let px = std::slice::from_raw_parts(bits, (w * h) as usize);
@@ -337,7 +337,7 @@ fn present_recovers_from_silent_opacity_switches_without_calling_layer() {
         assert!(!wdc.is_null() && !dc.is_null() && !bmp.is_null() && !bits.is_null());
         let old = SelectObject(dc, bmp);
         let cr = RECT { left: 0, top: 0, right: 64, bottom: 24 };
-        // Cycle opacity without calling layer(): simulates dropped WinRustStyleChanged / stale cache refresh.
+        // Cycle opacity without calling layer(): simulates dropped WinForgeStyleChanged / stale cache refresh.
         for pct in [100u8, 85, 70, 55, 40, 0, 100, 0, 100] {
             let alpha = bar_alpha_of(pct);
             let per_pixel = alpha < 255;

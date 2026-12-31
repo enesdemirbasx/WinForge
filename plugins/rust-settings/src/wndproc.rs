@@ -45,17 +45,17 @@ pub(crate) unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: 
 
 unsafe fn handle(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
     unsafe {
-        if msg == winrust_common::style::msg() {
-            winrust_common::style::reload(); // the style or UI font changed: repaint in it
-            winrust_common::rtl::apply(hwnd as isize);
+        if msg == winforge_common::style::msg() {
+            winforge_common::style::reload(); // the style or UI font changed: repaint in it
+            winforge_common::rtl::apply(hwnd as isize);
             glass::reload_aurora();
             frame(hwnd);
-            winrust_common::icons::apply(hwnd, 1);
+            winforge_common::icons::apply(hwnd, 1);
             sync_ui_font_row(hwnd);
             return 0;
         }
-        if msg == winrust_common::shortcuts::msg() {
-            winrust_common::shortcuts::reload();
+        if msg == winforge_common::shortcuts::msg() {
+            winforge_common::shortcuts::reload();
             if APP.with_borrow(|a| a.page == SHORTCUTS_PAGE) {
                 refresh_page(hwnd);
             } else {
@@ -216,17 +216,17 @@ unsafe fn handle(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
                 if APP.with_borrow(|a| a.pick.as_ref().is_none_or(|pk| pk.t0.elapsed().as_millis() > 220)) {
                     KillTimer(hwnd, 4);
                 } else {
-                    winrust_common::frames::next(hwnd, 4);
+                    winforge_common::frames::next(hwnd, 4);
                 }
                 InvalidateRect(hwnd, null(), 0);
                 0
             }
             WM_MOUSEWHEEL => on_wheel(hwnd, wp, lp),
-            winrust_common::touch::WM_GESTURENOTIFY => {
-                winrust_common::touch::allow_vertical_pan(hwnd);
+            winforge_common::touch::WM_GESTURENOTIFY => {
+                winforge_common::touch::allow_vertical_pan(hwnd);
                 DefWindowProcW(hwnd, msg, wp, lp)
             }
-            winrust_common::touch::WM_GESTURE => on_gesture(hwnd, wp, lp),
+            winforge_common::touch::WM_GESTURE => on_gesture(hwnd, wp, lp),
             WM_TIMER if wp == 2 => on_refresh_timer(hwnd),
             WM_TIMER => {
                 // the countdown of an unconfirmed display change: at 0 it goes back by itself

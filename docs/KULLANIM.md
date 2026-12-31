@@ -1,4 +1,4 @@
-# WinRust — Adım Adım Kullanım Kılavuzu
+# WinForge — Adım Adım Kullanım Kılavuzu
 
 Bu kılavuz sıfırdan başlar: programı derlemek, denemek, kurmak, kullanmak, kaldırmak ve GitHub hesabına
 (`enesdemirbasx`) yüklemek. Her adımda **ne yapacağın**, **hangi komutu çalıştıracağın** ve **geri ne
@@ -8,7 +8,7 @@ döndüğünü nasıl anlayacağın** yazıyor.
 
 ## 0. Kısaca bu program nedir?
 
-WinRust, Windows'ta kullandığın birtakım araçları tek bir yükleyiciyle getiren bir uygulama paketidir:
+WinForge, Windows'ta kullandığın birtakım araçları tek bir yükleyiciyle getiren bir uygulama paketidir:
 
 | Araç | Ne işe yarar |
 |---|---|
@@ -44,11 +44,11 @@ Bu kılavuzda her komutun başında hangi pencerede çalışacağı yazar.
 **Nerede:** Normal PowerShell penceresi (yönetici gerekmez)
 
 ```powershell
-cd C:\Users\enesd\Projeler\winrust
+cd C:\Users\enesd\Projeler\winforge
 powershell -NoProfile -File scripts\build-all.ps1
 ```
 
-**Ne olur:** 3–4 dakika sürer, sonunda `done: C:\Users\enesd\Projeler\winrust\target\release\plugin-launcher.exe`
+**Ne olur:** 3–4 dakika sürer, sonunda `done: C:\Users\enesd\Projeler\winforge\target\release\plugin-launcher.exe`
 satırı görünür.
 
 **Başarılı olup olmadığını nasıl anlarsın:** Son satırlarda `build-exit=0` yazar ya da hiç `error` görmezsin.
@@ -57,7 +57,7 @@ satırı görünür.
 
 | Dosya | Açıklama |
 |---|---|
-| `target\release\plugin-launcher.exe` | Tek yükleyici. Bütün araçlar bunun içinde. Kurulumda bu dosya **WinRust.exe** olur. |
+| `target\release\plugin-launcher.exe` | Tek yükleyici. Bütün araçlar bunun içinde. Kurulumda bu dosya **WinForge.exe** olur. |
 | `plugins\rust-search\target\release\rs.exe` | Arama programı (ayrıca derlenir) |
 | `target\release\SHA256SUMS.txt` | Dosyaların doğrulama özetleri (bozulma kontrolü) |
 
@@ -71,7 +71,7 @@ satırı görünür.
 **Nerede:** Normal PowerShell
 
 ```powershell
-cd C:\Users\enesd\Projeler\winrust\target\release
+cd C:\Users\enesd\Projeler\winforge\target\release
 .\plugin-launcher.exe try 15
 ```
 
@@ -91,7 +91,7 @@ uyarıyı gizlemeye çalışmaz.
 ### 4.1 Önce ne değişeceğini oku (salt okunur, hiçbir şeyi değiştirmez)
 
 ```powershell
-cd C:\Users\enesd\Projeler\winrust\target\release
+cd C:\Users\enesd\Projeler\winforge\target\release
 .\plugin-launcher.exe install all --dry-run
 ```
 
@@ -102,7 +102,7 @@ Ekranda hangi aracın kurulacağı ve hangi ayarların değişeceği listelenir.
 **Nerede:** **Yönetici olarak** açılmış PowerShell (Başlat → PowerShell → sağ tık → "Yönetici olarak çalıştır")
 
 ```powershell
-cd C:\Users\enesd\Projeler\winrust\target\release
+cd C:\Users\enesd\Projeler\winforge\target\release
 .\plugin-launcher.exe install all --yes
 ```
 
@@ -161,7 +161,7 @@ Kurulduktan sonra:
 
 **Ayar uygulamasının 18 bölümü:** Görüntü, Ses, Güç/Pil/Depolama, Ağ, Bluetooth, Uygulamalar, Varsayılan
 uygulamalar, Windows Update, Kişiselleştirme, Duvar kağıdı/Kilit ekranı, Topbar, Sağ tık menüsü, Güvenlik,
-Kısayollar, WinRust güncelleme, **Sistem**, **Gizlilik**, **Hakkında**.
+Kısayollar, WinForge güncelleme, **Sistem**, **Gizlilik**, **Hakkında**.
 
 ---
 
@@ -175,7 +175,7 @@ Kısayollar, WinRust güncelleme, **Sistem**, **Gizlilik**, **Hakkında**.
 .\plugin-launcher.exe rollback --yes          # kurulan her şeyi ters sırayla kaldır
 ```
 
-**Güvenlik ağı:** Program her değişiklikten önce eski ayarı `C:\Program Files\WinRust\journal\` dosyasına
+**Güvenlik ağı:** Program her değişiklikten önce eski ayarı `C:\Program Files\WinForge\journal\` dosyasına
 yazar. Kaldırma sırasında bu dosya okunarak eski ayarlar geri yüklenir. Kurulum ortasında bir hata olursa araç
 otomatik geri alınır.
 
@@ -186,7 +186,7 @@ otomatik geri alınır.
 ## 7. Doğrulama ve test komutları
 
 ```powershell
-cd C:\Users\enesd\Projeler\winrust
+cd C:\Users\enesd\Projeler\winforge
 
 # Tüm testler + kod denetimi (uyarılar hata sayılır)
 powershell -NoProfile -File scripts\check.ps1
@@ -202,7 +202,7 @@ satırın hepsi `OK`.
 
 ## 8. Kendi GitHub hesabına (`enesdemirbasx`) yükleme
 
-Depo yüklendi: **https://github.com/enesdemirbasx/WinRust** (public, varsayılan dal `work/w0-m0`). Yerel `mine`
+Depo yüklendi: **https://github.com/enesdemirbasx/WinForge** (public, varsayılan dal `work/w0-m0`). Yerel `mine`
 uzak adresi bu depoyu gösteriyor; sonraki değişiklikleri göndermek için yalnız `git push mine work/w0-m0` yeter.
 Aşağıdaki 8.1–8.3 adımları ilk kurulumda gerekliydi; bundan sonra yalnız 8.2 komutu kullanılır.
 
@@ -214,7 +214,7 @@ Aşağıdaki 8.1–8.3 adımları ilk kurulumda gerekliydi; bundan sonra yalnız
 ### 8.1 GitHub'da boş depoyu oluştur (1 dakika)
 
 1. Tarayıcıda https://github.com/new adresine git (hesabın: `enesdemirbasx`).
-2. **Repository name** kutusuna `WinRust` yaz.
+2. **Repository name** kutusuna `WinForge` yaz.
 3. **Public** (herkese açık) veya **Private** (sadece sana görünür) seç — kendi kararın.
    > Depo MIT OR Apache-2.0 lisanslı kaynaktan türetildi; herkese açık yaparsan telif ve lisans bildirimleri
    > otomatik korunur.
@@ -227,18 +227,18 @@ Aşağıdaki 8.1–8.3 adımları ilk kurulumda gerekliydi; bundan sonra yalnız
 **Nerede:** Normal PowerShell
 
 ```powershell
-cd C:\Users\enesd\Projeler\winrust
+cd C:\Users\enesd\Projeler\winforge
 git push -u mine work/w0-m0
 ```
 
-`mine` uzak adresi hazır: `https://github.com/enesdemirbasx/WinRust.git`.
+`mine` uzak adresi hazır: `https://github.com/enesdemirbasx/WinForge.git`.
 
 **Ne olur:** İlk seferde küçük bir GitHub oturum penceresi açılır (tarayıcı ya da "Sign in with your browser").
 Hesabınla giriş yap, izin ver; gönderi başlar.
 
 **Başarılı olup olmadığını nasıl anlarsın:** Son satırda
 `branch 'work/w0-m0' set up to track 'mine/work/w0-m0'` benzeri bir yazı çıkar. Ardından tarayıcıda
-https://github.com/enesdemirbasx/WinRust adresine bakınca dosyaları görürsün.
+https://github.com/enesdemirbasx/WinForge adresine bakınca dosyaları görürsün.
 
 ### 8.3 "fatal: could not read Username" veya yetki hatası alırsan
 

@@ -30,7 +30,7 @@ use windows_sys::Win32::{
     UI::WindowsAndMessaging::*,
 };
 
-pub const EXTS: [&str; 11] = winrust_common::assoc::PV_EXTS;
+pub const EXTS: [&str; 11] = winforge_common::assoc::PV_EXTS;
 pub(crate) const WM_IMG: u32 = WM_APP + 1; // lparam = Box<(u32, Result<Img, String>)>
 pub(crate) const WM_SCALED: u32 = WM_APP + 2; // lparam = Box<(u32, cache::ScaleKey, Vec<u8>)>
 pub(crate) const TIMER_HQ: usize = 1;
@@ -199,9 +199,9 @@ pub(crate) fn title(hwnd: HWND) {
                 let name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
                 let size = img.as_ref().map_or(String::new(), |i| format!("  {}x{}", i.w, i.h));
                 let zoom = view(a, rc.right as f64, rc.bottom as f64).map_or(String::new(), |(z, _, _)| format!("  {} %", (z * 100.0).round()));
-                format!("{name}  ({}/{}){size}{zoom}  - {}", a.idx + 1, a.files.len(), winrust_common::t!("Просмотр фото", "Photo viewer", ar: "عارض الصور", ja: "フォト ビューアー", pt: "Visualizador de fotos", zh: "图片查看器", es: "Visor de fotos", de: "Fotoanzeige", fr: "Visionneuse de photos", tr: "Fotoğraf görüntüleyici", tw: "相片檢視器", uk: "Перегляд фото", pl: "Przeglądarka zdjęć"))
+                format!("{name}  ({}/{}){size}{zoom}  - {}", a.idx + 1, a.files.len(), winforge_common::t!("Просмотр фото", "Photo viewer", ar: "عارض الصور", ja: "フォト ビューアー", pt: "Visualizador de fotos", zh: "图片查看器", es: "Visor de fotos", de: "Fotoanzeige", fr: "Visionneuse de photos", tr: "Fotoğraf görüntüleyici", tw: "相片檢視器", uk: "Перегляд фото", pl: "Przeglądarka zdjęć"))
             }
-            _ => winrust_common::t!("Просмотр фото", "Photo viewer", ar: "عارض الصور", ja: "フォト ビューアー", pt: "Visualizador de fotos", zh: "图片查看器", es: "Visor de fotos", de: "Fotoanzeige", fr: "Visionneuse de photos", tr: "Fotoğraf görüntüleyici", tw: "相片檢視器", uk: "Перегляд фото", pl: "Przeglądarka zdjęć").into(),
+            _ => winforge_common::t!("Просмотр фото", "Photo viewer", ar: "عارض الصور", ja: "フォト ビューアー", pt: "Visualizador de fotos", zh: "图片查看器", es: "Visor de fotos", de: "Fotoanzeige", fr: "Visionneuse de photos", tr: "Fotoğraf görüntüleyici", tw: "相片檢視器", uk: "Перегляд фото", pl: "Przeglądarka zdjęć").into(),
         };
         if t == a.last_title {
             None
@@ -220,21 +220,21 @@ fn main() {
     unsafe {
         decode::com_init();
         SetProcessDPIAware();
-        let (inst, class) = (GetModuleHandleW(null()), wide("WinRustPhoto"));
+        let (inst, class) = (GetModuleHandleW(null()), wide("WinForgePhoto"));
         let wc = WNDCLASSW { style: CS_DBLCLKS, lpfnWndProc: Some(wndproc::proc), cbClsExtra: 0, cbWndExtra: 0, hInstance: inst, hIcon: null_mut(), hCursor: LoadCursorW(null_mut(), IDC_ARROW), hbrBackground: null_mut(), lpszMenuName: null(), lpszClassName: class.as_ptr() };
         RegisterClassW(&wc);
-        let p = winrust_common::place::centered(1280, 800);
-        let hwnd = CreateWindowExW(0, class.as_ptr(), wide(winrust_common::t!("Просмотр фото", "Photo viewer", ar: "عارض الصور", ja: "フォト ビューアー", pt: "Visualizador de fotos", zh: "图片查看器", es: "Visor de fotos", de: "Fotoanzeige", fr: "Visionneuse de photos", tr: "Fotoğraf görüntüleyici", tw: "相片檢視器", uk: "Перегляд фото", pl: "Przeglądarka zdjęć")).as_ptr(), WS_OVERLAPPEDWINDOW, p.x, p.y, p.w, p.h, null_mut(), null_mut(), inst, null());
+        let p = winforge_common::place::centered(1280, 800);
+        let hwnd = CreateWindowExW(0, class.as_ptr(), wide(winforge_common::t!("Просмотр фото", "Photo viewer", ar: "عارض الصور", ja: "フォト ビューアー", pt: "Visualizador de fotos", zh: "图片查看器", es: "Visor de fotos", de: "Fotoanzeige", fr: "Visionneuse de photos", tr: "Fotoğraf görüntüleyici", tw: "相片檢視器", uk: "Перегляд фото", pl: "Przeglądarka zdjęć")).as_ptr(), WS_OVERLAPPEDWINDOW, p.x, p.y, p.w, p.h, null_mut(), null_mut(), inst, null());
         if hwnd.is_null() { return; }
-        winrust_common::rtl::apply(hwnd as isize);
-        winrust_common::icons::apply(hwnd, 1);
+        winforge_common::rtl::apply(hwnd as isize);
+        winforge_common::icons::apply(hwnd, 1);
         frame::apply(hwnd);
         ShowWindow(hwnd, SW_SHOW);
         if let Some(p) = std::env::args_os().nth(1) {
             open(hwnd, Path::new(&p));
         }
         let mut m: MSG = std::mem::zeroed();
-        while winrust_common::msg::next(&mut m) {
+        while winforge_common::msg::next(&mut m) {
             TranslateMessage(&m);
             DispatchMessageW(&m);
         }
@@ -247,7 +247,7 @@ mod tests {
     use crate::{render::*, wndproc::*};
     use std::ptr::null_mut;
     use windows_sys::Win32::{Graphics::Gdi::*, UI::Input::KeyboardAndMouse::*};
-    use winrust_common::shortcuts::{defaults, Action, Shortcut};
+    use winforge_common::shortcuts::{defaults, Action, Shortcut};
 
     #[test]
     fn a_folder_without_pictures_gets_the_plain_title() {
@@ -278,12 +278,12 @@ mod tests {
         assert_eq!(photo_key_action(&t, VK_PRIOR as u32, 0), Some(KeyAction::Prev));
         assert_eq!(photo_key_action(&t, b'0' as u32, 0), Some(KeyAction::Fit));
 
-        for mods in [0, winrust_common::shortcuts::MOD_SHIFT, winrust_common::shortcuts::MOD_CONTROL] {
+        for mods in [0, winforge_common::shortcuts::MOD_SHIFT, winforge_common::shortcuts::MOD_CONTROL] {
             assert_eq!(photo_key_action(&t, VK_OEM_PLUS as u32, mods), Some(KeyAction::Zoom(true)));
             assert_eq!(photo_key_action(&t, VK_SUBTRACT as u32, mods), Some(KeyAction::Zoom(false)));
         }
         assert_eq!(photo_key_action(&t, VK_F11 as u32, 0), Some(KeyAction::FullScreen));
-        assert_eq!(photo_key_action(&t, b'C' as u32, winrust_common::shortcuts::MOD_CONTROL), Some(KeyAction::Copy));
+        assert_eq!(photo_key_action(&t, b'C' as u32, winforge_common::shortcuts::MOD_CONTROL), Some(KeyAction::Copy));
         assert_eq!(photo_key_action(&t, b'C' as u32, 0), None);
 
         // Rebinding another tool to PgDn / PgUp / 0 does not disable PhotoView's keys
@@ -309,19 +309,19 @@ mod tests {
     fn r_and_shift_r_rotate_and_first_last_are_configurable() {
         let mut t = defaults();
         assert_eq!(photo_key_action(&t, 0x52, 0), Some(KeyAction::Rotate(true)));
-        assert_eq!(photo_key_action(&t, 0x52, winrust_common::shortcuts::MOD_SHIFT), Some(KeyAction::Rotate(false)));
+        assert_eq!(photo_key_action(&t, 0x52, winforge_common::shortcuts::MOD_SHIFT), Some(KeyAction::Rotate(false)));
         assert_eq!(photo_key_action(&t, VK_HOME as u32, 0), Some(KeyAction::First));
         assert_eq!(photo_key_action(&t, VK_END as u32, 0), Some(KeyAction::Last));
 
         t[Action::PhotoRotateCw as usize] = Shortcut::new(0, b'E' as u32);
         t[Action::PhotoRotateCcw as usize] = Shortcut::new(0, b'Q' as u32);
-        t[Action::PhotoFirst as usize] = Shortcut::new(winrust_common::shortcuts::MOD_CONTROL, VK_HOME as u32);
-        t[Action::PhotoLast as usize] = Shortcut::new(winrust_common::shortcuts::MOD_CONTROL, VK_END as u32);
+        t[Action::PhotoFirst as usize] = Shortcut::new(winforge_common::shortcuts::MOD_CONTROL, VK_HOME as u32);
+        t[Action::PhotoLast as usize] = Shortcut::new(winforge_common::shortcuts::MOD_CONTROL, VK_END as u32);
         assert_eq!(photo_key_action(&t, b'E' as u32, 0), Some(KeyAction::Rotate(true)));
         assert_eq!(photo_key_action(&t, b'Q' as u32, 0), Some(KeyAction::Rotate(false)));
         assert_eq!(photo_key_action(&t, 0x52, 0), None);
-        assert_eq!(photo_key_action(&t, VK_HOME as u32, winrust_common::shortcuts::MOD_CONTROL), Some(KeyAction::First));
-        assert_eq!(photo_key_action(&t, VK_END as u32, winrust_common::shortcuts::MOD_CONTROL), Some(KeyAction::Last));
+        assert_eq!(photo_key_action(&t, VK_HOME as u32, winforge_common::shortcuts::MOD_CONTROL), Some(KeyAction::First));
+        assert_eq!(photo_key_action(&t, VK_END as u32, winforge_common::shortcuts::MOD_CONTROL), Some(KeyAction::Last));
     }
 
     #[test]

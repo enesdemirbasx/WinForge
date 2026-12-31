@@ -10,7 +10,7 @@ use std::fs::{Metadata, Permissions, ReadDir};
 fn odd(name: &OsStr) -> bool {
     let b = name.as_encoded_bytes();
     let stem = b.split(|&c| c == b'.').next().unwrap_or(b).trim_ascii_end();
-    b.ends_with(b".") || b.ends_with(b" ") || std::str::from_utf8(stem).is_ok_and(winrust_common::files::is_device_name)
+    b.ends_with(b".") || b.ends_with(b" ") || std::str::from_utf8(stem).is_ok_and(winforge_common::files::is_device_name)
 }
 
 /// `p`, in the `\\?\` form when Windows would read it as another path.
@@ -111,7 +111,7 @@ mod tests {
         fn drop(&mut self) { let _ = std::fs::remove_dir_all(format!(r"\\?\{}", self.0.display())); }
     }
     fn temp_dir(tag: &str) -> TempDir {
-        let d = std::env::temp_dir().join(format!("winrust-exact-{tag}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("winforge-exact-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(format!(r"\\?\{}", d.display()));
         std::fs::create_dir_all(&d).unwrap();
         TempDir(d)

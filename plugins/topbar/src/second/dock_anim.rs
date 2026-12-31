@@ -224,7 +224,7 @@ pub(crate) fn is_sliding(hwnd: HWND) -> bool {
 pub(super) unsafe fn set_target(hwnd: HWND, monitor: [i32; 4], show: bool, fullscreen: bool) {
     let now = crate::now_ms();
     let is_visible = IsWindowVisible(hwnd) != 0;
-    let motion = winrust_common::motion::enabled();
+    let motion = winforge_common::motion::enabled();
     let fallback = || dock::stands(hwnd);
     let (start, canceled, notch) = ANIMS.with_borrow_mut(|m| {
         let a = m.entry(hwnd as isize).or_insert_with(|| DockAnim::new(fallback(), monitor[3], is_visible));
@@ -234,7 +234,7 @@ pub(super) unsafe fn set_target(hwnd: HWND, monitor: [i32; 4], show: bool, fulls
     });
     if start {
         if motion {
-            winrust_common::frames::next(hwnd, ANIM_TIMER);
+            winforge_common::frames::next(hwnd, ANIM_TIMER);
         } else {
             step(hwnd);
         }
@@ -252,7 +252,7 @@ pub(super) unsafe fn step(hwnd: HWND) {
         let now = crate::now_ms();
         let is_visible = IsWindowVisible(hwnd) != 0;
         let shelf_on = crate::shelf::on();
-        let motion = winrust_common::motion::enabled();
+        let motion = winforge_common::motion::enabled();
         let action = ANIMS.with_borrow_mut(|m| m.get_mut(&(hwnd as isize))?.step(now, is_visible, shelf_on, motion));
         let Some(act) = action else {
             KillTimer(hwnd, ANIM_TIMER);
@@ -280,7 +280,7 @@ pub(super) unsafe fn step(hwnd: HWND) {
                 ShowWindow(hwnd, SW_HIDE);
             }
         } else {
-            winrust_common::frames::next(hwnd, ANIM_TIMER);
+            winforge_common::frames::next(hwnd, ANIM_TIMER);
         }
         super::notch(hwnd); // it comes as the dock goes
     });

@@ -3,7 +3,7 @@
 
 use crate::catalog::regs;
 use crate::probe::Val;
-use winrust_common::tweaks::{bg_regs, ntfs_regs, vbs_regs};
+use winforge_common::tweaks::{bg_regs, ntfs_regs, vbs_regs};
 
 /// What an undo should do with one journal entry.
 #[derive(Debug, PartialEq, Eq)]

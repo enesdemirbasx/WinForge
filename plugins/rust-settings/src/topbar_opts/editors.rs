@@ -2,11 +2,11 @@
 
 use super::{FLAGS, appdata_dir, read_opt, reload_topbar, write_opt};
 use crate::*;
-use winrust_common::style as st;
+use winforge_common::style as st;
 
 const DIM_STRENGTHS: [u32; 6] = [40, 50, 60, 70, 80, 90];
 const DIM_DELAYS: [u32; 5] = [1, 300, 0, 1500, 3000];
-const SHOT_TEMPLATE: &str = "# WinRust screenshots.\r\n# folder = D:\\Screenshots\r\nname = Screenshot %Y-%m-%d %H-%M-%S\r\n# Upload:\r\n# url = https://catbox.moe/user/api.php\r\n# file_field = fileToUpload\r\n# field.reqtype = fileupload\r\n";
+const SHOT_TEMPLATE: &str = "# WinForge screenshots.\r\n# folder = D:\\Screenshots\r\nname = Screenshot %Y-%m-%d %H-%M-%S\r\n# Upload:\r\n# url = https://catbox.moe/user/api.php\r\n# file_field = fileToUpload\r\n# field.reqtype = fileupload\r\n";
 const HIDE_TRAY_TEMPLATE: &str = "# Tray icons to hide, one per line: exe name (steam.exe) or 32-hex-digit GUID.\r\n# Restart topbar to apply.\r\n";
 
 pub(super) fn with_kv_line(text: &str, key: &str, val: &str) -> String {
@@ -31,7 +31,7 @@ fn open_notepad(name: &str, template: &str) {
     let path = dir.join(name);
     if !path.is_file() { let _ = std::fs::write(&path, template); }
     let notepad = std::path::PathBuf::from(std::env::var_os("SystemRoot").unwrap_or_default()).join(r"System32\notepad.exe");
-    let _ = winrust_common::launch::executable_args(&notepad, &[&path.to_string_lossy()]);
+    let _ = winforge_common::launch::executable_args(&notepad, &[&path.to_string_lossy()]);
 }
 
 pub(crate) fn extra_flag_state(id: u8) -> Option<bool> {
@@ -41,8 +41,8 @@ pub(crate) fn extra_flag_state(id: u8) -> Option<bool> {
         62 => st::tray_all(),
         63 => st::alttab_per_monitor(),
         64 => st::floating(),
-        65 => winrust_common::settings::native(),
-        66 => winrust_common::desktop::primary_only(),
+        65 => winforge_common::settings::native(),
+        66 => winforge_common::desktop::primary_only(),
         67 => read_opt("topbar-no-power.txt") == 0,
         68 => read_opt("topbar-primary-only.txt") == 0,
         69 => read_opt("topbar-stick.txt") != 0,
@@ -57,8 +57,8 @@ pub(crate) fn extra_toggle_flag(id: u8) {
         62 => st::set_tray_all(!st::tray_all()),
         63 => st::set_alttab_per_monitor(!st::alttab_per_monitor()),
         64 => st::set_floating(!st::floating()),
-        65 => winrust_common::settings::set_native(!winrust_common::settings::native()),
-        66 => winrust_common::desktop::set_primary_only(!winrust_common::desktop::primary_only()),
+        65 => winforge_common::settings::set_native(!winforge_common::settings::native()),
+        66 => winforge_common::desktop::set_primary_only(!winforge_common::desktop::primary_only()),
         67 => write_opt("topbar-no-power.txt", (read_opt("topbar-no-power.txt") == 0) as u32, 0),
         68 => write_opt("topbar-primary-only.txt", (read_opt("topbar-primary-only.txt") == 0) as u32, 0),
         69 => write_opt("topbar-stick.txt", (read_opt("topbar-stick.txt") == 0) as u32, 0),

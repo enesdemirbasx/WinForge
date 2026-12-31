@@ -21,7 +21,7 @@ pub(in crate::fly::draw) unsafe fn paint_quick(dc: HDC, k: Kind, w: i32, h: i32,
             let (tl, tt) = drawn[i];
             let full = r(tl, tt, tl + TILE_W, tt + TILE_H);
             if lifted == Some(i) {
-                winrust_common::dwrite::flush_text_frame();
+                winforge_common::dwrite::flush_text_frame();
                 // lifted off the grid: a soft shadow under it
                 fill(dc, RECT { left: full.left - sc(2), top: full.top + sc(4), right: full.right + sc(2), bottom: full.bottom + sc(8) }, mix(pal().bg, 0, if style().light() { 0.12 } else { 0.5 }), sc(20));
             }
@@ -93,7 +93,7 @@ pub(in crate::fly::draw) unsafe fn paint_quick(dc: HDC, k: Kind, w: i32, h: i32,
             g(Act::Mixer, RECT { top: mr.top + sc(2), bottom: mr.bottom - sc(2), ..mr }, card, mix(card, pal().text, 0.08), sc(36));
             SelectObject(dc, f_glyph);
             // Windows 11's own Volume mixer icon (sliders and a speaker); Segoe MDL2 Assets has only the sliders
-            let mixer = if winrust_common::style::icon_face() == "Segoe Fluent Icons" { "\u{F4C3}" } else { "\u{E9E9}" };
+            let mixer = if winforge_common::style::icon_face() == "Segoe Fluent Icons" { "\u{F4C3}" } else { "\u{E9E9}" };
             crate::status::themes::control(dc, mixer, mr, mix(pal().dim, pal().text, 0.5), DT_CENTER);
         }
         let row = rs.iter().find(|(_, a)| *a == Act::Outputs).unwrap().0;

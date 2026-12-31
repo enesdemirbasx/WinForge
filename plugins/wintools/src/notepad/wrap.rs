@@ -8,7 +8,7 @@ thread_local! {
 }
 
 fn file() -> Option<PathBuf> {
-    Some(PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join(r"WinRust\notepad-wrap.txt"))
+    Some(PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join(r"WinForge\notepad-wrap.txt"))
 }
 
 pub(super) fn on() -> bool {

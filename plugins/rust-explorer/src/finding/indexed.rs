@@ -5,7 +5,7 @@ use super::local::{flip_layout, has_wildcards, matcher};
 use super::scope::in_recycle_bin;
 use super::*;
 use std::collections::HashSet;
-use winrust_common::search;
+use winforge_common::search;
 
 /// Hits on whole drives. `more`: what to say about those that were left out.
 pub(super) struct Hits { pub(super) rows: Vec<Row>, pub(super) more: String }

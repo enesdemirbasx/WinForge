@@ -160,7 +160,7 @@ mod tests {
 
     #[test]
     fn the_choice_is_kept() {
-        let tmp = std::env::temp_dir().join(format!("winrust-nav-icons-test-{}", std::process::id()));
+        let tmp = std::env::temp_dir().join(format!("winforge-nav-icons-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&tmp);
         assert!(!load_in(&tmp), "off when missing");
         set_in(&tmp, true);

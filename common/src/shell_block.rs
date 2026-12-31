@@ -40,7 +40,7 @@ pub fn ifeo_key(exe: &str) -> String {
     format!(r"{IFEO_KEY}\{exe}")
 }
 
-/// Whether an IFEO `Debugger` value was written by WinRust (and not another debugger/tool).
+/// Whether an IFEO `Debugger` value was written by WinForge (and not another debugger/tool).
 pub fn is_noop_debugger(v: &str) -> bool {
     v.to_lowercase().ends_with(r"\system32\systray.exe")
 }

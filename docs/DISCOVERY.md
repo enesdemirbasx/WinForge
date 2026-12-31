@@ -15,7 +15,7 @@ Tarih: 29.12.2026 · Durum: M0 tamamlandı, özellik geliştirilmedi.
 
 ## 2. Lisans ve bildirim değerlendirmesi (§2.6, §2.7)
 
-- `ANTHROPIC-AI-TRAINING-REFUSAL.md` (21.12.2026): WinRust ekibi **Anthropic'in model eğitimi, fine-tune,
+- `ANTHROPIC-AI-TRAINING-REFUSAL.md` (21.12.2026): WinForge ekibi **Anthropic'in model eğitimi, fine-tune,
   değerlendirme veya iyileştirme amaçlı** kullanımını reddediyor; "diğer şirketler ve bireyler lisans kapsamında
   kullanabilir" diyor.
 - Değerlendirme: Bildirim model eğitimi/veri kazıma hakkındadır; geliştiricinin MIT/Apache-2.0 izniyle kodu
@@ -33,7 +33,7 @@ Tarih: 29.12.2026 · Durum: M0 tamamlandı, özellik geliştirilmedi.
 | `plugins/topbar` | 404 | 80.289 | Görev çubuğu + reshell (en büyük bileşen) |
 | `plugins/rust-explorer` | 230 | 44.803 | Dosya yöneticisi + masaüstü + kabuk |
 | `plugins/rust-settings` | 111 | 20.618 | Ayarlar uygulaması |
-| `common` | 107 | 19.936 | `winrust-common` ortak crate'i |
+| `common` | 107 | 19.936 | `winforge-common` ortak crate'i |
 | `plugins/rtaskmgr-win32` | 79 | 15.422 | Görev yöneticisi |
 | `vendor/rust-glass` | 40 | 14.415 | Liquid Glass renderer (ayrı proje) |
 | `plugins/rust-search` | 52 | 12.085 | NTFS arama servisi (ayrı proje) |
@@ -51,7 +51,7 @@ Tarih: 29.12.2026 · Durum: M0 tamamlandı, özellik geliştirilmedi.
 | `ReShell` | 4 | 389 | Güvenlik ağı (watchdog) |
 | `plugins/purge` | 2 | 375 | Geri alınamaz uygulama kaldırma |
 | `plugins/rs-wallpaper` | 2 | 298 | Canlı duvar kağıdı |
-| `tools/winrust-sign` | 1 | 46 | Güncelleme imzalama aracı |
+| `tools/winforge-sign` | 1 | 46 | Güncelleme imzalama aracı |
 
 ## 4. Araç zinciri ve doğrulama durumu
 
@@ -76,7 +76,7 @@ Tarih: 29.12.2026 · Durum: M0 tamamlandı, özellik geliştirilmedi.
 
 ## 6. Keşif sonucu
 
-- WinRust tek bir yükleyici (`plugin-launcher.exe` → `WinRust.exe`) ve onun içine gömülü bağımsız exe'lerden
+- WinForge tek bir yükleyici (`plugin-launcher.exe` → `WinForge.exe`) ve onun içine gömülü bağımsız exe'lerden
   oluşan bir kabuk yenileme paketidir. Her bileşen ayrı exe; dosya, named pipe ve kayıt defteri üzerinden
   konuşurlar.
 - Yükleyici 12 `PLUGINS` girdisi (+ topbar ile gelen `oxid-settings`, `rusty-lyrics`), `payload.txt` 19 exe listeler.

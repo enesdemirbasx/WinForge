@@ -79,7 +79,7 @@ unsafe fn round_box(g: *mut GpGraphics, b: Box4, rad: f32, fill: u32, line: u32)
 }
 
 unsafe fn draw_txt(dc: HDC, s: &str, b: Box4, size: f32, wt: i32, color: u32, flags: u32) {
-    let f = CreateFontW(-px(size), 0, 0, 0, wt, 0, 0, 0, 1, 0, 0, 5, 0, wide(winrust_common::style::sans_face()).as_ptr());
+    let f = CreateFontW(-px(size), 0, 0, 0, wt, 0, 0, 0, 1, 0, 0, 5, 0, wide(winforge_common::style::sans_face()).as_ptr());
     let of = SelectObject(dc, f);
     SetTextColor(dc, color);
     SetBkMode(dc, TRANSPARENT as i32);
@@ -140,7 +140,7 @@ pub(super) unsafe fn paint(hwnd: HWND) {
     FillRect(mem, &RECT { left: 0, top: px(63.0), right: cw, bottom: px(65.0) }, abr);
     DeleteObject(abr);
 
-    let title = if is_demo { "WinRust Updater (Demo)" } else { "WinRust Updater" };
+    let title = if is_demo { "WinForge Updater (Demo)" } else { "WinForge Updater" };
     draw_txt(mem, title, [24.0, 12.0, UW_W - 24.0, 38.0], 19.0, 600, TEXT, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
     let ver_line = tf!("Установлена версия {} · Проверка: {}", "Installed {} · Last check: {}", ar: "المثبّت {} · آخر تحقق: {}", ja: "インストール済み {} · 最終確認: {}", pt: "Instalado {} · Última verificação: {}", zh: "已安装 {} · 上次检查：{}", es: "Instalado {} · Última comprobación: {}", de: "Installiert {} · Letzte Prüfung: {}", fr: "Installé {} · Dernière vérification : {}", tr: "Kurulu {} · Son denetim: {}", tw: "已安裝 {} · 上次檢查：{}", ko: "설치됨 {} · 마지막 확인: {}", uk: "Встановлена версія {} · Перевірка: {}", pl: "Zainstalowano {} · Ostatnie sprawdzenie: {}", update::tracked_version(), fmt_age(checked));
     draw_txt(mem, &ver_line, [24.0, 38.0, UW_W - 24.0, 58.0], 12.0, 400, DIM, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
@@ -170,7 +170,7 @@ pub(super) unsafe fn paint(hwnd: HWND) {
     let kx = if auto_on { tr[2] - 11.0 } else { tr[0] + 11.0 };
     round_fill(g, [kx - 6.0, tr[1] + 3.0, kx + 6.0, tr[1] + 15.0], 6.0, TEXT);
 
-    // Notify-only toggle row (parity with WinRust Settings)
+    // Notify-only toggle row (parity with WinForge Settings)
     let notify_bg = if hover == Some(ID_NOTIFY) { lerp(PANEL, TEXT, 0.04) } else { PANEL };
     let nb = row_notify();
     round_box(g, nb, 6.0, notify_bg, BORDER);
@@ -181,7 +181,7 @@ pub(super) unsafe fn paint(hwnd: HWND) {
     let nkx = if notify_on { ntr[2] - 11.0 } else { ntr[0] + 11.0 };
     round_fill(g, [nkx - 6.0, ntr[1] + 3.0, nkx + 6.0, ntr[1] + 15.0], 6.0, TEXT);
 
-    // Single clean progress bar matching WinRust Setup (label left, lime percentage right, 1 bar below)
+    // Single clean progress bar matching WinForge Setup (label left, lime percentage right, 1 bar below)
     if prog_active {
         draw_txt(mem, &prog_label, [24.0, 226.0, UW_W - 84.0, 246.0], 12.0, 400, TEXT, DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
         draw_txt(mem, &format!("{prog_pct}%"), [UW_W - 80.0, 226.0, UW_W - 24.0, 246.0], 12.0, 600, ACCENT, DT_RIGHT | DT_SINGLELINE | DT_VCENTER);
@@ -207,7 +207,7 @@ pub(super) unsafe fn paint(hwnd: HWND) {
     let lb = list_box(prog_active);
     round_box(g, lb, 6.0, PANEL, BORDER);
     if components.is_empty() {
-        draw_txt(mem, t!("Компоненты WinRust не найдены", "No WinRust components installed", ar: "لا توجد مكونات WinRust مثبّتة", ja: "WinRust コンポーネントが見つかりません", pt: "Nenhum componente instalado", zh: "未找到已安装的 WinRust 组件", es: "No hay componentes de WinRust instalados", de: "Keine WinRust-Komponenten installiert", fr: "Aucun composant WinRust installé", tr: "Kurulu WinRust bileşeni yok", tw: "找不到已安裝的 WinRust 元件", ko: "설치된 WinRust 구성 요소가 없습니다", uk: "Компоненти WinRust не знайдено", pl: "Brak zainstalowanych komponentów WinRust"), [36.0, lb[1] + 10.0, UW_W - 36.0, lb[1] + 38.0], 13.0, 400, DIM, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
+        draw_txt(mem, t!("Компоненты WinForge не найдены", "No WinForge components installed", ar: "لا توجد مكونات WinForge مثبّتة", ja: "WinForge コンポーネントが見つかりません", pt: "Nenhum componente instalado", zh: "未找到已安装的 WinForge 组件", es: "No hay componentes de WinForge instalados", de: "Keine WinForge-Komponenten installiert", fr: "Aucun composant WinForge installé", tr: "Kurulu WinForge bileşeni yok", tw: "找不到已安裝的 WinForge 元件", ko: "설치된 WinForge 구성 요소가 없습니다", uk: "Компоненти WinForge не знайдено", pl: "Brak zainstalowanych komponentów WinForge"), [36.0, lb[1] + 10.0, UW_W - 36.0, lb[1] + 38.0], 13.0, 400, DIM, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
     } else {
         let rh = row_h();
         let max_rows = max_visible_rows(prog_active);

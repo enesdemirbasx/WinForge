@@ -3,7 +3,7 @@ use super::*;
 use std::{os::windows::fs::OpenOptionsExt, sync::Mutex, time::{Duration, Instant}};
 
 fn setting(name: &str, default: u32) -> u32 {
-    winrust_common::reg::get_dword(r"HKCU\Software\WinRust\Enhancements", name).unwrap_or(default)
+    winforge_common::reg::get_dword(r"HKCU\Software\WinForge\Enhancements", name).unwrap_or(default)
 }
 
 fn indexed_children(dir: &Path, limit: u32) -> Option<Vec<PathBuf>> {

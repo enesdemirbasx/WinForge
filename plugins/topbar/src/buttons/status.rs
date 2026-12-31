@@ -87,7 +87,7 @@ pub(crate) fn refresh_status() {
         } else if !ok {
             SAVER.store(false, Relaxed);
         } else if should_poll_power_overlay(n, ok, os_saver) {
-            SAVER.store(winrust_common::power_mode::chosen() == Some(winrust_common::power_mode::Mode::Efficiency), Relaxed);
+            SAVER.store(winforge_common::power_mode::chosen() == Some(winforge_common::power_mode::Mode::Efficiency), Relaxed);
         }
         let fly_open = fly::any_open();
         if should_poll_volume(n, opt(Opt::NoSound) != 0, fly_open, island::alerting()) {
@@ -98,7 +98,7 @@ pub(crate) fn refresh_status() {
         thread_local!(static SHELL: Cell<usize> = const { Cell::new(usize::MAX) });
         let shell = GetShellWindow() as usize;
         if SHELL.replace(shell) != shell {
-            SHELL_EXPLORER.store(winrust_common::settings::explorer_shell(), Relaxed);
+            SHELL_EXPLORER.store(winforge_common::settings::explorer_shell(), Relaxed);
         }
         if EXPLORER_UP.swap(up, Relaxed) && !up {
             place(BAR.load(Relaxed) as HWND); // Explorer (started for Settings) is gone and took the reserved strip with it

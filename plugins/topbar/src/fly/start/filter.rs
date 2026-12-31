@@ -1,7 +1,7 @@
 //! Start menu search filtering, Windows recent history, and keyboard/Enter target selection.
 
 use super::*;
-use winrust_common::apps::{Query, score_query};
+use winforge_common::apps::{Query, score_query};
 use super::catalog::grouped;
 use super::favorites::pin_alive;
 use super::layout::pick_recent;
@@ -109,7 +109,7 @@ pub(in crate::fly) fn filtered() -> Vec<usize> {
     all.into_iter().zip(keep).filter(|k| k.1).map(|k| k.0).collect()
 }
 
-/// The list as WinRust shows it: what matches the typed text, or the pinned apps and then the rest.
+/// The list as WinForge shows it: what matches the typed text, or the pinned apps and then the rest.
 fn filtered_all() -> (Vec<usize>, Seg) {
     let cfg = i18n::style::glass_cfg();
     let start_mac = crate::start_mac();
@@ -169,7 +169,7 @@ fn filtered_all() -> (Vec<usize>, Seg) {
         let fq = flip_layout(&q);
         let same_layout = fq == q;
         let (q, fq) = (Query::new(&q), Query::new(&fq));
-        let mut v: Vec<(u8, u32, u8, usize)> = winrust_common::usage::with(|usage_map| apps
+        let mut v: Vec<(u8, u32, u8, usize)> = winforge_common::usage::with(|usage_map| apps
             .iter()
             .enumerate()
             .filter(|(_, a)| !a.is_group)
@@ -179,7 +179,7 @@ fn filtered_all() -> (Vec<usize>, Seg) {
                     .or_else(|| a.pinyin.iter().filter_map(|(full, ini)| score_query(full, ini, &q)).min().map(|s| s + 4))
                     .or_else(|| if same_layout { None } else { score_query(&a.lower, &a.initials, &fq).map(|s| s + 4) })?;
                 let u = usage_map.get(&a.lower).copied().unwrap_or(0);
-                Some((winrust_common::apps::rank_level(s), u32::MAX - u, s, i))
+                Some((winforge_common::apps::rank_level(s), u32::MAX - u, s, i))
             })
             .collect());
         v.sort_unstable(); // kind of match (rank_level), then most launched, then best match, then alphabetical (the list is sorted by name)

@@ -21,15 +21,15 @@ fn now_ms() -> u64 {
 }
 
 pub fn file() -> Option<PathBuf> {
-    if let Some(p) = std::env::var_os("WINRUST_SHORTCUTS") {
+    if let Some(p) = std::env::var_os("WINFORGE_SHORTCUTS") {
         return Some(p.into());
     }
     let base = std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_else(|| PathBuf::from(crate::launch::program_data_dir()));
-    Some(base.join("WinRust").join("shortcuts.txt"))
+    Some(base.join("WinForge").join("shortcuts.txt"))
 }
 
 fn legacy_launcher_file() -> Option<PathBuf> {
-    if std::env::var_os("WINRUST_SHORTCUTS").is_some() {
+    if std::env::var_os("WINFORGE_SHORTCUTS").is_some() {
         return None;
     }
     std::env::var_os("APPDATA").map(|p| PathBuf::from(p).join("launcher-hotkey.txt"))
@@ -116,7 +116,7 @@ pub fn msg() -> u32 {
     static M: AtomicU32 = AtomicU32::new(0);
     match M.load(Relaxed) {
         0 => {
-            let n: Vec<u16> = "WinRustShortcutsChanged\0".encode_utf16().collect();
+            let n: Vec<u16> = "WinForgeShortcutsChanged\0".encode_utf16().collect();
             let m = unsafe { RegisterWindowMessageW(n.as_ptr()) };
             M.store(m, Relaxed);
             m
@@ -166,7 +166,7 @@ impl Drop for SaveLock {
 }
 
 fn lock_save() -> Result<SaveLock, String> {
-    let name: Vec<u16> = "Local\\WinRust-ShortcutsSave\0".encode_utf16().collect();
+    let name: Vec<u16> = "Local\\WinForge-ShortcutsSave\0".encode_utf16().collect();
     let h = unsafe { CreateMutexW(std::ptr::null(), 0, name.as_ptr()) };
     if h.is_null() {
         return Err("shortcuts save lock: CreateMutexW failed".into());

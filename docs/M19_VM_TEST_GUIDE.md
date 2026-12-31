@@ -11,15 +11,15 @@ makinede (VM) yapılır (talimat §"Geliştirme ve ilk testler sanal makinede ya
    `Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All`
 3. Başlat → **Hyper-V Yöneticisi** → New → Virtual Machine → Generation 2 → 4096 MB RAM → 60 GB disk
    → Windows 11 ISO'su. Windows'u kur, bir kez Update çalıştır, **Checkpoint** al (`temiz`).
-4. Üç dosyayı VM masaüstüne kopyala: `dist\WinRust Ultimate Installer.exe`, `scripts\vm-collect.ps1` ve
+4. Üç dosyayı VM masaüstüne kopyala: `dist\WinForge Ultimate Installer.exe`, `scripts\vm-collect.ps1` ve
    `scripts\vm-run-tests.ps1` (VM'i **temiz** checkpoint'ten açmış ol).
 5. **Hızlı yol (otomatik):** VM'de yönetici PowerShell aç → `Set-ExecutionPolicy -Scope Process Bypass` →
-   `cd C:\Users\Public\Desktop` → `.\vm-run-tests.ps1 -Installer 'C:\Users\Public\Desktop\WinRust Ultimate Installer.exe'`
+   `cd C:\Users\Public\Desktop` → `.\vm-run-tests.ps1 -Installer 'C:\Users\Public\Desktop\WinForge Ultimate Installer.exe'`
    Bu betik önizleme, kurulum, 11 kaldırma, rollback, recover ve `try 1` adımlarını sırayla koşar, her adımda
    `vm-collect.ps1` raporunu ve günlük kopyasını toplar, `OZET.txt` yazar.
 6. Bölüm 4'teki elle yapılan testler (Test 4 Explorer, Test 6 güncelleme, Test 8 çökme kurtarma, Test 9
    UAC/SmartScreen gözlemi, `try 15`) ayrıca koşulur. Elle koşulacak her testin sonunda `vm-collect.ps1` çalıştır.
-7. Rapor klasörünü (`C:\Users\Public\Desktop\winrust-reports` ya da `C:\Users\Public\Desktop\vm-report-*.txt`)
+7. Rapor klasörünü (`C:\Users\Public\Desktop\winforge-reports` ya da `C:\Users\Public\Desktop\vm-report-*.txt`)
    ana makinedeki `docs\vm-reports\` klasörüne kopyala, bana haber ver.
 
 Ayrıntı, hata çözümleri ve her testin "Beklenen" sonucu aşağıdaki bölümlerde.
@@ -30,7 +30,7 @@ Ayrıntı, hata çözümleri ve her testin "Beklenen" sonucu aşağıdaki bölü
 |---|---|---|
 | Dil seçiciyi yalnız tam kalite dillere kısıtlamak (En, Ru, Tr) | **Ben — yapıldı** | `Lang::OFFERED`, 3 seçici, birim test; bkz. bölüm 6 |
 | Veri toplama betiği `scripts\vm-collect.ps1` | **Ben — yapıldı** | salt okunur PowerShell betiği; VM'de çalıştıracaksın (bölüm 3) |
-| `dist\WinRust Ultimate Installer.exe` derlemesi | **Ben — yapıldı** | `scripts\build-ultimate.ps1`; SHA-256 bölüm 6'da |
+| `dist\WinForge Ultimate Installer.exe` derlemesi | **Ben — yapıldı** | `scripts\build-ultimate.ps1`; SHA-256 bölüm 6'da |
 | VM kurulumu, kurucuyu çalıştırma, 10 canlı test | **Sen** | bölüm 2 ve 4; bende VM ve yönetici oturumu yok, ana makinede sistem değişikliği yasak |
 | Rapor dosyalarını karşılaştırma, `FINAL_INSTALLER_TESTS.md` §2 ve `FINAL_FEATURE_PARITY.md` satırlarını güncelleme | **Ben** | sen `vm-report-*.txt` dosyalarını `docs\vm-reports\` klasörüne koyunca (bölüm 5) |
 
@@ -45,7 +45,7 @@ her adımda tek komut çalıştırman yeterli, gerisini betik toplar.
 | Windows 11 sanal makinesi (Hyper-V, VirtualBox veya VMware) | Restart, Winlogon shell değişimi ve Defender denemeleri ana makineyi etkilememeli |
 | VM'de yönetici (administrator) kullanıcı | Kurucu yönetici izni ister (UAC), servis/registry yazar |
 | VM anlık görüntüsü (checkpoint/snapshot) — temiz, ağ bağlantısı açık | Test başarısız olursa temiz duruma dönülür |
-| `dist\WinRust Ultimate Installer.exe` | Tek EXE; VM'e kopyalanır (bölüm 2.4) |
+| `dist\WinForge Ultimate Installer.exe` | Tek EXE; VM'e kopyalanır (bölüm 2.4) |
 | `scripts\vm-collect.ps1` | VM'de her adımda rapor toplar (bölüm 3) |
 | Sabır: 2–3 saat | 5. ve 6. testler gerçek zamanlı (15 dk deneme, güncelleme) |
 
@@ -89,7 +89,7 @@ Kurumsal/okul hesabı olan bir bilgisayarda BT yöneticisi Hyper-V'yi kapatmış
 VirtualBox'a geç.
 
 **VirtualBox yolu (Hyper-V yoksa veya Home sürümüyse):** https://www.virtualbox.org → Windows yükleyicisi
-→ New → ad `WinRustTest` → ISO: Windows 11 ISO'su → RAM 4096 MB → disk 60 GB → Start. Windows'u kur,
+→ New → ad `WinForgeTest` → ISO: Windows 11 ISO'su → RAM 4096 MB → disk 60 GB → Start. Windows'u kur,
 sonra menüdeki "Snapshot" ile `temiz` anlık görüntüsü al. Sonraki bölümlerdeki adımlar aynıdır; yalnız
 "Hyper-V Yöneticisi" yerine VirtualBox penceresi, "Checkpoint" yerine "Snapshot" kullanılır. Dosya kopyalama
 için VirtualBox'ın "Shared Folders" (paylaşılan klasör) özelliğini kullan.
@@ -107,7 +107,7 @@ Hyper-V Yöneticisi'nde **sağ paneldeki "New → Virtual Machine…"** (veya ü
 | Sihirbaz sayfası | Ne seçeceksin |
 |---|---|
 | Before You Begin | Next |
-| Specify Name and Location | Ad: `WinRustTest` (konum varsayılan kalsın) → Next |
+| Specify Name and Location | Ad: `WinForgeTest` (konum varsayılan kalsın) → Next |
 | Specify Generation | **Generation 2** → Next (Generation 1'de TPM olmadığı için Windows 11 kurulamaz) |
 | Assign Memory | **4096 MB**; "Use Dynamic Memory for this virtual machine" kutusunu **boş bırak** (8 GB varsa 8192) → Next |
 | Configure Networking | **Default Switch** → Next |
@@ -119,7 +119,7 @@ Hyper-V Yöneticisi'nde **sağ paneldeki "New → Virtual Machine…"** (veya ü
 "Enable Trusted Platform Module"** kutusunu işaretle → Apply → OK. Windows 11 kurulumu TPM 2.0 ister;
 Gen 2 VM'de bu kutu varsayılan olarak kapalıdır.
 
-Sonra VM listesinde `WinRustTest` satırına **çift tık** (Virtual Machine Connection penceresi açılır)
+Sonra VM listesinde `WinForgeTest` satırına **çift tık** (Virtual Machine Connection penceresi açılır)
 → **Action → Start** (ya da açılan pencerede Start düğmesi). Pencereye tıkla, klavye/fare VM'e geçer;
 geri dönmek için pencere araç çubuğundaki **Release** (ya da Ctrl+Alt dışı tuşlarla) kullan.
 
@@ -136,7 +136,7 @@ geri dönmek için pencere araç çubuğundaki **Release** (ya da Ctrl+Alt dış
    başlar, bu kez TPM 2.0 görünür. (Gen 2 VM'lerde Secure Boot zaten açıktır; TPM kutusu yalnız
    Generation 2'de görünür.)
    *Kutu pasifse ya da hata verirse (ör. "key protector" hatası):* yönetici PowerShell'de
-   `Enable-VMTPM -VMName WinRustTest` çalıştır; VM kapalı olmalı. Hâlâ olmuyorsa Hyper-V Yöneticisi'nde
+   `Enable-VMTPM -VMName WinForgeTest` çalıştır; VM kapalı olmalı. Hâlâ olmuyorsa Hyper-V Yöneticisi'nde
    ana makine adına sağ tık → Settings → "Enhanced Session Mode" açık mı bak ve VM'i silip Generation 2
    olarak yeniden oluştur (Generation 1'de TPM yoktur).
 5. Bölge/düzen: Türkiye / Türkçe klavye.
@@ -154,7 +154,7 @@ geri dönmek için pencere araç çubuğundaki **Release** (ya da Ctrl+Alt dış
 9. Başlat → Ayarlar → **Windows Update** → "Güncellemeleri denetle" → hepsi yüklenene kadar bekle
    (bir kez; en fazla 20-30 dk). Yeniden başlatma isterse yap.
 10. Başlat → çalıştır → `winver` → sürümün Windows 11 Pro olduğunu doğrula.
-11. **Checkpoint al (temiz anlık görüntü):** ana makinedeki Hyper-V Yöneticisi → `WinRustTest`'e
+11. **Checkpoint al (temiz anlık görüntü):** ana makinedeki Hyper-V Yöneticisi → `WinForgeTest`'e
     **sağ tık → Checkpoint** → **sağ tık → Rename → `temiz`**. VM açıkken de alınabilir. Bu andan
     sonra her bozuk testten sonra `temiz` checkpoint'ine **Apply** diyerek saniyeler içinde
     başlangıç durumuna dönebilirsin (test yaparken VM'i bu checkpoint'ten aç).
@@ -167,22 +167,22 @@ geri dönmek için pencere araç çubuğundaki **Release** (ya da Ctrl+Alt dış
 2. VM'in dosya gezgini → **Bu Bilgisayar**: ana makinenin `C:` sürücüsü ek bir sürücü (ör.
    `C on enesd`) olarak görünür.
 3. Oradan şu üç dosyayı kopyala ve VM masaüstüne yapıştır:
-   - `C:\Users\enesd\Projeler\winrust\dist\WinRust Ultimate Installer.exe` → VM'de
-     `C:\Users\Public\Desktop\WinRust Ultimate Installer.exe`
-   - `C:\Users\enesd\Projeler\winrust\scripts\vm-collect.ps1` → VM'de
+   - `C:\Users\enesd\Projeler\winforge\dist\WinForge Ultimate Installer.exe` → VM'de
+     `C:\Users\Public\Desktop\WinForge Ultimate Installer.exe`
+   - `C:\Users\enesd\Projeler\winforge\scripts\vm-collect.ps1` → VM'de
      `C:\Users\Public\Desktop\vm-collect.ps1`
-   - `C:\Users\enesd\Projeler\winrust\scripts\vm-run-tests.ps1` → VM'de
+   - `C:\Users\enesd\Projeler\winforge\scripts\vm-run-tests.ps1` → VM'de
      `C:\Users\Public\Desktop\vm-run-tests.ps1`
 
 **B yol — PowerShell Direct (ana makinede yönetici PowerShell; VM açık olmalı):**
 
 ```powershell
-$vm = 'WinRustTest'
-Copy-VMFile -Name $vm -SourcePath 'C:\Users\enesd\Projeler\winrust\dist\WinRust Ultimate Installer.exe' `
-  -DestinationPath 'C:\Users\Public\Desktop\WinRust Ultimate Installer.exe' -CreateFullPath -FileSource Host
-Copy-VMFile -Name $vm -SourcePath 'C:\Users\enesd\Projeler\winrust\scripts\vm-collect.ps1' `
+$vm = 'WinForgeTest'
+Copy-VMFile -Name $vm -SourcePath 'C:\Users\enesd\Projeler\winforge\dist\WinForge Ultimate Installer.exe' `
+  -DestinationPath 'C:\Users\Public\Desktop\WinForge Ultimate Installer.exe' -CreateFullPath -FileSource Host
+Copy-VMFile -Name $vm -SourcePath 'C:\Users\enesd\Projeler\winforge\scripts\vm-collect.ps1' `
   -DestinationPath 'C:\Users\Public\Desktop\vm-collect.ps1' -CreateFullPath -FileSource Host
-Copy-VMFile -Name $vm -SourcePath 'C:\Users\enesd\Projeler\winrust\scripts\vm-run-tests.ps1' `
+Copy-VMFile -Name $vm -SourcePath 'C:\Users\enesd\Projeler\winforge\scripts\vm-run-tests.ps1' `
   -DestinationPath 'C:\Users\Public\Desktop\vm-run-tests.ps1' -CreateFullPath -FileSource Host
 ```
 
@@ -203,12 +203,12 @@ cd C:\Users\Public\Desktop
 - İlk raporu (kurulumdan önce durum) al ve **kurucuyu henüz çalıştırma**:
 
 ```powershell
-.\vm-collect.ps1 -Label before -Installer 'C:\Users\Public\Desktop\WinRust Ultimate Installer.exe'
+.\vm-collect.ps1 -Label before -Installer 'C:\Users\Public\Desktop\WinForge Ultimate Installer.exe'
 ```
 
 - Ekrana `report written: C:\Users\Public\Desktop\vm-report-before-…txt` yazmalı. Bu dosyayı not al;
   içinde `sha256=` satırı `de2f32f9…6470e` olmalı (ana makinedeki exe ile aynı) ve `admin=True` yazmalı.
-  VM'de `C:\Program Files\WinRust\journal` veya `\rs-launcher` / `\rs-search-C` görevleri görünüyorsa VM temiz
+  VM'de `C:\Program Files\WinForge\journal` veya `\rs-launcher` / `\rs-search-C` görevleri görünüyorsa VM temiz
   checkpoint'ten açılmamıştır; Hyper-V → VM → Checkpoint → Apply ile temiz duruma dönüp tekrar dene.
   Sonra bölüm 4'teki Test 1'e geç (kurucuyu çift tıkla).
 
@@ -216,21 +216,21 @@ cd C:\Users\Public\Desktop
 ## 3. Veri toplama betiği `vm-collect.ps1`
 
 Bu betiğin **hiçbir sistem değişikliği yoktur, salt okunurdur**: yalnız dosyaları ve kayıt defterini okur,
-`Desktop\vm-report-<etiket>-<tarih>.txt` yazar. Topladıkları: sistem bilgisi, `WinRust Ultimate
-Installer.exe` SHA-256 ve imza durumu, `C:\Program Files\WinRust` ve `C:\ProgramData\WinRust` dosya listesi,
-ilgili süreçler, WinRust servisleri ve zamanlanmış görevleri, `HKLM\SOFTWARE\WinRust`,
-`HKCU\Software\WinRust`, `HKCU\Software\rs-shell`, `Winlogon\Shell` (HKCU+HKLM), `Run` (HKCU+HKLM),
+`Desktop\vm-report-<etiket>-<tarih>.txt` yazar. Topladıkları: sistem bilgisi, `WinForge Ultimate
+Installer.exe` SHA-256 ve imza durumu, `C:\Program Files\WinForge` ve `C:\ProgramData\WinForge` dosya listesi,
+ilgili süreçler, WinForge servisleri ve zamanlanmış görevleri, `HKLM\SOFTWARE\WinForge`,
+`HKCU\Software\WinForge`, `HKCU\Software\rs-shell`, `Winlogon\Shell` (HKCU+HKLM), `Run` (HKCU+HKLM),
 `Policies\...\System` değeri, `journal\*.txt` içerikleri, `C:\ProgramData\plugin-launcher\install.log`,
 `recover-report.txt`, `lang.txt`, plugin klasörleri (topbar, rs-search, rtaskmgr, photoview, rust-settings,
-rust-shortcuts, winrust-disk, wintools, winrust-files, debloat, purge, rust-explorer),
+rust-shortcuts, winforge-disk, wintools, winforge-files, debloat, purge, rust-explorer),
 `HKLM\SOFTWARE\plugin-launcher`, IFEO `taskmgr.exe`/`SearchHost.exe` Debugger değerleri,
 `HKCU\...\Search\SearchboxTaskbarMode`, `sc.exe qc WSearch`.
 
 Kullanımı (VM'de, 2.5'i açtıktan sonra):
 
 ```powershell
-.\vm-collect.ps1 -Label before -Installer 'C:\Users\Public\Desktop\WinRust Ultimate Installer.exe'
-.\vm-collect.ps1 -Label after-install -Installer 'C:\Users\Public\Desktop\WinRust Ultimate Installer.exe'
+.\vm-collect.ps1 -Label before -Installer 'C:\Users\Public\Desktop\WinForge Ultimate Installer.exe'
+.\vm-collect.ps1 -Label after-install -Installer 'C:\Users\Public\Desktop\WinForge Ultimate Installer.exe'
 .\vm-collect.ps1 -Label after-uninstall
 .\vm-collect.ps1 -Label after-recover
 ```
@@ -242,30 +242,30 @@ Hangi adımda hangi etiket çalıştırılacağı bölüm 4'te yazılı. Her kom
 
 Her adımda sonucu not al: geçti / kaldı. Notlarını bir kâğıda veya aynı etiketle bir `.txt` dosyasına yaz.
 Raporların `docs\vm-reports\` klasörüne koyulacak (bölüm 5). **Not (31.12.2026):** ilk koşunun raporları
-`docs\vm-reports\eski\` altına taşındı; yeni koşunun raporları yine `docs\vm-reports\winrust-reports\` klasörüne
+`docs\vm-reports\eski\` altına taşındı; yeni koşunun raporları yine `docs\vm-reports\winforge-reports\` klasörüne
 konur. Yorum: `docs\M19_VM_TEST_RESULTS.md` §6.
 
 ### Test 1 — Temiz kurulum (satır 9)
 - **Yap:** VM'i `temiz` checkpoint'ten aç. Önce `.\vm-collect.ps1 -Label before -Installer ...` çalıştır.
-  Sonra `WinRust Ultimate Installer.exe` çift tıkla. SmartScreen "Windows korunan bilgisayarınızı
+  Sonra `WinForge Ultimate Installer.exe` çift tıkla. SmartScreen "Windows korunan bilgisayarınızı
   korudu" uyarısı çıkarsa "Diğer bilgi → Yine de çalıştır" (beklenen; imzasız). UAC "Evet".
   Kurucuda bileşenleri seç (ör. Topbar + Task Manager + Task Manager yanında Search), ilerle.
-- **Beklenen:** 3 sayfalık grafik kurulum tamamlanır; `C:\Program Files\WinRust\WinRust.exe` oluşur;
-  `C:\ProgramData\plugin-launcher\install.log` hata içermez; `HKLM\SOFTWARE\WinRust` yazılır.
+- **Beklenen:** 3 sayfalık grafik kurulum tamamlanır; `C:\Program Files\WinForge\WinForge.exe` oluşur;
+  `C:\ProgramData\plugin-launcher\install.log` hata içermez; `HKLM\SOFTWARE\WinForge` yazılır.
 - **Topla:** `.\vm-collect.ps1 -Label after-install -Installer ...`
 
 ### Test 2 — Bileşen kaldırma ve orijinal değerler (satır 10)
-- **Yap:** Test 1'in `after-install` raporunda `Winlogon\Shell` ve `Run` değerlerini gör. Sonra WinRust
+- **Yap:** Test 1'in `after-install` raporunda `Winlogon\Shell` ve `Run` değerlerini gör. Sonra WinForge
   arayüzünden yalnız kaldır (Kaldır düğmesi / bileşen kaldırma sayfası). Kurucu kapanınca:
   `.\vm-collect.ps1 -Label after-uninstall`.
-- **Beklenen:** `after-uninstall` raporundaki `HKLM\SOFTWARE\WinRust` boş/ silinmiş; `HKCU\Software\rs-shell`
+- **Beklenen:** `after-uninstall` raporundaki `HKLM\SOFTWARE\WinForge` boş/ silinmiş; `HKCU\Software\rs-shell`
   yok; `Winlogon\Shell` (HKCU) yeniden `explorer.exe` (ya da önceki değeri); kurucunun dokunduğu
   görev/servis/Registry değerleri yok; `before` raporundaki değerlerle fark yok. Elle değiştirdiğin bir
   değere dokunulmamış olmalı.
 - **Topla:** `after-uninstall` (yukarıdaki komut).
 
 ### Test 3 — Journal / transaction ID / geri alma (satır 7, 10)
-- **Yap:** Kurulumdan sonra `C:\Program Files\WinRust\journal\*.txt` dosyalarını aç (rapor zaten içerir).
+- **Yap:** Kurulumdan sonra `C:\Program Files\WinForge\journal\*.txt` dosyalarını aç (rapor zaten içerir).
 - **Beklenen:** Her journal dosyasında `tx|<id>` satırı var ve geri alma `after-uninstall` raporunda
   eski değerleri geri yazmış; yalnız uygulamanın değiştirdiği değerler geri dönmüş.
 - **Topla:** Test 1 ve Test 2 raporlarındaki `journal files` bölümü yeterli; ayrı komut gerekmez.
@@ -281,7 +281,7 @@ konur. Yorum: `docs\M19_VM_TEST_RESULTS.md` §6.
   bölümü kanıt olur).
 
 ### Test 5 — 15 dakika deneme modu (satır 12)
-- **Yap:** `WinRust Ultimate Installer.exe try 15` (veya kurucudaki deneme seçeneği) çalıştır; 15 dakika bekle.
+- **Yap:** `WinForge Ultimate Installer.exe try 15` (veya kurucudaki deneme seçeneği) çalıştır; 15 dakika bekle.
   `try` komutu `--yes` kabul etmez (kötü argüman, exit 2).
 - **Beklenen:** 14:59'da hâlâ deneme modunda, 15:01'de sistem görev çubuğu (`explorer.exe`) geri gelmiş;
   kalıcı bileşen kalmamış. Ekran görüntüsü: 14:59 ve 15:01 (Win+Shift+S veya PrtSc).
@@ -291,16 +291,16 @@ konur. Yorum: `docs\M19_VM_TEST_RESULTS.md` §6.
 - **Yap:** `scripts\dev-update.ps1` (ana makinede; VM'in ağdan erişebileceği bir yayın/manifest
   noktası gerekir) veya ayarlardaki güncelleme kanalı. "Auto" modunda kendiliğinden, "Notify" modunda
   bildirimle güncellemeli.
-- **Beklenen:** Eski sürüm `WinRust Updater.exe` ile değişir ve WinRust yeniden başlar; sürüm numarası
+- **Beklenen:** Eski sürüm `WinForge Updater.exe` ile değişir ve WinForge yeniden başlar; sürüm numarası
   artar; `install.log` / güncelleme geçmişi yeni sürümü yazar. (Bu adım ağ/manifest gerektirir; VM'de
   yapılamazsa "⚠ ağ/manifest yok — atlandı" diye not et, gizleme.)
 - **Topla:** `.\vm-collect.ps1 -Label after-update`.
 
 ### Test 7 — Kurtarma (satır 14)
 - **Yap:** Bir testte Explorer'ı/çubuğu boz (ör. Görev Yöneticisi'nden `topbar.exe`'yi öldür veya
-  `Winlogon\Shell`'i değiştir). Sonra masaüstündeki `WinRust Recovery.lnk` kısayoluna çift tıkla veya
-  `WinRust.exe recover --yes` çalıştır.
-- **Beklenen:** `Shell` değeri düzelir, `explorer.exe` başlar, `C:\ProgramData\WinRust\recover-report.txt`
+  `Winlogon\Shell`'i değiştir). Sonra masaüstündeki `WinForge Recovery.lnk` kısayoluna çift tıkla veya
+  `WinForge.exe recover --yes` çalıştır.
+- **Beklenen:** `Shell` değeri düzelir, `explorer.exe` başlar, `C:\ProgramData\WinForge\recover-report.txt`
   yazılır. Masaüstü erişilebilir kalır.
 - **Topla:** `.\vm-collect.ps1 -Label after-recover`.
 
@@ -342,7 +342,7 @@ numarasıyla):
 1. VM'den ana makineye `vm-report-*.txt` dosyalarını kopyala: Enhanced Session'daki paylaşılan sürücüyle
    (iki yönlü çalışır), ya da VM'de dosyayı seç → Ctrl+C → ana makinede `docs\vm-reports\` klasörüne
    Ctrl+V.
-2. Ana makinede `C:\Users\enesd\Projeler\winrust\docs\vm-reports\` klasörüne şunları koy:
+2. Ana makinede `C:\Users\enesd\Projeler\winforge\docs\vm-reports\` klasörüne şunları koy:
    - `vm-report-*.txt` (tüm etiketler: before, after-install, after-uninstall, after-explorer, …)
    - `note.txt` (test tablon ve kısa gözlemlerin; ekran görüntüleri varsa yolları)
    - `bench.txt` (Test 10 çıktısı; varsa)
@@ -360,7 +360,7 @@ numarasıyla):
   seçicide yok. Windows arayüz dili bu üçünden değilse İngilizceye düşer; kullanıcının daha önce yazdığı
   `lang.txt` değeri yine okunur (mevcut seçim silinmez). Ayrıntı: `docs/I18N_AUDIT.md`.
 - **Exe'yi yeniden derlemek (gerekirse):**
-  `powershell -ExecutionPolicy Bypass -File scripts\build-ultimate.ps1` → `dist\WinRust Ultimate Installer.exe`.
+  `powershell -ExecutionPolicy Bypass -File scripts\build-ultimate.ps1` → `dist\WinForge Ultimate Installer.exe`.
   Bu derlemenin SHA-256'sı `de2f32f95ce6bdd7913ad6eca0106f68b0086b9369c99da6346473f7dba6470e` (50.049.536 bayt);
   ayrıntı `docs\FINAL_BUILD_REPORT.md`'de. VM'e kopyaladığın exe'nin
   SHA-256'sı `vm-collect.ps1` raporunda çıkar; iki değer aynı olmalı (yanlış exe'yi test etmediğinden
@@ -369,7 +369,7 @@ numarasıyla):
 ## 7. Sorun giderme
 
 - **Masaüstü gelmiyor / çubuk yok:** Ctrl+Alt+Del → Görev Yöneticisi → "Yeni görev" →
-  `explorer.exe` → sonra `rs-shell.exe --disable` (veya `C:\Program Files\WinRust\WinRust.exe recover --yes`).
+  `explorer.exe` → sonra `rs-shell.exe --disable` (veya `C:\Program Files\WinForge\WinForge.exe recover --yes`).
 - **Kurulum ortada kaldı:** VM'i `temiz` checkpoint'e geri al (Hyper-V → VM → Checkpoint → Apply).
 - **Betik çalışmıyor:** PowerShell yönetici mi? `Set-ExecutionPolicy -Scope Process Bypass` yazdın mı?
   Dosya adı `vm-collect.ps1` mi (`.txt` uzantısı olmamalı)?
@@ -378,7 +378,7 @@ numarasıyla):
   `Get-ChildItem C:\Users\Public\Desktop, $env:USERPROFILE\Desktop | Where-Object Name -like 'vm-collect*'`
   Dosya yoksa 2.4'teki kopyalamayı yap (dosya `C:\Users\Public\Desktop` yerine kendi masaüstüne
   kopyalanmış olabilir). Dosya başka yerdeyse tam yolunu yaz:
-  `& 'C:\Users\Test\Desktop\vm-collect.ps1' -Label before -Installer 'C:\Users\Public\Desktop\WinRust Ultimate Installer.exe'`
+  `& 'C:\Users\Test\Desktop\vm-collect.ps1' -Label before -Installer 'C:\Users\Public\Desktop\WinForge Ultimate Installer.exe'`
   (ya da önce `cd` ile dosyanın bulunduğu klasöre git).
 - **Rapor yolu:** Betik raporu komutu çalıştırdığın klasöre yazar (`C:\Users\Public\Desktop`).
 

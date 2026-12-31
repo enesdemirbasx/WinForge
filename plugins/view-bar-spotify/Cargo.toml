@@ -3,7 +3,7 @@ name = "view-bar-spotify"
 version = "2.0.1"
 edition = "2024"
 authors = ["jefimdev"]
-description = "Now-playing widget for the WinRust taskbar"
+description = "Now-playing widget for the WinForge taskbar"
 publish = false
 
 [dependencies]

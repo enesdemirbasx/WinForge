@@ -109,7 +109,7 @@ pub(crate) fn reload_topbar(hint: usize) {
         return;
     }
     unsafe {
-        let msg = RegisterWindowMessageW(wide("WinRustReloadBarOpts").as_ptr());
+        let msg = RegisterWindowMessageW(wide("WinForgeReloadBarOpts").as_ptr());
         if msg != 0 {
             PostMessageW(hw, msg, hint, 0);
         }

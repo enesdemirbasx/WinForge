@@ -23,7 +23,7 @@ pub fn fit_of(style: Option<&str>, tile: Option<&str>) -> Fit {
 
 pub fn fit() -> Fit {
     const KEY: &str = r"HKCU\Control Panel\Desktop";
-    let text = |name| winrust_common::reg::get_text(KEY, name);
+    let text = |name| winforge_common::reg::get_text(KEY, name);
     fit_of(text("WallpaperStyle").as_deref(), text("TileWallpaper").as_deref())
 }
 
@@ -133,7 +133,7 @@ pub fn load(vx: i32, vy: i32, cw: i32, ch: i32, fit: Fit) -> isize {
 
 /// Each monitor with its own picture's bitmap (0 = it shows the common one); empty when no monitor has one.
 fn own_pictures(vx: i32, vy: i32) -> Vec<(RECT, isize)> {
-    use winrust_common::{live_wallpaper::displays, wallpaper};
+    use winforge_common::{live_wallpaper::displays, wallpaper};
     let own = wallpaper::screens();
     if own.is_empty() { return Vec::new(); }
     displays().into_iter().map(|d| {

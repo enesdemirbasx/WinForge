@@ -209,7 +209,7 @@ struct MeterState {
     size: usize,
     filled_rows: usize,
     rounded_pct: u8,
-    lang: winrust_common::Lang,
+    lang: winforge_common::Lang,
 }
 
 /// Управляет динамическим `HICON` индикатора ЦП в трее без утечек USER/GDI-дескрипторов.

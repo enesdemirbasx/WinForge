@@ -74,7 +74,7 @@ pub fn monitor_info() -> Option<(usize, usize, String, bool)> {
     let (name, primary) = selected()?;
     let label = selected_path().and_then(|p| friendly_name(&p)).unwrap_or_default();
     // no EDID name (a laptop's own panel often has none): a plain name instead of "\\.\DISPLAY1"
-    let fallback = || if primary && total == 1 { winrust_common::t!("Встроенный экран", "Built-in display", ar: "الشاشة المدمجة", ja: "内蔵ディスプレイ", pt: "Tela integrada", zh: "内置显示器", es: "Pantalla integrada", de: "Integrierter Bildschirm", fr: "Écran intégré", tr: "Yerleşik ekran", tw: "內建顯示器", uk: "Вбудований екран", pl: "Wbudowany ekran").to_string() } else { winrust_common::tf!("Дисплей {}", "Display {}", ar: "الشاشة {}", ja: "ディスプレイ {}", pt: "Tela {}", zh: "显示器 {}", es: "Pantalla {}", de: "Bildschirm {}", fr: "Écran {}", tr: "Ekran {}", tw: "顯示器 {}", uk: "Дисплей {}", pl: "Ekran {}", name_text(&name).trim_start_matches(r"\\.\DISPLAY")) };
+    let fallback = || if primary && total == 1 { winforge_common::t!("Встроенный экран", "Built-in display", ar: "الشاشة المدمجة", ja: "内蔵ディスプレイ", pt: "Tela integrada", zh: "内置显示器", es: "Pantalla integrada", de: "Integrierter Bildschirm", fr: "Écran intégré", tr: "Yerleşik ekran", tw: "內建顯示器", uk: "Вбудований екран", pl: "Wbudowany ekran").to_string() } else { winforge_common::tf!("Дисплей {}", "Display {}", ar: "الشاشة {}", ja: "ディスプレイ {}", pt: "Tela {}", zh: "显示器 {}", es: "Pantalla {}", de: "Bildschirm {}", fr: "Écran {}", tr: "Ekran {}", tw: "顯示器 {}", uk: "Дисплей {}", pl: "Ekran {}", name_text(&name).trim_start_matches(r"\\.\DISPLAY")) };
     Some((SEL.get() % total.max(1) + 1, total, if label.is_empty() { fallback() } else { label }, primary))
 }
 
@@ -89,9 +89,9 @@ pub fn monitor_names() -> Vec<String> {
     v
 }
 
-/// The monitor device path of the selected display (see `winrust_common::bar_displays`); None for the main display.
+/// The monitor device path of the selected display (see `winforge_common::bar_displays`); None for the main display.
 pub fn selected_key() -> Option<String> {
-    selected().filter(|s| !s.1).and_then(|s| winrust_common::bar_displays::monitor_key(&s.0))
+    selected().filter(|s| !s.1).and_then(|s| winforge_common::bar_displays::monitor_key(&s.0))
 }
 
 /// Index of the display the rows act on.

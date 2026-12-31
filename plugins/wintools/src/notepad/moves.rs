@@ -6,7 +6,7 @@ use windows_sys::Win32::{
     Globalization::{DATE_SHORTDATE, GetDateFormatEx, GetTimeFormatEx, TIME_NOSECONDS},
     UI::Controls::Dialogs::{FR_DOWN, FR_MATCHCASE},
 };
-use winrust_common::t;
+use winforge_common::t;
 
 fn selection(e: HWND) -> CHARRANGE {
     let mut sel: CHARRANGE = unsafe { std::mem::zeroed() };

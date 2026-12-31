@@ -1,6 +1,6 @@
 //! A number on its way to another one.
 use std::time::{Duration, Instant};
-use winrust_common::motion;
+use winforge_common::motion;
 
 pub const fn ms(n: u64) -> Duration {
     Duration::from_millis(n)

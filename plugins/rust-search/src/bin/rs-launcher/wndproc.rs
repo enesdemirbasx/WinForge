@@ -1,15 +1,15 @@
 use crate::*;
 
 pub(crate) unsafe extern "system" fn wndproc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
-    if m == winrust_common::style::msg() {
-        winrust_common::style::reload();
-        winrust_common::rtl::apply(h as isize);
+    if m == winforge_common::style::msg() {
+        winforge_common::style::reload();
+        winforge_common::rtl::apply(h as isize);
         SetWindowTextW(h, wide(launcher_title()).as_ptr());
         apply_style(h);
         InvalidateRect(h, null(), 0);
         return 0;
     }
-    if m == winrust_common::shortcuts::msg() {
+    if m == winforge_common::shortcuts::msg() {
         reload_hotkeys(h);
         return 0;
     }
@@ -195,7 +195,7 @@ pub(crate) unsafe extern "system" fn wndproc(h: HWND, m: u32, wp: WPARAM, lp: LP
             start_anim(h);
             0
         }
-        WM_MOUSEMOVE | WM_MOUSEWHEEL | winrust_common::touch::WM_GESTURENOTIFY | winrust_common::touch::WM_GESTURE | WM_LBUTTONDOWN | WM_LBUTTONDBLCLK | WM_CAPTURECHANGED | WM_LBUTTONUP | WM_RBUTTONUP => {
+        WM_MOUSEMOVE | WM_MOUSEWHEEL | winforge_common::touch::WM_GESTURENOTIFY | winforge_common::touch::WM_GESTURE | WM_LBUTTONDOWN | WM_LBUTTONDBLCLK | WM_CAPTURECHANGED | WM_LBUTTONUP | WM_RBUTTONUP => {
             handle_pointer(h, m, wp, lp).unwrap_or_else(|| DefWindowProcW(h, m, wp, lp))
         }
         WM_PROGRAMS => {

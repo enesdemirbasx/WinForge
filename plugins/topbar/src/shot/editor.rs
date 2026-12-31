@@ -34,9 +34,9 @@ pub(crate) unsafe fn open_editor(file: &std::path::Path) {
     AllowSetForegroundWindow(u32::MAX);
     // An elevated bar with a non-elevated session token hands opening to a short-lived `topbar --edit` helper running
     // with the desktop user's token (Store apps cannot activate properly under an elevated or runas basic-user token).
-    if winrust_common::proc::elevated() && winrust_common::launch::has_session_user_token() {
+    if winforge_common::proc::elevated() && winforge_common::launch::has_session_user_token() {
         let own = std::env::current_exe()
-            .map(|exe| winrust_common::launch::executable_args(&exe, &["--edit", &file.to_string_lossy()]))
+            .map(|exe| winforge_common::launch::executable_args(&exe, &["--edit", &file.to_string_lossy()]))
             .unwrap_or(false);
         if own {
             return;

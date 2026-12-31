@@ -25,7 +25,7 @@ fn lock(root: &Path) {
     let mut done = DONE.lock().unwrap();
     if !done.iter().any(|d| d == root) {
         done.push(root.into());
-        let icacls = winrust_common::launch::system_program("icacls");
+        let icacls = winforge_common::launch::system_program("icacls");
         let run = |args: &[&str]| { let _ = std::process::Command::new(&icacls).arg(root).args(args).output(); };
         run(&["/setowner", "*S-1-5-32-544", "/Q"]);
         run(&["/inheritance:r", "/grant:r", "*S-1-5-32-544:(OI)(CI)F", "*S-1-5-18:(OI)(CI)F", "/Q"]);

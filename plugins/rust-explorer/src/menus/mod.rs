@@ -48,7 +48,7 @@ pub(super) fn zip_menu(h: HWND, paths: &[PathBuf], at: Option<POINT>) {
 }
 
 
-/// The short menu for the selection: WinRust's own, so it shows at once. `extra` = the items the long menu has on top,
+/// The short menu for the selection: WinForge's own, so it shows at once. `extra` = the items the long menu has on top,
 /// their labels are reused here. Returns `(picked_id, share_entries)` (id 0: none).
 pub(super) fn quick_menu(h: HWND, paths: &[PathBuf], extra: &[(u32, &str)], shortcut: bool, at: Option<POINT>) -> (u32, Vec<share::ShareEntry>) {
     let single = paths.len() == 1;
@@ -243,7 +243,7 @@ pub(super) fn item_menu(h: HWND, dir: &Path, paths: &[PathBuf], at: Option<POINT
             reload_then(h, move || if !desk() && !made.is_empty() { unsafe { select_paths(&made) } });
         }
         Ok(sh::MenuChoice::Custom(MENU_SHORTCUT_DESKTOP)) => {
-            // WinRust's own SendTo-desktop action: the Shell's SendTo Desktop item is missing from the menu built off the
+            // WinForge's own SendTo-desktop action: the Shell's SendTo Desktop item is missing from the menu built off the
             // shell's folder view, so create the shortcut on the user's Desktop directly (the desktop watcher refreshes it).
             if let Some(desktop_dir) = sh::desktop_dirs().into_iter().next() {
                 let made = make_shortcuts(h, paths, &desktop_dir);

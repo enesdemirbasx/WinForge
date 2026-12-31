@@ -12,7 +12,7 @@ use windows_sys::Win32::{
         Shell::{DefSubclassProc, DragAcceptFiles, DragFinish, DragQueryFileW, HDROP},
     },
 };
-use winrust_common::{t, tf};
+use winforge_common::{t, tf};
 pub(super) fn ask_find() -> bool {
     let last = moves::selected_words(edit()).unwrap_or_else(|| FIND.with_borrow(|f| f.0.clone()));
     let Some(s) = prompt(main_h(), t!("Найти", "Find", ar: "بحث", ja: "検索", pt: "Localizar", zh: "查找", cs: "Najít", ko: "찾기", tw: "尋找", uk: "Знайти", es: "Buscar", fr: "Rechercher", de: "Suchen", tr: "Bul", pl: "Znajdź"), &last) else { return false };
@@ -250,7 +250,7 @@ pub(super) unsafe extern "system" fn proc(h: HWND, msg: u32, wp: WPARAM, lp: LPA
             }
         }
         WM_COPYDATA => return open_request(h, lp),
-        WM_SHOW_ME => winrust_common::fg::force_restore(h),
+        WM_SHOW_ME => winforge_common::fg::force_restore(h),
         WM_SESSION_SYNC => on_session_sync(wp != 0),
         WM_DROPFILES => {
             let mut b = vec![0u16; 32768];

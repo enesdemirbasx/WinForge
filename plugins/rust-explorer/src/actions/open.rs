@@ -206,7 +206,7 @@ mod tests {
     #[test]
     fn real_com_shortcuts_report_runas_flag_accurately() {
         let dir = test_dir("com-lnk");
-        let target = PathBuf::from(winrust_common::launch::system_program("cmd.exe"));
+        let target = PathBuf::from(winforge_common::launch::system_program("cmd.exe"));
         let admin_lnk = dir.join("admin.lnk");
         let normal_lnk = dir.join("normal.LNK");
         let plain_txt = dir.join("not-a-link.txt");

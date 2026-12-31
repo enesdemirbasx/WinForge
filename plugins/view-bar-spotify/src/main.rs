@@ -1,4 +1,4 @@
-//! View Bar Spotify, por jefimdev: o que esta tocando, dentro da barra do WinRust.
+//! View Bar Spotify, por jefimdev: o que esta tocando, dentro da barra do WinForge.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod app; mod backdrop; mod bars; mod clip; mod cover; mod customize; mod design; mod gfx; mod gpu; mod hotkeys; mod media; mod mirror; mod scene; mod settings; mod theme; mod title; mod volume; mod widget;
 

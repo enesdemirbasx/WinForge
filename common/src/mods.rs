@@ -1,4 +1,4 @@
-//! Mods: small text files in %APPDATA%\WinRust\mods\*.txt that add hotkeys, search-card commands and programs to start
+//! Mods: small text files in %APPDATA%\WinForge\mods\*.txt that add hotkeys, search-card commands and programs to start
 //! at logon. The mod store (in the search card, type `mods`) lists `mods/index.txt` of the GitHub repository and installs
 //! a mod by downloading its file into that folder; anyone can add a mod with a pull request.
 //!
@@ -22,7 +22,7 @@ pub enum Mod {
 }
 
 pub fn dir() -> Option<PathBuf> {
-    std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join(r"WinRust\mods"))
+    std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join(r"WinForge\mods"))
 }
 
 /// Every mod line of every file, files in name order. Bad lines are skipped.
@@ -62,14 +62,14 @@ pub fn combo(s: &str) -> Option<(u32, u32)> {
 // ---------- the store ----------
 
 /// Where the store reads the catalog and the mod files: the repository's `mods/` folder on main.
-pub const STORE: &str = "https://raw.githubusercontent.com/HuhDept/WinRust/main/mods/";
-pub const HOWTO: &str = "https://github.com/HuhDept/WinRust/blob/main/mods/README.md";
+pub const STORE: &str = "https://raw.githubusercontent.com/enesdemirbasx/WinForge/main/mods/";
+pub const HOWTO: &str = "https://github.com/enesdemirbasx/WinForge/blob/main/mods/README.md";
 
 /// Where the app store reads its index: the repository's `store/` folder on main.
-pub const STORE_APPS: &str = "https://raw.githubusercontent.com/HuhDept/WinRust/main/store/";
+pub const STORE_APPS: &str = "https://raw.githubusercontent.com/enesdemirbasx/WinForge/main/store/";
 
 /// Remote deny list for the store (blocked commit/hash pairs).
-pub const DENY_LIST: &str = "https://raw.githubusercontent.com/HuhDept/WinRust/main/store/deny.txt";
+pub const DENY_LIST: &str = "https://raw.githubusercontent.com/enesdemirbasx/WinForge/main/store/deny.txt";
 
 /// The app store's index (approved projects), downloaded on demand.
 pub fn store_apps_catalog() -> Option<Vec<crate::store::IndexEntry>> {
@@ -149,9 +149,9 @@ pub const WIDGETS_FILE: &str = "widgets.txt";
 pub const MAX_WIDGETS: usize = 6;
 pub const MAX_WIDGET_CHARS: usize = 40;
 
-/// %LOCALAPPDATA%\WinRust\widgets.txt, shared between rs-launcher (writer) and topbar (reader).
+/// %LOCALAPPDATA%\WinForge\widgets.txt, shared between rs-launcher (writer) and topbar (reader).
 pub fn widgets_file() -> Option<PathBuf> {
-    std::env::var_os("LOCALAPPDATA").map(|a| PathBuf::from(a).join("WinRust").join(WIDGETS_FILE))
+    std::env::var_os("LOCALAPPDATA").map(|a| PathBuf::from(a).join("WinForge").join(WIDGETS_FILE))
 }
 
 /// One widget's line kept to the limits: a text cut to `MAX_WIDGET_CHARS` characters, a drawn one (`parts`) to its own limits.
@@ -198,7 +198,7 @@ pub fn install_in(dir: &std::path::Path, file: &str, text: &str) -> Result<Vec<M
     Ok(mods)
 }
 
-/// Saves a downloaded mod into `%APPDATA%\WinRust\mods`.
+/// Saves a downloaded mod into `%APPDATA%\WinForge\mods`.
 pub fn install(file: &str, text: &str) -> Result<Vec<Mod>, String> {
     let d = dir().ok_or("no APPDATA")?;
     install_in(&d, file, text)
@@ -252,7 +252,7 @@ mod tests {
 
     #[test]
     fn a_mod_added_by_hand_gets_a_row() {
-        let d = std::env::temp_dir().join(format!("winrust-local-mods-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("winforge-local-mods-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         for f in ["mine.txt", "Listed.rhai", "notes.md", "bad name.txt"] {
@@ -289,7 +289,7 @@ mod tests {
 
     #[test]
     fn install_and_write_widgets_are_atomic_and_reject_bad_mods() {
-        let d = std::env::temp_dir().join(format!("winrust-mods-publish-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("winforge-mods-publish-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         assert!(install_in(&d, "../evil.txt", "command A = b.exe").is_err());
         assert!(install_in(&d, "empty.txt", "# no commands\n").is_err());

@@ -1,11 +1,11 @@
-# WinRust Ultimate — Özellik Karşılaştırması (M0)
+# WinForge Ultimate — Özellik Karşılaştırması (M0)
 
-Tarih: 29.12.2026. Sütunlar: **WinRust v0.9.0** (orijinal üst akış, `b2ee254`) · **Bu depo (Ultimate
+Tarih: 29.12.2026. Sütunlar: **WinForge v0.9.0** (orijinal üst akış, `b2ee254`) · **Bu depo (Ultimate
 öncesi)** (`23a0a2d0`) · **Talimatın istediği (M0–M21)**. Kanıtlar `docs/CURRENT_PROJECT_AUDIT.md` ve
 `docs/FINAL_PARITY_REPORT.md` içindedir. "Var" = kod + otomatik test; "E2E yok" = canlı Windows'ta
 uçtan uca doğrulanmadı.
 
-| # | Alan | WinRust v0.9.0 | Bu depo (Ultimate öncesi) | Talimat |
+| # | Alan | WinForge v0.9.0 | Bu depo (Ultimate öncesi) | Talimat |
 |---|---|---|---|---|
 | 1 | Kurulum GUI | Ham Win32 sekmeli/gruplu pencere | 11 pencere-kartı, 3 sayfa, tek pencere | 10 grup başlıklı kartlar, 12 durum, toplu işlem, geçmiş, ön kontrol, yönetim |
 | 2 | Bileşen yönetimi | Kur/kaldır | Kur/kaldır (+ Reconfigure wintools) | Ayrıca Starting/Stopped/Enabled/Disabled, başlat/durdur, güncelleme |
@@ -30,7 +30,7 @@ uçtan uca doğrulanmadı.
 | 21 | Masaüstü ek özellikler | Fences, tiling, wallpaper var | Kısmi | Antigravity, video wallpaper aboneliği, sheet/mirror |
 | 22 | Dil | 14 dil | 15 dil + kısmi RTL | 15 dil, hardcoded yok |
 | 23 | Güvenlik | Defender/SmartScreen kapatılmaz | Aynı | Aynı + hiçbir gizli yöntem |
-| 24 | Tek EXE yükleyici | `plugin-launcher.exe` payload gömülü | Var (49,7 MB) | "WinRust Ultimate Installer.exe" + yönetim paneli |
+| 24 | Tek EXE yükleyici | `plugin-launcher.exe` payload gömülü | Var (49,7 MB) | "WinForge Ultimate Installer.exe" + yönetim paneli |
 | 25 | Dokümantasyon | README çok dilli | `docs/*` Türkçe | 6 M0 + 6 final raporu |
 
 ## Sonuç

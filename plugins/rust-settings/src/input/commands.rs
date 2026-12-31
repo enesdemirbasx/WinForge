@@ -98,9 +98,9 @@ pub(crate) unsafe fn run_cmd(hwnd: HWND, label: &str, cmd: Cmd) {
             if matches!(id, 0 | 5 | 6 | 10..=25 | 30..=45) { refresh_page(hwnd); }
         }
         Cmd::UiFont => {
-            let cur = winrust_common::style::ui_face();
+            let cur = winforge_common::style::ui_face();
             if let Some(name) = pick_ui_font(hwnd, cur) {
-                match winrust_common::style::set_custom_ui_font(&name) {
+                match winforge_common::style::set_custom_ui_font(&name) {
                     Ok(()) => {
                         sync_ui_font_row(hwnd);
                         say(tf!("Шрифт изменён: {}", "UI font changed: {}", ar: "تغيّر خط واجهة المستخدم: {}", zh: "界面字体已改为 {}", es: "Fuente de la interfaz cambiada: {}", tw: "介面字型已變更：{}", uk: "Шрифт змінено: {}", fr: "Police de l’interface modifiée : {}", de: "Schriftart der Oberfläche geändert: {}", tr: "Arayüz yazı tipi değişti: {}", pl: "Zmieniono czcionkę interfejsu: {}", name));
@@ -110,7 +110,7 @@ pub(crate) unsafe fn run_cmd(hwnd: HWND, label: &str, cmd: Cmd) {
             }
         }
         Cmd::ResetUiFont => {
-            match winrust_common::style::set_custom_ui_font("") {
+            match winforge_common::style::set_custom_ui_font("") {
                 Ok(()) => {
                     sync_ui_font_row(hwnd);
                     say(t!("Шрифт интерфейса сброшен", "UI font reset to default", ar: "أُعيد خط واجهة المستخدم إلى الافتراضي", zh: "界面字体已恢复默认", es: "Fuente de la interfaz restablecida a la predeterminada", tw: "介面字型已重設為預設值", uk: "Шрифт інтерфейсу скинуто", fr: "Police de l’interface par défaut rétablie", de: "Schriftart der Oberfläche zurückgesetzt", tr: "Arayüz yazı tipi varsayılana döndürüldü", pl: "Przywrócono domyślną czcionkę interfejsu").into());
@@ -172,11 +172,11 @@ pub(crate) unsafe fn run_cmd(hwnd: HWND, label: &str, cmd: Cmd) {
                     }
                     Cmd::DefaultApps(app, _) => default_apps::open(hwnd, &app),
                     Cmd::OpenShortcuts(tool) => {
-                        if !winrust_common::shortcuts::open_tool(tool) {
-                            if winrust_common::shortcuts::open_file_in_notepad() {
+                        if !winforge_common::shortcuts::open_tool(tool) {
+                            if winforge_common::shortcuts::open_file_in_notepad() {
                                 say(t!("rust-shortcuts не установлен — файл shortcuts.txt открыт в Блокноте.", "rust-shortcuts is not installed — opened shortcuts.txt in Notepad.", ar: "rust-shortcuts غير مثبت — فُتح shortcuts.txt في المفكرة.", ja: "rust-shortcuts が未導入のため、shortcuts.txt をメモ帳で開きました。", pt: "rust-shortcuts não está instalado — shortcuts.txt aberto no Bloco de Notas.", zh: "未安装 rust-shortcuts，已用记事本打开 shortcuts.txt。", es: "rust-shortcuts no está instalado; se abrió shortcuts.txt en el Bloc de notas.", tw: "尚未安裝 rust-shortcuts，已用記事本開啟 shortcuts.txt。", uk: "rust-shortcuts не встановлено — файл shortcuts.txt відкрито в Блокноті.", fr: "rust-shortcuts n’est pas installé — shortcuts.txt a été ouvert dans le Bloc-notes.", de: "rust-shortcuts ist nicht installiert — shortcuts.txt wurde im Editor geöffnet.", tr: "rust-shortcuts yüklü değil — shortcuts.txt Not Defteri'nde açıldı.", pl: "rust-shortcuts nie jest zainstalowany — otwarto shortcuts.txt w Notatniku.").into());
                             } else {
-                                say(t!("Установите rust-shortcuts через установщик WinRust.", "Install rust-shortcuts from the WinRust setup.", ar: "ثبّت rust-shortcuts من إعداد WinRust.", ja: "WinRust セットアップから rust-shortcuts をインストールしてください。", pt: "Instale o rust-shortcuts pelo instalador da WinRust.", zh: "请先通过 WinRust 安装程序安装 rust-shortcuts。", es: "Instala rust-shortcuts desde el instalador de WinRust.", tw: "請透過 WinRust 安裝程式安裝 rust-shortcuts。", uk: "Установіть rust-shortcuts через інсталятор WinRust.", fr: "Installez rust-shortcuts depuis le programme d’installation de WinRust.", de: "Installieren Sie rust-shortcuts über das WinRust-Setup.", tr: "rust-shortcuts'ı WinRust kurulumundan yükle.", pl: "Zainstaluj rust-shortcuts za pomocą instalatora WinRust.").into());
+                                say(t!("Установите rust-shortcuts через установщик WinForge.", "Install rust-shortcuts from the WinForge setup.", ar: "ثبّت rust-shortcuts من إعداد WinForge.", ja: "WinForge セットアップから rust-shortcuts をインストールしてください。", pt: "Instale o rust-shortcuts pelo instalador da WinForge.", zh: "请先通过 WinForge 安装程序安装 rust-shortcuts。", es: "Instala rust-shortcuts desde el instalador de WinForge.", tw: "請透過 WinForge 安裝程式安裝 rust-shortcuts。", uk: "Установіть rust-shortcuts через інсталятор WinForge.", fr: "Installez rust-shortcuts depuis le programme d’installation de WinForge.", de: "Installieren Sie rust-shortcuts über das WinForge-Setup.", tr: "rust-shortcuts'ı WinForge kurulumundan yükle.", pl: "Zainstaluj rust-shortcuts za pomocą instalatora WinForge.").into());
                             }
                         }
                     }
@@ -198,10 +198,10 @@ pub(crate) unsafe fn run_cmd(hwnd: HWND, label: &str, cmd: Cmd) {
                             say(t!("Мастер передачи файлов Bluetooth (fsquirt.exe) не найден", "The Bluetooth file transfer wizard (fsquirt.exe) was not found", ar: "لم يتم العثور على معالج نقل ملفات Bluetooth (fsquirt.exe)", ja: "Bluetooth ファイル転送ウィザード (fsquirt.exe) が見つかりません", pt: "O assistente de transferência de arquivos Bluetooth (fsquirt.exe) não foi encontrado", zh: "找不到蓝牙文件传输向导（fsquirt.exe）", es: "No se encontró el asistente de transferencia de archivos Bluetooth (fsquirt.exe)", de: "Der Bluetooth-Dateiübertragungs-Assistent (fsquirt.exe) wurde nicht gefunden", fr: "L’assistant de transfert de fichiers Bluetooth (fsquirt.exe) est introuvable", tr: "Bluetooth dosya aktarım sihirbazı (fsquirt.exe) bulunamadı", tw: "找不到藍牙檔案傳輸精靈（fsquirt.exe）", uk: "Майстер передавання файлів Bluetooth (fsquirt.exe) не знайдено", pl: "Nie znaleziono kreatora przesyłania plików przez Bluetooth (fsquirt.exe)").into());
                         }
                     }
-                    Cmd::WinRustUpdate => check_winrust_unelevated(),
-                    Cmd::WinRustApply(ver) => run_winrust_apply(ver.clone()),
-                    Cmd::WinRustRestart(id) => run_winrust_restart(Some(id)),
-                    Cmd::WinRustRestartAll => run_winrust_restart(None),
+                    Cmd::WinForgeUpdate => check_winforge_unelevated(),
+                    Cmd::WinForgeApply(ver) => run_winforge_apply(ver.clone()),
+                    Cmd::WinForgeRestart(id) => run_winforge_restart(Some(id)),
+                    Cmd::WinForgeRestartAll => run_winforge_restart(None),
                     Cmd::Check => {
                         wu::check(ping);
                         ping();
@@ -215,7 +215,7 @@ pub(crate) unsafe fn run_cmd(hwnd: HWND, label: &str, cmd: Cmd) {
                         ping();
                     }
                     Cmd::Reveal(path) => {
-                        if !winrust_common::launch::explorer_select(&path) {
+                        if !winforge_common::launch::explorer_select(&path) {
                             say(t!("Не удалось открыть проводник", "Could not open File Explorer", ar: "تعذر فتح مستكشف الملفات", ja: "エクスプローラーを開けませんでした", pt: "Não foi possível abrir o Explorador de Arquivos", zh: "无法打开文件资源管理器", es: "No se pudo abrir el Explorador de archivos", de: "Datei-Explorer konnte nicht geöffnet werden", fr: "Impossible d’ouvrir l’Explorateur de fichiers", tr: "Dosya Gezgini açılamadı", tw: "無法開啟檔案總管", ko: "파일 탐색기를 열 수 없습니다", uk: "Не вдалося відкрити Провідник", pl: "Nie można otworzyć Eksploratora plików").into());
                         }
                     }
@@ -242,7 +242,7 @@ unsafe fn open_settings(hwnd: HWND, uri: &str) {
 /// Updates cached fonts and the `UI font…` row label without rebuilding all pages.
 pub(crate) unsafe fn sync_ui_font_row(hwnd: HWND) {
     refresh_fonts();
-    let face = winrust_common::style::ui_face().to_string();
+    let face = winforge_common::style::ui_face().to_string();
     APP.with_borrow_mut(|a| {
         for p in &mut a.pages {
             for r in &mut p.rows {

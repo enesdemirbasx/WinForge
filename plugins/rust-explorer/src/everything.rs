@@ -6,7 +6,7 @@ use windows_sys::Win32::System::LibraryLoader::{LoadLibraryExW, GetProcAddress, 
 
 fn library() -> Option<PathBuf> {
     #[cfg(test)]
-    if let Some(path) = env::var_os("WINRUST_TEST_SDK") { return Some(path.into()); }
+    if let Some(path) = env::var_os("WINFORGE_TEST_SDK") { return Some(path.into()); }
     let file = match env::consts::ARCH {
         "x86_64" => "Everything64.dll",
         "aarch64" => "EverythingARM64.dll",

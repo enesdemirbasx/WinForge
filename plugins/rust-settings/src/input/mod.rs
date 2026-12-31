@@ -118,7 +118,7 @@ pub(super) unsafe fn display_or_mute(_hwnd: HWND, op: Op) {
         Op::BarHere => {
             // the topbar reads the list once a second
             if let (Some(key), Some(on)) = (display::selected_key(), bar_here_on()) {
-                let _ = winrust_common::bar_displays::set_hidden(&key, on);
+                let _ = winforge_common::bar_displays::set_hidden(&key, on);
             }
             bar_here_changed();
         }
@@ -153,19 +153,19 @@ pub(super) unsafe fn display_or_mute(_hwnd: HWND, op: Op) {
         Op::Pac => unsafe { open_prompt(_hwnd, Prompt::Proxy(true)) },
         Op::DnsCustom => unsafe { open_prompt(_hwnd, Prompt::Dns(net::dns::custom_prefill())) },
         Op::NightSchedule => unsafe { open_prompt(_hwnd, Prompt::NightSchedule) },
-        Op::WinRustAutoUpdate => {
-            if let Some(on) = winrust_autoupdate_on() {
-                set_winrust_autoupdate(!on);
+        Op::WinForgeAutoUpdate => {
+            if let Some(on) = winforge_autoupdate_on() {
+                set_winforge_autoupdate(!on);
             }
         }
-        Op::WinRustNotifyOnly => {
-            if let Some(on) = winrust_notify_only_on() {
-                set_winrust_notify_only(!on);
+        Op::WinForgeNotifyOnly => {
+            if let Some(on) = winforge_notify_only_on() {
+                set_winforge_notify_only(!on);
             }
         }
         Op::BarFlag(id) => topbar_opts::toggle_flag(id),
         Op::Terminal => {
-            use winrust_common::terminal;
+            use winforge_common::terminal;
             let done = if terminal::enabled() {
                 terminal::disable()
             } else {

@@ -18,7 +18,7 @@ const REFS_GATHER: Duration = Duration::from_millis(200);
 const OVERFLOW_SETTLE: Duration = Duration::from_secs(2);
 
 pub(crate) fn unsupported_fs_error(drive: char) -> String {
-    winrust_common::tf!(
+    winforge_common::tf!(
         "том {drive}: не поддерживается (требуется NTFS или ReFS)",
         "volume {drive}: is not supported (requires NTFS or ReFS)",
         zh: "不支持卷 {drive}:（需要 NTFS 或 ReFS）",

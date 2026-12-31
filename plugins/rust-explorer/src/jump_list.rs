@@ -10,7 +10,7 @@ use windows::{
     },
     core::{BSTR, GUID, HSTRING, Interface, PCWSTR, Result},
 };
-use winrust_common::launch::quoted_arg;
+use winforge_common::launch::quoted_arg;
 
 const TITLE: PROPERTYKEY = PROPERTYKEY { fmtid: GUID::from_u128(0xf29f85e0_4ff9_1068_ab91_08002b27b3d9), pid: 2 };
 const LONGEST_TIP: usize = 259; // MAX_PATH without its zero
@@ -39,7 +39,7 @@ pub(crate) fn refresh() {
 unsafe fn write() -> Result<()> { unsafe {
     let exe = std::env::current_exe()?;
     // The pins are read inside the lock: of two writers the later one then always has the newest list.
-    let _guard = pins::EditLock::named(r"Local\WinRust.RustExplorer.JumpList")?;
+    let _guard = pins::EditLock::named(r"Local\WinForge.RustExplorer.JumpList")?;
     let folders = pins::known_folders();
     let pins = pins::load(&folders);
     let list: ICustomDestinationList = CoCreateInstance(&DestinationList, None, CLSCTX_INPROC_SERVER)?;

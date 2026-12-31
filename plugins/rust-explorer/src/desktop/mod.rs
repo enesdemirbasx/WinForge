@@ -88,7 +88,7 @@ pub(super) fn watch_desktop(hw: isize) {
 }
 
 /// "Hide desktop icons" is a marker file, so it survives restarts.
-pub(super) fn icons_marker() -> PathBuf { PathBuf::from(env::var_os("APPDATA").unwrap_or_default()).join(r"WinRust\desktop-icons-hidden.txt") }
+pub(super) fn icons_marker() -> PathBuf { PathBuf::from(env::var_os("APPDATA").unwrap_or_default()).join(r"WinForge\desktop-icons-hidden.txt") }
 
 pub(super) fn small_marker() -> PathBuf { icons_marker().with_file_name("small-icons") }
 
@@ -270,14 +270,14 @@ pub(super) fn claim_desktop_instance() -> Option<DesktopGuard> {
     // A desktop started from an elevated parent (topbar or a task) refuses Wallpaper Engine's 0x052C request and
     // SetParent (UIPI, #840): start a session-user `--desktop` instead, and let this elevated one exit. When there
     // is no non-elevated token or the relaunch does not start, this process carries on as the desktop.
-    let marked = winrust_common::launch::args().skip(1).any(|a| a == SESSION_USER_ARG);
-    if hand_over_to_session_user(winrust_common::proc::elevated(), marked, winrust_common::launch::has_session_user_token)
+    let marked = winforge_common::launch::args().skip(1).any(|a| a == SESSION_USER_ARG);
+    if hand_over_to_session_user(winforge_common::proc::elevated(), marked, winforge_common::launch::has_session_user_token)
         && let Ok(exe) = std::env::current_exe()
-        && winrust_common::launch::executable_args(&exe, &["--desktop", SESSION_USER_ARG])
+        && winforge_common::launch::executable_args(&exe, &["--desktop", SESSION_USER_ARG])
     {
         return None;
     }
-    claim_named_desktop_mutex(r"Local\WinRust-RustExplorer-Desktop").filter(|_| unsafe {
+    claim_named_desktop_mutex(r"Local\WinForge-RustExplorer-Desktop").filter(|_| unsafe {
         FindWindowW(w("Progman").as_ptr(), w("rs-desktop").as_ptr()).is_null()
     })
 }
@@ -432,7 +432,7 @@ mod tests {
 
     #[test]
     fn desktop_mutex_allows_only_one_owner_until_dropped() {
-        let name = format!(r"Local\WinRust-RustExplorer-Desktop-Test-{}", std::process::id());
+        let name = format!(r"Local\WinForge-RustExplorer-Desktop-Test-{}", std::process::id());
         let first = claim_named_desktop_mutex(&name);
         assert!(first.is_some(), "first desktop claim should succeed");
         assert!(claim_named_desktop_mutex(&name).is_none(), "second desktop claim must be rejected while first lives");

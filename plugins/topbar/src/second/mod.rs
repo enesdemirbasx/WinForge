@@ -38,7 +38,7 @@ pub(super) fn hidden() -> String {
     let now = unsafe { now_ms() };
     HIDDEN.with_borrow_mut(|(at, list)| {
         if now.saturating_sub(*at) > 1000 {
-            (*at, *list) = (now, winrust_common::bar_displays::list());
+            (*at, *list) = (now, winforge_common::bar_displays::list());
         }
         list.clone()
     })
@@ -46,7 +46,7 @@ pub(super) fn hidden() -> String {
 
 /// No taskbar on this display (`dev` is its GDI name, \\.\DISPLAY2). The main display is never asked.
 pub(super) fn hidden_display(list: &str, dev: &[u16]) -> bool {
-    !list.is_empty() && winrust_common::bar_displays::monitor_key(dev).is_some_and(|k| winrust_common::bar_displays::listed(list, &k))
+    !list.is_empty() && winforge_common::bar_displays::monitor_key(dev).is_some_and(|k| winforge_common::bar_displays::listed(list, &k))
 }
 
 /// Explorer's taskbar `t` sits on the monitor that hosts the main bar: our bar replaces it there.
@@ -114,7 +114,7 @@ pub(crate) fn set_enabled(on: bool) {
 }
 
 /// The two switches that are files of their own, not in `OPTS`: the other monitors' bars and the power buttons. True when
-/// WinRust Settings changed one; explorer's taskbars come back where our bars go, as in the bar's own settings.
+/// WinForge Settings changed one; explorer's taskbars come back where our bars go, as in the bar's own settings.
 pub(crate) fn follow_settings() -> bool {
     static LAST: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(u32::MAX);
     let on = enabled();

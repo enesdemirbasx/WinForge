@@ -1,9 +1,9 @@
 //! topbar: core bar constants, option table, and shared thread-local/atomic state.
 //! (split out of main.rs; shares its items through `super::*`).
 use super::*;
-pub(crate) const GOOD: u32 = winrust_common::style::GOOD;
-pub(crate) const BAD: u32 = winrust_common::style::BAD;
-pub(crate) const WARN: u32 = winrust_common::style::WARN;
+pub(crate) const GOOD: u32 = winforge_common::style::GOOD;
+pub(crate) const BAD: u32 = winforge_common::style::BAD;
+pub(crate) const WARN: u32 = winforge_common::style::WARN;
 pub(crate) const CALLBACK: u32 = WM_APP + 1;
 pub(crate) const WM_MOUSELEAVE: u32 = 0x02A3; // not exported under the enabled features
 pub(crate) const NO_WINDOW: u32 = 0x0800_0000;
@@ -25,8 +25,8 @@ pub(crate) const TOOLS: i32 = -41; // Win7: the dropdown that holds Search, Task
 /// Registers shell and Settings IPC messages on the main bar window and allows them through UIPI.
 pub(crate) unsafe fn register_bar_msgs(hwnd: HWND) {
     TB_MSG.set(RegisterWindowMessageW(wide("TaskbarCreated").as_ptr()));
-    OPEN_BAR_SETTINGS_MSG.set(RegisterWindowMessageW(wide("WinRustOpenBarSettings").as_ptr()));
-    RELOAD_OPTS_MSG.set(RegisterWindowMessageW(wide("WinRustReloadBarOpts").as_ptr()));
+    OPEN_BAR_SETTINGS_MSG.set(RegisterWindowMessageW(wide("WinForgeOpenBarSettings").as_ptr()));
+    RELOAD_OPTS_MSG.set(RegisterWindowMessageW(wide("WinForgeReloadBarOpts").as_ptr()));
     ChangeWindowMessageFilterEx(hwnd, TB_MSG.get(), MSGFLT_ALLOW, null_mut());
     ChangeWindowMessageFilterEx(hwnd, OPEN_BAR_SETTINGS_MSG.get(), MSGFLT_ALLOW, null_mut());
     ChangeWindowMessageFilterEx(hwnd, RELOAD_OPTS_MSG.get(), MSGFLT_ALLOW, null_mut());
@@ -38,7 +38,7 @@ pub(crate) const POW_H: i32 = -19; // Hibernate button, next to them where the P
 pub(crate) const CPU_METER: i32 = -18;
 pub(crate) const KEYB: i32 = -17; // touch keyboard button, in the same pill (#195)
 pub(crate) const DEV_I: i32 = -31; // the connected devices' batteries, at the end of the system pill
-pub(crate) const BELL: i32 = -30; // the macOS style's notification bell, left of the clock (clear of WinRust's own ids, which grow downwards)
+pub(crate) const BELL: i32 = -30; // the macOS style's notification bell, left of the clock (clear of WinForge's own ids, which grow downwards)
 // The right group: the language label, then one pill with the wifi, the volume and (on a laptop) the battery with its
 // percentage. layout() adds these up and paint() draws them at the same offsets, so the group is as wide as it draws.
 pub(crate) const SYS_LANG: i32 = 42; // the language label's slot
@@ -268,8 +268,8 @@ thread_local! {
     pub(crate) static WIFI: Cell<i32> = const { Cell::new(-1) }; // signal quality 0..100, -1 = not on wifi
     pub(crate) static INET: Cell<bool> = const { Cell::new(true) }; // Windows sees a way to the internet (any adapter)
     pub(crate) static TB_MSG: Cell<u32> = const { Cell::new(0) }; // "TaskbarCreated"
-    pub(crate) static OPEN_BAR_SETTINGS_MSG: Cell<u32> = const { Cell::new(0) }; // "WinRustOpenBarSettings"
-    pub(crate) static RELOAD_OPTS_MSG: Cell<u32> = const { Cell::new(0) }; // "WinRustReloadBarOpts"
+    pub(crate) static OPEN_BAR_SETTINGS_MSG: Cell<u32> = const { Cell::new(0) }; // "WinForgeOpenBarSettings"
+    pub(crate) static RELOAD_OPTS_MSG: Cell<u32> = const { Cell::new(0) }; // "WinForgeReloadBarOpts"
     pub(crate) static EXP_TRAY: Cell<HWND> = const { Cell::new(null_mut()) }; // explorer's taskbar we registered with
     pub(crate) static OVERLAYS: RefCell<Vec<(HWND, HICON)>> = const { RefCell::new(Vec::new()) };
     pub(crate) static FLASH: RefCell<Vec<HWND>> = const { RefCell::new(Vec::new()) }; // windows asking for attention (FlashWindowEx) until activated (#129)

@@ -3,7 +3,7 @@ use super::*;
 
 /// Leftovers of earlier swaps whose program has exited since.
 pub(super) fn sweep() {
-    let names = PAYLOAD.iter().map(|(n, _)| *n).chain(["WinRust.exe"]);
+    let names = PAYLOAD.iter().map(|(n, _)| *n).chain(["WinForge.exe"]);
     names.clone().flat_map(targets).for_each(|t| super::swap::recover(&t));
     let dirs: Vec<PathBuf> = names.flat_map(targets).filter_map(|t| t.parent().map(Path::to_path_buf)).collect();
     for d in dirs {
@@ -67,7 +67,7 @@ fn already_running() -> String {
     t!("обновление уже выполняется", "autoupdate: already running", ar: "التحديث التلقائي: يعمل بالفعل", ja: "自動更新: 実行中です", pt: "autoupdate: já em execução", zh: "自动更新：正在运行", es: "actualización automática: ya está en ejecución", tw: "自動更新：正在執行中", uk: "автооновлення: уже виконується", tr: "otomatik güncelleme: zaten çalışıyor", pl: "autoupdate: już uruchomione").into()
 }
 
-/// Stage 2 invoked synchronously by a freshly swapped `WinRust.exe` so embedded plugins apply right away.
+/// Stage 2 invoked synchronously by a freshly swapped `WinForge.exe` so embedded plugins apply right away.
 pub(crate) fn autoupdate_apply() -> Result<String, String> {
     // The same lock as `autoupdate`: this swaps plugin exes and writes plugins.txt, so it must not race a check.
     // Return Err on contention so a parent `run_self_apply()` does not treat a skipped Stage 2 as success.
@@ -105,18 +105,18 @@ fn autoupdate_run(approved: Option<&str>, only: Option<&[&str]>) -> Result<Strin
         return Ok(already_running());
     };
     sweep();
-    // an older release left WinRust Disk in the real WizTree's folder (#410): move it to its own before anything else
+    // an older release left WinForge Disk in the real WizTree's folder (#410): move it to its own before anything else
     if wz_old_install() {
         match wz_install() {
-            Ok(()) => log(&format!("autoupdate: WinRust Disk -> {}", wz_dir().display())),
-            Err(e) => log(&format!("autoupdate: WinRust Disk: {e}")),
+            Ok(()) => log(&format!("autoupdate: WinForge Disk -> {}", wz_dir().display())),
+            Err(e) => log(&format!("autoupdate: WinForge Disk: {e}")),
         }
     }
     let work = home().join(format!("update-{}", std::process::id())); // under Program Files: a normal user cannot swap a file between check and copy
     let _ = fs::remove_dir_all(&work);
     fs::create_dir_all(&work).map_err(|e| format!("{}: {e}", work.display()))?;
     let r = check(&work, approved, only);
-    let swapped_self = r.as_ref().is_ok_and(|m| m.contains("WinRust.exe"));
+    let swapped_self = r.as_ref().is_ok_and(|m| m.contains("WinForge.exe"));
     if swapped_self {
         if let Ok(v) = fs::read_to_string(version_file()) {
             sync_arp_version(&v);
@@ -131,8 +131,8 @@ fn autoupdate_run(approved: Option<&str>, only: Option<&[&str]>) -> Result<Strin
     let stage = if only.is_some() { Stage2::Skip } else { stage2_action(swapped_self, is_standalone_updater(), r.is_ok(), approved.is_some(), plugins_pending) };
     let own = match stage {
         Stage2::Child => {
-            // Release UpdateLock before invoking the newly swapped WinRust.exe: its `autoupdate apply` (and legacy
-            // releases like v0.8.7 that fall back to `WinRust.exe autoupdate`) acquires the same mutex itself.
+            // Release UpdateLock before invoking the newly swapped WinForge.exe: its `autoupdate apply` (and legacy
+            // releases like v0.8.7 that fall back to `WinForge.exe autoupdate`) acquires the same mutex itself.
             drop(lock);
             run_self_apply()
         }
@@ -191,7 +191,7 @@ fn update_widget(work: &Path) -> Option<Result<bool, String>> {
     })
 }
 
-/// A release may ship WinRust.exe alone (the plugins ride inside it). Once the auto-updater has put such a release in
+/// A release may ship WinForge.exe alone (the plugins ride inside it). Once the auto-updater has put such a release in
 /// (version.txt is this copy's own version), this copy replaces installed plugins that differ from the ones it carries,
 /// once per version (plugins.txt). A plugin updated by hand afterwards (`update`, a dev build) is left alone.
 pub(super) fn from_self(work: &Path) -> Result<String, String> {

@@ -11,7 +11,7 @@ use windows_sys::Win32::{
     Storage::FileSystem::*,
     System::{IO::DeviceIoControl, Ioctl::*},
 };
-use winrust_common::{t, tf};
+use winforge_common::{t, tf};
 
 mod map;
 mod menu;

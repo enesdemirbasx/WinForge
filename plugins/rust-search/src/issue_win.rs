@@ -1,7 +1,7 @@
 //! Issue tool: a small dialog that collects a report type, title and description, then opens a pre-filled
-//! GitHub issue (or the security advisory page) in the browser. Drawn in the WinRust style.
+//! GitHub issue (or the security advisory page) in the browser. Drawn in the WinForge style.
 use super::*;
-use winrust_common::{t, tf};
+use winforge_common::{t, tf};
 use windows_sys::Win32::Graphics::Gdi::{DrawTextW, DT_LEFT, DT_SINGLELINE, DT_VCENTER};
 use windows_sys::Win32::UI::WindowsAndMessaging::{CreateWindowExW, ES_AUTOHSCROLL, ES_AUTOVSCROLL, ES_MULTILINE, ES_WANTRETURN, WS_BORDER, WS_CHILD, WS_VISIBLE, GetWindowTextW, GetWindowTextLengthW};
 
@@ -29,7 +29,7 @@ static EDIT_DESC: std::sync::atomic::AtomicIsize = std::sync::atomic::AtomicIsiz
 pub unsafe fn open(main: HWND) {
     let old = ss(|s| s.hwnd) as HWND;
     if !old.is_null() && IsWindow(old) != 0 {
-        ShowWindow(old, SW_RESTORE); winrust_common::fg::force(old); return;
+        ShowWindow(old, SW_RESTORE); winforge_common::fg::force(old); return;
     }
     static CLASS: std::sync::Once = std::sync::Once::new();
     let cls = wide("rs_issue");
@@ -65,10 +65,10 @@ pub unsafe fn open(main: HWND) {
     let ed = CreateWindowExW(0, wide("EDIT").as_ptr(), null(), (WS_CHILD | WS_VISIBLE | WS_BORDER) | (ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN) as u32,
         p(24), p(212), p(IW - 48), p(146), hw, null_mut(), GetModuleHandleW(null()), null());
     EDIT_DESC.store(ed as isize, std::sync::atomic::Ordering::Relaxed);
-    winrust_common::rtl::apply(et as isize);
-    winrust_common::rtl::apply(ed as isize);
+    winforge_common::rtl::apply(et as isize);
+    winforge_common::rtl::apply(ed as isize);
     ShowWindow(hw, SW_SHOW);
-    winrust_common::fg::force(hw);
+    winforge_common::fg::force(hw);
 }
 
 unsafe fn restyle(h: HWND) {
@@ -79,16 +79,16 @@ unsafe fn restyle(h: HWND) {
     DwmSetWindowAttribute(h, 33, &round as *const _ as _, 4);
     DwmSetWindowAttribute(h, 20, &dark as *const _ as _, 4);
     DwmSetWindowAttribute(h, 34, &border as *const _ as _, 4);
-    winrust_common::icons::apply(h, 1);
+    winforge_common::icons::apply(h, 1);
     let f = |px: i32, w: i32, face: &str| CreateFontW(-((px as f32 * scale).round() as i32), 0,0,0, w,0,0,0, DEFAULT_CHARSET as _,0,0,CLEARTYPE_QUALITY as _,0, wide(face).as_ptr()) as isize;
-    let (face, _) = (ui_face(), winrust_common::style::icon_face());
+    let (face, _) = (ui_face(), winforge_common::style::icon_face());
     let fonts = vec![f(14, 700, face), f(12, 400, face)];
     for old in ss(|s| std::mem::replace(&mut s.fonts, fonts)) { DeleteObject(old as _); }
-    winrust_common::rtl::apply(h as isize);
+    winforge_common::rtl::apply(h as isize);
 }
 
 unsafe extern "system" fn proc_(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
-    if m == winrust_common::style::msg() { restyle(h); InvalidateRect(h, null(), 0); return 0; }
+    if m == winforge_common::style::msg() { restyle(h); InvalidateRect(h, null(), 0); return 0; }
     let pos = || ((lp & 0xffff) as i16 as i32, ((lp >> 16) & 0xffff) as i16 as i32);
     match m {
         WM_NCHITTEST => {
@@ -123,14 +123,14 @@ unsafe fn click(h: HWND, hit: Option<Hit>) {
             let title = get_edit(EDIT_TITLE.load(std::sync::atomic::Ordering::Relaxed) as HWND);
             let desc = get_edit(EDIT_DESC.load(std::sync::atomic::Ordering::Relaxed) as HWND);
             if typ == 3 {
-                let _ = winrust_common::store::open_in_browser(&winrust_common::store::advisory_url("HuhDept/WinRust"));
+                let _ = winforge_common::store::open_in_browser(&winforge_common::store::advisory_url("enesdemirbasx/WinForge"));
                 let _ = DestroyWindow(h); return;
             }
-            let version = winrust_common::install::installed_version().unwrap_or_else(|| "unknown".to_string());
-            let body = winrust_common::store::issue_tool_body(kind, &desc, &version, winrust_common::windows_build(), None);
-            let t = if title.is_empty() { tf!("{kind}: сообщение из WinRust", "{kind} from WinRust", ar: "{kind} من WinRust", ja: "WinRust からの {kind}", pt: "{kind} da WinRust", zh: "来自 WinRust 的{kind}", cs: "{kind} z WinRust", es: "{kind} de WinRust", de: "{kind} aus WinRust", fr: "{kind} depuis WinRust", tr: "WinRust’tan {kind}", tw: "來自 WinRust 的{kind}", ko: "WinRust에서 보낸 {kind}", uk: "{kind} з WinRust", pl: "{kind} z WinRust") } else { title };
-            let url = winrust_common::store::issue_url("HuhDept/WinRust", &t, &body);
-            let _ = winrust_common::store::open_in_browser(&url);
+            let version = winforge_common::install::installed_version().unwrap_or_else(|| "unknown".to_string());
+            let body = winforge_common::store::issue_tool_body(kind, &desc, &version, winforge_common::windows_build(), None);
+            let t = if title.is_empty() { tf!("{kind}: сообщение из WinForge", "{kind} from WinForge", ar: "{kind} من WinForge", ja: "WinForge からの {kind}", pt: "{kind} da WinForge", zh: "来自 WinForge 的{kind}", cs: "{kind} z WinForge", es: "{kind} de WinForge", de: "{kind} aus WinForge", fr: "{kind} depuis WinForge", tr: "WinForge’tan {kind}", tw: "來自 WinForge 的{kind}", ko: "WinForge에서 보낸 {kind}", uk: "{kind} з WinForge", pl: "{kind} z WinForge") } else { title };
+            let url = winforge_common::store::issue_url("enesdemirbasx/WinForge", &t, &body);
+            let _ = winforge_common::store::open_in_browser(&url);
             let _ = DestroyWindow(h);
         }
         _ => {}
@@ -180,7 +180,7 @@ unsafe fn paint(h: HWND) {
     let sb = (p(24), p(370), p(160), p(402));
     let br = CreateSolidBrush(rgb(acc)); let rr = RECT { left: sb.0, top: sb.1, right: sb.2, bottom: sb.3 }; FillRect(dc, &rr, br); DeleteObject(br);
     draw_text(dc, t!("Отправить", "Submit", ar: "إرسال", ja: "送信", pt: "Enviar", zh: "提交", cs: "Odeslat", es: "Enviar", de: "Absenden", fr: "Envoyer", tr: "Gönder", tw: "送出", ko: "제출", uk: "Надіслати", pl: "Wyślij"), sb.0 + p(8), sb.1 + p(6), bg, 12, 700, sc);
-    draw_text(dc, t!("Откроет GitHub в браузере. WinRust ничего не публикует за вас.", "Opens GitHub in your browser. WinRust never posts for you.", ar: "يفتح GitHub في متصفحك. لا ينشر WinRust نيابة عنك أبدًا.", ja: "ブラウザーで GitHub を開きます。WinRust が代わりに投稿することはありません。", pt: "Abre o GitHub no navegador. A WinRust nunca publica por você.", zh: "在浏览器中打开 GitHub。WinRust 不会代你发布。", cs: "Otevře GitHub v prohlížeči. WinRust za vás nic nezveřejňuje.", es: "Abre GitHub en tu navegador. WinRust nunca publica por ti.", de: "Öffnet GitHub im Browser. WinRust veröffentlicht nie für dich.", fr: "Ouvre GitHub dans votre navigateur. WinRust ne publie jamais à votre place.", tr: "GitHub’ı tarayıcınızda açar. WinRust sizin adınıza hiçbir şey yayınlamaz.", tw: "在瀏覽器中開啟 GitHub。WinRust 不會代你發布。", ko: "브라우저에서 GitHub를 엽니다. WinRust는 대신 게시하지 않습니다.", uk: "Відкриє GitHub у браузері. WinRust ніколи не публікує за вас.", pl: "Otwiera GitHub w przeglądarce. WinRust nigdy nic nie publikuje w Twoim imieniu."), p(24), p(410), dim, 10, 400, sc);
+    draw_text(dc, t!("Откроет GitHub в браузере. WinForge ничего не публикует за вас.", "Opens GitHub in your browser. WinForge never posts for you.", ar: "يفتح GitHub في متصفحك. لا ينشر WinForge نيابة عنك أبدًا.", ja: "ブラウザーで GitHub を開きます。WinForge が代わりに投稿することはありません。", pt: "Abre o GitHub no navegador. A WinForge nunca publica por você.", zh: "在浏览器中打开 GitHub。WinForge 不会代你发布。", cs: "Otevře GitHub v prohlížeči. WinForge za vás nic nezveřejňuje.", es: "Abre GitHub en tu navegador. WinForge nunca publica por ti.", de: "Öffnet GitHub im Browser. WinForge veröffentlicht nie für dich.", fr: "Ouvre GitHub dans votre navigateur. WinForge ne publie jamais à votre place.", tr: "GitHub’ı tarayıcınızda açar. WinForge sizin adınıza hiçbir şey yayınlamaz.", tw: "在瀏覽器中開啟 GitHub。WinForge 不會代你發布。", ko: "브라우저에서 GitHub를 엽니다. WinForge는 대신 게시하지 않습니다.", uk: "Відкриє GitHub у браузері. WinForge ніколи не публікує за вас.", pl: "Otwiera GitHub w przeglądarce. WinForge nigdy nic nie publikuje w Twoim imieniu."), p(24), p(410), dim, 10, 400, sc);
     BitBlt(dc0, 0, 0, rc.right, rc.bottom, dc, 0, 0, SRCCOPY);
     SelectObject(dc, old);
     DeleteObject(bmp);
@@ -189,7 +189,7 @@ unsafe fn paint(h: HWND) {
 }
 
 unsafe fn draw_text(dc: HDC, s: &str, x: i32, y: i32, fg: Rgb, size: i32, weight: i32, sc: f32) {
-    let f = CreateFontW(-((size as f32 * sc).round() as i32), 0,0,0, weight,0,0,0, DEFAULT_CHARSET as _,0,0,CLEARTYPE_QUALITY as _,0, wide(winrust_common::style::sans_face()).as_ptr());
+    let f = CreateFontW(-((size as f32 * sc).round() as i32), 0,0,0, weight,0,0,0, DEFAULT_CHARSET as _,0,0,CLEARTYPE_QUALITY as _,0, wide(winforge_common::style::sans_face()).as_ptr());
     let of = SelectObject(dc, f);
     SetTextColor(dc, rgb(fg));
     SetBkMode(dc, 1); // TRANSPARENT

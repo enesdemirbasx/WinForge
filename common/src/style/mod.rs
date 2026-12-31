@@ -1,4 +1,4 @@
-//! The UI style shared by the WinRust programs: %ProgramData%\WinRust\style.txt holds its name (the topbar settings window writes it).
+//! The UI style shared by the WinForge programs: %ProgramData%\WinForge\style.txt holds its name (the topbar settings window writes it).
 //! Programs re-read it within a second of a change and repaint at once on the broadcast `set_style` sends (`msg()`).
 use std::{
     io,
@@ -189,8 +189,8 @@ pub fn reload() {
 
 fn reload_manual_style() {
     crate::reload_lang(); // the same broadcast also announces a language switch
-    // WINRUST_STYLE overrides the file for this process only (to look at a style without switching every window)
-    let name = std::env::var("WINRUST_STYLE").ok().or_else(|| read_file("style.txt"));
+    // WINFORGE_STYLE overrides the file for this process only (to look at a style without switching every window)
+    let name = std::env::var("WINFORGE_STYLE").ok().or_else(|| read_file("style.txt"));
     store(Style::parse(&name.unwrap_or_default()));
 }
 
@@ -208,7 +208,7 @@ pub fn bar_style() -> Style {
     ALL[CUR.load(Relaxed) as usize % ALL.len()]
 }
 
-/// Switches this process, writes the choice and tells the other WinRust windows to repaint in it.
+/// Switches this process, writes the choice and tells the other WinForge windows to repaint in it.
 pub fn try_set_style(s: Style) -> io::Result<()> {
     write_file("style.txt", s.name())?;
     windows_looks::clear();
@@ -232,7 +232,7 @@ pub fn msg() -> u32 {
     static M: AtomicU32 = AtomicU32::new(0);
     match M.load(Relaxed) {
         0 => {
-            let n: Vec<u16> = "WinRustStyleChanged\0".encode_utf16().collect();
+            let n: Vec<u16> = "WinForgeStyleChanged\0".encode_utf16().collect();
             let m = unsafe { RegisterWindowMessageW(n.as_ptr()) };
             M.store(m, Relaxed);
             m
@@ -241,10 +241,10 @@ pub fn msg() -> u32 {
     }
 }
 
-/// The message that opens the bar's settings window, for WinRust Settings (#2177). 0 when Windows gave none.
+/// The message that opens the bar's settings window, for WinForge Settings (#2177). 0 when Windows gave none.
 pub fn bar_settings_msg() -> u32 {
     static M: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
-    *M.get_or_init(|| unsafe { RegisterWindowMessageW("WinRustBarSettings\0".encode_utf16().collect::<Vec<u16>>().as_ptr()) })
+    *M.get_or_init(|| unsafe { RegisterWindowMessageW("WinForgeBarSettings\0".encode_utf16().collect::<Vec<u16>>().as_ptr()) })
 }
 
 #[cfg(test)]
@@ -379,10 +379,10 @@ mod tests {
         c[6] = rgb(200, 100, 50);
         let t = Theme { name: "Ночь 🌙".into(), style: Style::Mac, colors: c, opacity: 70 };
         let code = t.share_code();
-        assert!(code.starts_with("WINRUST-LOOK-1:") && !code.contains(char::is_whitespace));
+        assert!(code.starts_with("WINFORGE-LOOK-1:") && !code.contains(char::is_whitespace));
         let back = Theme::from_share_code(&format!("```text\n{code}\n```\n")).unwrap();
         assert_eq!(back, t);
-        assert!(Theme::from_share_code("WINRUST-LOOK-1:not-base64!").is_none());
+        assert!(Theme::from_share_code("WINFORGE-LOOK-1:not-base64!").is_none());
         assert!(Theme::from_share_code("other").is_none());
         assert_eq!(b64url_encode(b"hello"), "aGVsbG8");
         assert_eq!(b64url_decode("aGVsbG8"), Some(b"hello".to_vec()));
@@ -426,7 +426,7 @@ mod tests {
 
     #[test]
     fn cached_flag_and_u8_round_trip_invalidate_and_propagate_errors() {
-        let dir = std::env::temp_dir().join(format!("winrust-style-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("winforge-style-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let flag = Flag::new("test-flag.txt");
         assert!(!flag.get_in(Some(&dir), || false));
@@ -480,7 +480,7 @@ mod tests {
 
     #[test]
     fn a_font_change_leaves_an_unreadable_glass_file_alone() {
-        let dir = std::env::temp_dir().join(format!("winrust-style-glass-unreadable-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("winforge-style-glass-unreadable-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let other = b"\xff\xfel\0"; // UTF-16
@@ -496,7 +496,7 @@ mod tests {
 
     #[test]
     fn cached_and_custom_ui_font_sync_glass_and_leave_no_temp_files() {
-        let dir = std::env::temp_dir().join(format!("winrust-style-font-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("winforge-style-font-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let font_cache = Cached::new("ui-font.txt", None);
         let glass_cache = Cached::new("glass.txt", GLASS_DEFAULT);
@@ -562,7 +562,7 @@ mod tests {
             for bad in ["C:\\", "sub\\dir\\", "dir\\."] {
                 assert_eq!(write_atomic_bytes(Path::new(bad), b"x").unwrap_err().kind(), io::ErrorKind::InvalidInput, "bad={bad:?}");
             }
-            let dir = std::env::temp_dir().join(format!("winrust-atomic-nonutf8-{}", std::process::id()));
+            let dir = std::env::temp_dir().join(format!("winforge-atomic-nonutf8-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             let name = std::ffi::OsString::from_wide(&[b'a' as u16, 0xD800, b'.' as u16, b't' as u16, b'x' as u16, b't' as u16]);
             let target = dir.join(&name);

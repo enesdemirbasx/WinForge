@@ -1,4 +1,4 @@
-//! Shared WinRust installation paths and metadata (`%ProgramFiles%\WinRust`, `version.txt`, and HKLM Uninstall metadata).
+//! Shared WinForge installation paths and metadata (`%ProgramFiles%\WinForge`, `version.txt`, and HKLM Uninstall metadata).
 use crate::t;
 use std::{
     fs,
@@ -19,22 +19,22 @@ pub use updates::{
     is_fullscreen_or_busy, is_up_to_date, no_release_for_cpu, parse_apply_uri, parse_manifest_version, parse_ver, up_to_date,
 };
 
-/// The "Installed apps" entry in HKLM: WinRust can be removed from Windows Settings even when the downloaded exe is gone (#178).
-pub const ARP_KEY: &str = r"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\WinRust";
+/// The "Installed apps" entry in HKLM: WinForge can be removed from Windows Settings even when the downloaded exe is gone (#178).
+pub const ARP_KEY: &str = r"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\WinForge";
 
-/// `%ProgramFiles%\WinRust`, where the installed `WinRust.exe` and its update markers live.
+/// `%ProgramFiles%\WinForge`, where the installed `WinForge.exe` and its update markers live.
 pub fn home() -> PathBuf {
-    PathBuf::from(crate::launch::program_files_dir()).join("WinRust")
+    PathBuf::from(crate::launch::program_files_dir()).join("WinForge")
 }
 
-/// `%ProgramFiles%\WinRust\WinRust.exe`.
+/// `%ProgramFiles%\WinForge\WinForge.exe`.
 pub fn self_exe() -> PathBuf {
-    home().join("WinRust.exe")
+    home().join("WinForge.exe")
 }
 
-/// `%ProgramFiles%\WinRust\WinRust Updater.exe`: installed only when `rust-settings` is not installed.
+/// `%ProgramFiles%\WinForge\WinForge Updater.exe`: installed only when `rust-settings` is not installed.
 pub fn updater_exe() -> PathBuf {
-    home().join("WinRust Updater.exe")
+    home().join("WinForge Updater.exe")
 }
 
 /// `%ProgramFiles%\rust-settings\rust-settings.exe`.
@@ -44,12 +44,12 @@ pub fn settings_exe() -> PathBuf {
         .join("rust-settings.exe")
 }
 
-/// True when WinRust Settings is installed (in which case Settings handles updates and standalone Updater is removed).
+/// True when WinForge Settings is installed (in which case Settings handles updates and standalone Updater is removed).
 pub fn settings_installed() -> bool {
     settings_exe().is_file()
 }
 
-/// `%ProgramFiles%\WinRust\version.txt`.
+/// `%ProgramFiles%\WinForge\version.txt`.
 pub fn version_file() -> PathBuf {
     home().join("version.txt")
 }
@@ -57,7 +57,7 @@ pub fn version_file() -> PathBuf {
 fn installed_version_in(home_dir: &Path, arp_display_version: Option<&str>) -> Option<String> {
     let ver_txt = fs::read_to_string(home_dir.join("version.txt")).ok().map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
     let plug_txt = fs::read_to_string(home_dir.join("plugins.txt")).ok().map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
-    // If WinRust.exe updated but an interrupted run left plugins on an older version, report the older plugin version
+    // If WinForge.exe updated but an interrupted run left plugins on an older version, report the older plugin version
     // so the updater still offers to finish applying the release.
     if let (Some(v), Some(p)) = (&ver_txt, &plug_txt) {
         if let (Some(vv), Some(pv)) = (parse_ver(v), parse_ver(p)) {
@@ -76,7 +76,7 @@ fn installed_version_in(home_dir: &Path, arp_display_version: Option<&str>) -> O
     Some(if v.starts_with('v') { v.to_string() } else { format!("v{v}") })
 }
 
-/// The installed WinRust version: `version.txt` first, falling back to the HKLM Uninstall `DisplayVersion` value.
+/// The installed WinForge version: `version.txt` first, falling back to the HKLM Uninstall `DisplayVersion` value.
 pub fn installed_version() -> Option<String> {
     let arp = crate::reg::get_text(ARP_KEY, "DisplayVersion");
     installed_version_in(&home(), arp.as_deref())
@@ -93,7 +93,7 @@ pub const fn autoupdate_enabled_for(releases_fit_cpu: bool, reg_value: Option<u3
     releases_fit_cpu && !matches!(reg_value, Some(0))
 }
 
-/// Whether automatic updates are enabled (`HKLM\...\Uninstall\WinRust\AutoUpdate != 0`) and official releases match this CPU.
+/// Whether automatic updates are enabled (`HKLM\...\Uninstall\WinForge\AutoUpdate != 0`) and official releases match this CPU.
 pub fn autoupdate_enabled() -> bool {
     autoupdate_enabled_for(RELEASES_FIT_CPU, crate::reg::get_dword(ARP_KEY, "AutoUpdate"))
 }
@@ -104,10 +104,10 @@ pub fn notify_only_enabled() -> bool {
     crate::reg::get_dword(ARP_KEY, "AutoUpdateNotifyOnly") == Some(1)
 }
 
-/// `%ProgramData%\WinRust\update-state.txt` (world-readable status written by `WinRust.exe autoupdate`).
+/// `%ProgramData%\WinForge\update-state.txt` (world-readable status written by `WinForge.exe autoupdate`).
 pub fn update_state_file() -> PathBuf {
     PathBuf::from(crate::launch::program_data_dir())
-        .join("WinRust")
+        .join("WinForge")
         .join("update-state.txt")
 }
 
@@ -135,7 +135,7 @@ pub fn read_update_state() -> (Option<u64>, Option<String>, String) {
     parse_update_state(&text)
 }
 
-/// Writes the last updater check state under `%ProgramData%\WinRust\update-state.txt`.
+/// Writes the last updater check state under `%ProgramData%\WinForge\update-state.txt`.
 /// Best-effort: standard users may not have write access to a SYSTEM-created folder, in which case callers keep state in memory.
 pub fn write_update_state(checked_secs: u64, latest: Option<&str>, note: &str) -> std::io::Result<()> {
     let path = update_state_file();
@@ -163,24 +163,24 @@ pub fn component_label(id: &str) -> &'static str {
         "wintools" => t!("Блокнот, Калькулятор и др.", "Notepad, Calculator & co.", ar: "المفكرة والحاسبة وغيرها.", ja: "メモ帳、電卓など", pt: "Bloco de Notas, Calculadora e mais", zh: "记事本、计算器等", es: "Bloc de notas, Calculadora y más", de: "Editor, Rechner & Co.", fr: "Bloc-notes, Calculatrice, etc.", tr: "Not Defteri, Hesap Makinesi vb.", tw: "記事本、小算盤等", ko: "메모장, 계산기 등", uk: "Блокнот, Калькулятор та ін.", pl: "Notatnik, Kalkulator i inne"),
         "debloat" => t!("Отключить лишнее", "Debloat", ar: "إزالة الزوائد", ja: "不要な機能をオフ", pt: "Desativar o lixo", zh: "精简优化", es: "Desactivar extras", de: "Entfernen unnötiger Extras", fr: "Allègement", tr: "Gereksizleri kapat", tw: "停用多餘功能", ko: "불필요한 기능 끄기", uk: "Вимкнути зайве", pl: "Debloat"),
         "purge" => t!("Удалить приложения", "Purge", ar: "التطهير", ja: "アプリを削除", pt: "Remover apps", zh: "移除应用", es: "Eliminar apps", de: "Apps entfernen", fr: "Suppression d’apps", tr: "Uygulamaları kaldır", tw: "移除應用程式", ko: "앱 제거", uk: "Видалити програми", pl: "Purge"),
-        _ => "WinRust",
+        _ => "WinForge",
     }
 }
 
-/// Returns `(id, localized label)` for every WinRust component currently installed under `pf` (`%ProgramFiles%`).
+/// Returns `(id, localized label)` for every WinForge component currently installed under `pf` (`%ProgramFiles%`).
 /// Paths must match `src/install/*.rs` (`bar_dir`, `rx_dir`, `files_dir`/`FILES_EXE`, `prog_dir`, `tm_dir`,
 /// `st_dir`, `ks_dir`, `pv_dir`, `wz_dir`, `wt_dir`, `db_dir`, `pu_dir`).
 pub fn installed_components_in(pf: &Path) -> Vec<(&'static str, &'static str)> {
     let checks: &[(&str, &str)] = &[
         ("topbar", r"topbar\topbar.exe"),
         ("rust-explorer", r"rust-explorer\rust-explorer.exe"),
-        ("rust-explorer-app", r"winrust-files\rs-files.exe"),
+        ("rust-explorer-app", r"winforge-files\rs-files.exe"),
         ("rust-search", r"rs-search\rs.exe"),
         ("rtaskmgr-win32", r"rtaskmgr\rtaskmgr-win32.exe"),
         ("rust-settings", r"rust-settings\rust-settings.exe"),
         ("rust-shortcuts", r"rust-shortcuts\rust-shortcuts.exe"),
         ("photoview", r"photoview\photoview.exe"),
-        ("wiztree", r"winrust-disk\wiztree.exe"),
+        ("wiztree", r"winforge-disk\wiztree.exe"),
         ("wintools", r"wintools\wintools.exe"),
         ("debloat", r"debloat\debloat.exe"),
         ("purge", r"purge\purge.exe"),
@@ -192,13 +192,13 @@ pub fn installed_components_in(pf: &Path) -> Vec<(&'static str, &'static str)> {
         .collect()
 }
 
-/// Returns `(id, label)` for every WinRust component currently installed under `%ProgramFiles%`.
+/// Returns `(id, label)` for every WinForge component currently installed under `%ProgramFiles%`.
 pub fn installed_components() -> Vec<(&'static str, &'static str)> {
     let pf = PathBuf::from(crate::launch::program_files_dir());
     installed_components_in(&pf)
 }
 
-/// `Some(enabled)` when `WinRust.exe` is installed under `%ProgramFiles%\WinRust`, or `None` when not installed.
+/// `Some(enabled)` when `WinForge.exe` is installed under `%ProgramFiles%\WinForge`, or `None` when not installed.
 pub fn autoupdate_state() -> Option<bool> {
     self_exe().is_file().then(autoupdate_enabled)
 }
@@ -209,7 +209,7 @@ mod tests {
 
     #[test]
     fn installed_version_prefers_marker_and_prefixes_arp_fallback() {
-        let dir = std::env::temp_dir().join(format!("winrust-install-meta-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("winforge-install-meta-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
 
@@ -221,7 +221,7 @@ mod tests {
         fs::write(dir.join("version.txt"), " v0.8.8\r\n").unwrap();
         assert_eq!(installed_version_in(&dir, Some("0.8.7")).as_deref(), Some("v0.8.8"));
 
-        // Interrupted update where WinRust.exe reached v0.8.8 while plugins.txt stayed on v0.8.7
+        // Interrupted update where WinForge.exe reached v0.8.8 while plugins.txt stayed on v0.8.7
         fs::write(dir.join("plugins.txt"), "v0.8.7\r\n").unwrap();
         assert_eq!(installed_version_in(&dir, Some("0.8.8")).as_deref(), Some("v0.8.7"));
         fs::write(dir.join("plugins.txt"), "v0.8.8\r\n").unwrap();
@@ -236,13 +236,13 @@ mod tests {
 
     #[test]
     fn installed_components_matches_real_program_files_layout() {
-        let dir = std::env::temp_dir().join(format!("winrust-components-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("winforge-components-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         for rel in [
             r"rs-search\rs.exe",
             r"rtaskmgr\rtaskmgr-win32.exe",
-            r"winrust-disk\wiztree.exe",
-            r"winrust-files\rs-files.exe",
+            r"winforge-disk\wiztree.exe",
+            r"winforge-files\rs-files.exe",
             r"wintools\wintools.exe",
             r"debloat\debloat.exe",
         ] {
@@ -279,7 +279,7 @@ mod tests {
 
     #[test]
     fn parse_manifest_version_reads_supported_formats() {
-        assert_eq!(parse_manifest_version("winrust-manifest 1\nversion v0.8.7\nabc file.exe\n").as_deref(), Some("v0.8.7"));
+        assert_eq!(parse_manifest_version("winforge-manifest 1\nversion v0.8.7\nabc file.exe\n").as_deref(), Some("v0.8.7"));
         assert_eq!(parse_manifest_version("v0.8.7\nabc file.exe\n").as_deref(), Some("v0.8.7"));
         assert_eq!(parse_manifest_version("version=0.8.8\n").as_deref(), Some("v0.8.8"));
         assert_eq!(parse_manifest_version("version v0.9.0\n").as_deref(), Some("v0.9.0"));
@@ -297,15 +297,15 @@ mod tests {
 
     #[test]
     fn apply_uri_accepts_only_valid_versions() {
-        assert_eq!(parse_apply_uri("winrust-update://apply/v0.8.8").as_deref(), Some("v0.8.8"));
-        assert_eq!(parse_apply_uri("\"winrust-update://apply/0.8.9/\"").as_deref(), Some("v0.8.9"));
-        assert_eq!(parse_apply_uri("WINRUST-UPDATE://apply/V1.0.0").as_deref(), Some("v1.0.0"));
-        assert_eq!(parse_apply_uri("winrust-update://apply/../../calc"), None);
-        assert_eq!(parse_apply_uri("winrust-update://apply/ v0.8.8"), None);
-        assert_eq!(parse_apply_uri("winrust-update://apply/+0.8.8"), None);
-        assert_eq!(parse_apply_uri("winrust-update://apply/v0.8.8 --lang=en"), None);
-        assert_eq!(parse_apply_uri("winrust-update://other/v0.8.8"), None);
-        assert_eq!(parse_apply_uri("ms-settings:winrust"), None);
+        assert_eq!(parse_apply_uri("winforge-update://apply/v0.8.8").as_deref(), Some("v0.8.8"));
+        assert_eq!(parse_apply_uri("\"winforge-update://apply/0.8.9/\"").as_deref(), Some("v0.8.9"));
+        assert_eq!(parse_apply_uri("WINFORGE-UPDATE://apply/V1.0.0").as_deref(), Some("v1.0.0"));
+        assert_eq!(parse_apply_uri("winforge-update://apply/../../calc"), None);
+        assert_eq!(parse_apply_uri("winforge-update://apply/ v0.8.8"), None);
+        assert_eq!(parse_apply_uri("winforge-update://apply/+0.8.8"), None);
+        assert_eq!(parse_apply_uri("winforge-update://apply/v0.8.8 --lang=en"), None);
+        assert_eq!(parse_apply_uri("winforge-update://other/v0.8.8"), None);
+        assert_eq!(parse_apply_uri("ms-settings:winforge"), None);
     }
 
     #[test]

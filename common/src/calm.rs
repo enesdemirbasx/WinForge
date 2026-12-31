@@ -26,7 +26,7 @@ const KEEP_TOO: &[&str] = &[
 
 /// The switch file (rtaskmgr's Speed page writes it, topbar's thread acts on it).
 pub fn auto_file() -> Option<PathBuf> {
-    Some(PathBuf::from(crate::launch::program_data_dir()).join(r"WinRust\calm.txt"))
+    Some(PathBuf::from(crate::launch::program_data_dir()).join(r"WinForge\calm.txt"))
 }
 
 pub fn auto_on() -> bool {

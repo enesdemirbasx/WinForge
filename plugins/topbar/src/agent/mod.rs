@@ -58,7 +58,7 @@ pub(crate) fn answer(decision: &'static str, now: u64) {
 /// Has an unelevated copy write the hooks, and waits a moment so the switch shows what came of it.
 pub(crate) fn switch(on: bool) {
     let Ok(exe) = std::env::current_exe() else { return };
-    if winrust_common::launch::executable_args(&exe, &["--claude-hooks", if on { "on" } else { "off" }]) {
+    if winforge_common::launch::executable_args(&exe, &["--claude-hooks", if on { "on" } else { "off" }]) {
         for _ in 0..40 {
             if hooks::installed() == on {
                 break;

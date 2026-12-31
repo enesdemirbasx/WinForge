@@ -3,7 +3,7 @@
 
 use super::*;
 use windows_sys::Win32::Graphics::GdiPlus::*;
-use winrust_common::style::{self, Style};
+use winforge_common::style::{self, Style};
 
 mod back;
 pub(super) use back::{aurora_enabled, backdrop, dib, fade, reload_aurora, set_aurora_enabled, solid_base_color, use_aurora};

@@ -6,7 +6,7 @@ use super::*;
 /// through GDI+. Plain GDI for square boxes and when GDI+ is not available.
 pub(crate) unsafe fn fill(dc: HDC, r: RECT, c: u32, rad: i32) {
     fill_flat(dc, r, c, rad);
-    winrust_common::style::finish(dc, r, c, rad);
+    winforge_common::style::finish(dc, r, c, rad);
 }
 
 unsafe fn fill_flat(dc: HDC, r: RECT, c: u32, rad: i32) {
@@ -98,7 +98,7 @@ pub(crate) unsafe fn bolt(dc: HDC, r: RECT) {
 }
 
 pub(crate) unsafe fn text(dc: HDC, s: &str, r: RECT, c: u32, flags: u32) {
-    winrust_common::dwrite::draw_text(dc, s, r, c, flags | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
+    winforge_common::dwrite::draw_text(dc, s, r, c, flags | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
 }
 
 pub(crate) unsafe fn icon_of(h: HWND) -> HICON {

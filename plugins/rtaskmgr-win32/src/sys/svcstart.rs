@@ -5,7 +5,7 @@ use winapi::um::{errhandlingapi::GetLastError, winsvc::*};
 
 /// Служба не отвечает на запрос конфигурации.
 pub const UNKNOWN: u8 = 255;
-const UNDO_MAGIC: &str = "winrust-svc-undo";
+const UNDO_MAGIC: &str = "winforge-svc-undo";
 
 /// Строка файла отмены: имя службы и прежний тип запуска.
 fn undo_line(name: &str, prev: u8) -> String {
@@ -137,7 +137,7 @@ mod tests {
 
     #[test]
     fn undo_entries_stack_per_service_and_pop_last() {
-        let dir = std::env::temp_dir().join(format!("winrust-svcstart-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("winforge-svcstart-{}", std::process::id()));
         let p = dir.join("undo.txt");
         let _ = fs::remove_dir_all(&dir);
         assert_eq!(pop_at(&p, "Spooler"), None);

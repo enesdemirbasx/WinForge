@@ -1,6 +1,6 @@
-# WinRust Ultimate — Son Özellik Eşdeğerliği (M21)
+# WinForge Ultimate — Son Özellik Eşdeğerliği (M21)
 
-Tarih: 30.12.2026. Karşılaştırma temeli: HuhDept/WinRust v0.9.0 (`b2ee254`) ile bu depodaki **WinRust Ultimate**.
+Tarih: 30.12.2026. Karşılaştırma temeli: HuhDept/WinRust v0.9.0 (`b2ee254`) ile bu depodaki **WinForge Ultimate**.
 Bu belge talimatın §21 kuralına uyar: **bütün özellikler gerçek Windows'ta test edilmeden birebir aynı olduğu onaylanmaz.**
 
 Durum sınıfları (talimat §24):
@@ -15,11 +15,11 @@ Durum sınıfları (talimat §24):
 
 ## 1. Zorunlu özellik tablosu
 
-| Özellik | WinRust v0.9.0 | Yeni uygulama | İşlev testi | Durum |
+| Özellik | WinForge v0.9.0 | Yeni uygulama | İşlev testi | Durum |
 |---|---|---|---|---|
 | Grafik kurulum | Var | Var (`plugin-launcher`, 3 sayfa, 11 kart) | ✅ birim, 🟡 VM CLI (ikinci koşu, temiz VM: `install all` exit 0, 7 plugin; GUI çift tık ⬜) | Tamamlandı, canlı sistem testi eksik |
 | Bileşen seçimi | Var | Var (`selection.rs`, bağımlılık sırası, wintools araç bazlı seçim) | ✅ `install-selection`, `wintools-links` | Tamamlandı, canlı sistem testi eksik |
-| Bileşen kaldırma | Var | Var (modüler kaldırma, her bileşenin geri alma işlevi) | ✅ birim, ✅ VM CLI (ikinci koşu: 11 `uninstall` exit 0, 12/12 `yüklenmedi`, tüm klasör/görev/kayıt defteri kalıntısı temizlendi; ilk koşuda bulunan topbar kalıntısı ve boş `HKLM\SOFTWARE\WinRust` kusurları düzeldi ve doğrulandı) | Tamamlandı |
+| Bileşen kaldırma | Var | Var (modüler kaldırma, her bileşenin geri alma işlevi) | ✅ birim, ✅ VM CLI (ikinci koşu: 11 `uninstall` exit 0, 12/12 `yüklenmedi`, tüm klasör/görev/kayıt defteri kalıntısı temizlendi; ilk koşuda bulunan topbar kalıntısı ve boş `HKLM\SOFTWARE\WinForge` kusurları düzeldi ve doğrulandı) | Tamamlandı |
 | Otomatik güncelleme | Var | Var (imzalı manifest ed25519, Auto/Notify) | ✅ `update-*`, ⬜ gerçek sürüm güncellemesi | Tamamlandı, canlı sistem testi eksik |
 | 15 dakika deneme | Var (`trial.rs`) | Var | ✅ birim, 🟡 VM `try 1` (ikinci koşu: exit 0, tek MessageBox ~60 sn, temiz dönüş; `try 15` ⬜) | Tamamlandı, canlı sistem testi eksik |
 | Topbar | Var | Var (Start, tepsi, önizleme, çoklu monitör, ekran görüntüsü/kayıt) | ✅ birim, ⬜ görsel/etkileşim (çalıştırmak görev çubuğunu gizler) | Tamamlandı, canlı sistem testi eksik |
@@ -34,7 +34,7 @@ Durum sınıfları (talimat §24):
 | Rollback | Var | Var (merkezî journal + transaction ID + `tx::Tx::rollback`, yalnız kendi değiştirdiğini geri alır) | ✅ `install-journal` 15, `installer-tx` 6, `installer-history`, ✅ VM (ikinci koşu: yeni tx `6b366b21-0` journal'a yazıldı; `rollback --yes` exit 0; IFEO `SearchHost.exe`, `SearchboxTaskbarMode 0x2`, `WSearch AUTO_START (DELAYED)`, Shell `explorer.exe` eski değerlerine döndü) | Tamamlandı |
 | WinTools | Var (8 araç) | Var: Notepad, Calculator, Registry Editor, Event Viewer, Device Manager, Disk Management, Media Player, Notification + **Disk Cleaner GUI** (`rs-du --clean --gui`), **Services ekranı** (`rtaskmgr --services`, topbar menüsünde "Hizmetler") | ✅ wintools 116, rs-du 27 birim, ⬜ canlı GUI | Tamamlandı, canlı sistem testi eksik |
 | Settings | Var (16 bölüm) | Var (18 bölüm; System + Privacy eklendi) | ✅ 238 birim, ✅ açık/koyu ekran görüntüsü | Tamamlandı, canlı sistem testi eksik |
-| Temalar | 14 stil | 14 stil, özel stil okuma, açık/koyu menüler | ✅ `winrust-common` stil testleri, ⬜ tüm stiller görsel kıyas | Tamamlandı, canlı sistem testi eksik |
+| Temalar | 14 stil | 14 stil, özel stil okuma, açık/koyu menüler | ✅ `winforge-common` stil testleri, ⬜ tüm stiller görsel kıyas | Tamamlandı, canlı sistem testi eksik |
 | Dil sistemi | 14 dil | Seçicide **En, Ru, Tr** (`Lang::OFFERED`, tam kalite çeviri); kısmi çevrili 12 dil (cs, ko, ja, pt, zh, zh-TW, es, de, fr, uk, ar, pl) seçicide sunulmaz; Windows dili sunulanlardan değilse İngilizceye düşer; `t!`/`tf!`, `tables.rs`, `check-zh-tw.py` 0 hata → `docs/I18N_AUDIT.md` | ✅ birim (`pickers_offer_only_complete_translations`), ✅ statik denetim (`scripts/i18n-scan.py`) | Tamamlandı |
 | Desktop Fences | Var | Var (çitler, Sheets, Folder Mirrors) | ✅ birim | Tamamlandı, canlı sistem testi eksik |
 | Mod Store | Var | Var (`common::store`, manifest doğrulama, imzalı mod listesi) | ✅ `check-store-manifest.py`, birim | Tamamlandı, canlı sistem testi eksik |
@@ -45,8 +45,8 @@ Durum sınıfları (talimat §24):
 | Antigravity status | İstenen (M14) | **Yok**: Google Antigravity'nin belgelenmiş bir durum/hook arayüzü yok; sahte bir entegrasyon konulmadı | — | Desteklenmiyor (gerekçe aşağıda) |
 | Dosya etiketleri (tek tek dosya) | Kısmi (klasör renk etiketleri var) | Var: klasör ve dosya renk etiketleri (`labels.rs`, 7 renk, aynı `folder-labels.txt`); dosya satırında ad etiket renginde, ikon görünümünde köşe noktası, menüde "Renk etiketi"; dosyalar sol pane "Favorites"e girmez | ✅ birim (`labels` 4 test) | Tamamlandı, canlı sistem testi eksik |
 | Sistem yönetimi: Startup/Boot/What's Slow | Var | Var (Logon/Boot Tasks, üçüncü taraf servisler, boot gecikmeleri, DPC/kesinti/yanıt vermeyen pencere) | ✅ birim | Tamamlandı, canlı sistem testi eksik |
-| Sistem kurtarma (M16) | Kısmi | Var: `recover --yes`, Center Recovery satırı, rapor dosyası, masaüstü `WinRust Recovery.lnk`, `ensure_explorer_shell` | ✅ birim (`recover_rules`), ✅ VM `recover --yes` exit 0 + `recover-report.txt` (Shell `explorer.exe`), ⬜ `WinRust Recovery.lnk` çift tık + çökme senaryosu (Test 8) | Tamamlandı, canlı sistem testi eksik |
-| Tek EXE kurulum | `plugin-launcher.exe` (gömülü payload) | **`WinRust Ultimate Installer.exe`** (`scripts/build-ultimate.ps1` → `dist\`, 47,7 MB, SHA-256 `de2f32f9…6470e`, payload gömülü; imzasız olduğu açıkça yazılır) | ✅ derleme, 🟡 VM CLI kurulum/kaldırma/rollback/recover/`try 1` (31.12.2026 ikinci koşu: temiz VM, düzeltilmiş kurucu `de2f32f9…6470e`, tüm adımlar exit 0; GUI çift tık ⬜) | Tamamlandı, canlı sistem testi eksik |
+| Sistem kurtarma (M16) | Kısmi | Var: `recover --yes`, Center Recovery satırı, rapor dosyası, masaüstü `WinForge Recovery.lnk`, `ensure_explorer_shell` | ✅ birim (`recover_rules`), ✅ VM `recover --yes` exit 0 + `recover-report.txt` (Shell `explorer.exe`), ⬜ `WinForge Recovery.lnk` çift tık + çökme senaryosu (Test 8) | Tamamlandı, canlı sistem testi eksik |
+| Tek EXE kurulum | `plugin-launcher.exe` (gömülü payload) | **`WinForge Ultimate Installer.exe`** (`scripts/build-ultimate.ps1` → `dist\`, 47,7 MB, payload gömülü; imzasız olduğu açıkça yazılır) | ✅ derleme (WinForge adıyla yeni derleme `d1323812…ab01`, 50.048.512 bayt, 31.12.2026; **VM'de test edilmedi**), 🟡 VM CLI kurulum/kaldırma/rollback/recover/`try 1` (WinRust adlı eski derleme `de2f32f9…6470e` ile) (31.12.2026 ikinci koşu: temiz VM, düzeltilmiş kurucu `de2f32f9…6470e`, tüm adımlar exit 0; GUI çift tık ⬜) | Tamamlandı, canlı sistem testi eksik |
 | Kod imzalama | Sertifika yok | İmzasız; imzalı gibi gösterilmez | — | Desteklenmiyor (sertifika yok, dürüst beyan) |
 
 ## 2. Desteklenmeyen / eksik kalanlar ve gerekçeleri

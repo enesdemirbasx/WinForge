@@ -1,7 +1,7 @@
 //! Clickable 4-card Taskbar position picker (Bottom, Top, Left, Right).
 
 use crate::*;
-use winrust_common::style as st;
+use winforge_common::style as st;
 
 fn pos_card_x(i: usize, left: i32, right: i32, dpi: i32) -> (i32, i32) {
     let p = |v: i32| v * dpi / 96;
@@ -135,7 +135,7 @@ pub(crate) unsafe fn paint_power_order(dc: HDC, ink: &mut Ink, r: RECT, t: &Them
         });
         for (id, _, _, pr) in items {
             let (glyph, lbl) = faces[id as usize];
-            ink.icon(11.5, glyph, RECT { left: pr.left + p(8), right: pr.left + p(24), ..pr }, if id == 2 { winrust_common::style::BAD } else { t.accent }, DT_CENTER);
+            ink.icon(11.5, glyph, RECT { left: pr.left + p(8), right: pr.left + p(24), ..pr }, if id == 2 { winforge_common::style::BAD } else { t.accent }, DT_CENTER);
             ink.body(12.0, lbl, RECT { left: pr.left + p(25), right: pr.right - p(6), ..pr }, t.fg, DT_LEFT);
         }
     }

@@ -11,7 +11,7 @@ thread_local! {
 
 /// The title fonts, one per `TITLE_SIZES` step, cached per DPI and UI font face.
 fn card_title_fonts(dpi: i32) -> [isize; TITLE_SIZES.len()] {
-    let face = winrust_common::style::ui_face();
+    let face = winforge_common::style::ui_face();
     CARD_TITLE_FONTS.with_borrow_mut(|(d, cached_face, fonts)| {
         if fonts.iter().all(|&f| f != 0) && *d == dpi && cached_face == face {
             return *fonts;

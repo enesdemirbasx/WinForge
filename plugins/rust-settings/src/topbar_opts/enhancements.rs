@@ -1,9 +1,9 @@
 //! Shared with the built-in bar settings and rust-explorer. Keep the existing DWORDs and defaults.
 use super::sections::{ch, ch_h, sw};
 use crate::*;
-use winrust_common::reg;
+use winforge_common::reg;
 
-const KEY: &str = r"HKCU\Software\WinRust\Enhancements";
+const KEY: &str = r"HKCU\Software\WinForge\Enhancements";
 const SWITCHES: [(&str, bool); 8] = [
     ("BlockF1", false),
     ("DragPreviews", false),

@@ -1,7 +1,7 @@
 //! Bar settings: the scrollbar of the rows, for a pen or a mouse without a wheel (#3169).
 
 use super::*;
-use winrust_common::scrollbar::{Bar, Press};
+use winforge_common::scrollbar::{Bar, Press};
 
 const STRIP_W: i32 = 18; // what takes the press, logical px: inside the free margin at the right of the rows
 

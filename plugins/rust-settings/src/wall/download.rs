@@ -52,7 +52,7 @@ impl Handle {
 /// Downloads `url`: where it was in the end, and at most MAX_BYTES. Redirects are followed here, not by WinINet, so that each
 /// one is checked (`follow`). Nothing is written to the disk cache. `until`: when to give up.
 pub(super) fn fetch(url: &str, until: Instant) -> Result<(String, Vec<u8>), String> {
-    let net = Handle(unsafe { InternetOpenW(wide("WinRust-settings").as_ptr(), INTERNET_OPEN_TYPE_PRECONFIG, null(), null(), 0) });
+    let net = Handle(unsafe { InternetOpenW(wide("WinForge-settings").as_ptr(), INTERNET_OPEN_TYPE_PRECONFIG, null(), null(), 0) });
     let ms = 30_000u32; // without an answer or data
     for opt in [INTERNET_OPTION_CONNECT_TIMEOUT, INTERNET_OPTION_RECEIVE_TIMEOUT] {
         unsafe { InternetSetOptionW(net.0, opt, &ms as *const u32 as _, 4) };

@@ -308,7 +308,7 @@ mod tests {
 
     #[test]
     fn walk_dir_reads_names_parents_and_logical_sizes() {
-        let d = std::env::temp_dir().join(format!("winrust-mft-tree-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("winforge-mft-tree-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(d.join("a/b")).unwrap();
         std::fs::write(d.join("a/f.bin"), [0u8; 10]).unwrap();
@@ -347,7 +347,7 @@ mod tests {
 
     #[test]
     fn walk_dir_on_an_empty_folder_returns_only_the_root() {
-        let d = std::env::temp_dir().join(format!("winrust-mft-tree-empty-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("winforge-mft-tree-empty-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         let mut root: Vec<u16> = "\\\\?\\".encode_utf16().collect();
@@ -361,7 +361,7 @@ mod tests {
 
     #[test]
     fn walk_dir_accepts_a_root_without_trailing_slash_and_a_minimum_buffer() {
-        let d = std::env::temp_dir().join(format!("winrust-mft-tree-min-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("winforge-mft-tree-min-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         std::fs::write(d.join("a.bin"), [4u8; 17]).unwrap();
@@ -379,7 +379,7 @@ mod tests {
 
     #[test]
     fn walk_dir_rejects_a_file_as_root() {
-        let f = std::env::temp_dir().join(format!("winrust-mft-tree-file-{}", std::process::id()));
+        let f = std::env::temp_dir().join(format!("winforge-mft-tree-file-{}", std::process::id()));
         let _ = std::fs::remove_file(&f);
         std::fs::write(&f, b"not a directory").unwrap();
         let mut root: Vec<u16> = "\\\\?\\".encode_utf16().collect();
@@ -393,7 +393,7 @@ mod tests {
 
     #[test]
     fn walk_dir_parallel_matches_sequential() {
-        let d = std::env::temp_dir().join(format!("winrust-mft-tree-par-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("winforge-mft-tree-par-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         for n in 0..8 {
             std::fs::create_dir_all(d.join(format!("a{n}/b/c"))).unwrap();
@@ -519,7 +519,7 @@ mod tests {
 
     #[test]
     fn walk_dir_reads_long_paths_and_fills_multiple_buffers() {
-        let d = std::env::temp_dir().join(format!("winrust-mft-tree-long-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("winforge-mft-tree-long-{}", std::process::id()));
         let vroot = std::path::PathBuf::from(format!("\\\\?\\{}", d.display()));
         let _ = std::fs::remove_dir_all(&vroot);
         let mut deep = vroot.join("deep");
@@ -553,7 +553,7 @@ mod tests {
 
     #[test]
     fn walk_dir_does_not_follow_junctions() {
-        let d = std::env::temp_dir().join(format!("winrust-mft-tree-junction-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("winforge-mft-tree-junction-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         let target = d.join("target");
         std::fs::create_dir_all(target.join("sub")).unwrap();
@@ -573,18 +573,18 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "manual ReFS restriction check; set WINRUST_REFS_CHECK_DIR to a folder on ReFS"]
+    #[ignore = "manual ReFS restriction check; set WINFORGE_REFS_CHECK_DIR to a folder on ReFS"]
     fn refs_manual_restrictions() {
         use super::*;
         use std::mem::size_of;
         use windows_sys::Win32::System::Ioctl::*;
         use crate::mft_walk::{walk_dir, WALK_BUF};
         use std::os::windows::io::AsRawHandle;
-        let Some(base) = std::env::var_os("WINRUST_REFS_CHECK_DIR") else {
-            println!("set WINRUST_REFS_CHECK_DIR to a folder on a ReFS volume");
+        let Some(base) = std::env::var_os("WINFORGE_REFS_CHECK_DIR") else {
+            println!("set WINFORGE_REFS_CHECK_DIR to a folder on a ReFS volume");
             return;
         };
-        let dir = std::path::PathBuf::from(base).join(format!("winrust-refs-check-{}", std::process::id()));
+        let dir = std::path::PathBuf::from(base).join(format!("winforge-refs-check-{}", std::process::id()));
         let vroot = std::path::PathBuf::from(format!("\\\\?\\{}", dir.display()));
         let _ = std::fs::remove_dir_all(&vroot);
         std::fs::create_dir_all(&vroot).unwrap();
@@ -629,19 +629,19 @@ mod tests {
         use super::*;
         use crate::mft_walk::{drive_seeks, walk_dir};
         use std::thread;
-        let kind = std::env::var("WINRUST_BENCH_KIND").unwrap_or_else(|_| "all".into());
-        let rounds: usize = std::env::var("WINRUST_BENCH_ROUNDS").ok().and_then(|s| s.parse().ok()).unwrap_or(2);
-        let (root_path, label, drive) = if let Ok(p) = std::env::var("WINRUST_BENCH_PATH") {
+        let kind = std::env::var("WINFORGE_BENCH_KIND").unwrap_or_else(|_| "all".into());
+        let rounds: usize = std::env::var("WINFORGE_BENCH_ROUNDS").ok().and_then(|s| s.parse().ok()).unwrap_or(2);
+        let (root_path, label, drive) = if let Ok(p) = std::env::var("WINFORGE_BENCH_PATH") {
             let mut r: Vec<u16> = "\\\\?\\".encode_utf16().collect();
             r.extend(std::ffi::OsStr::new(&p).encode_wide());
             r.push(0);
             (r, p.clone(), p.chars().next().unwrap_or('X'))
-        } else if let Ok(d) = std::env::var("WINRUST_BENCH_DRIVE") {
+        } else if let Ok(d) = std::env::var("WINFORGE_BENCH_DRIVE") {
             let mut r: Vec<u16> = format!("\\\\?\\{d}:\\").encode_utf16().collect();
             r.push(0);
             (r, format!("{d}:\\"), d.chars().next().unwrap_or('X'))
         } else {
-            println!("set WINRUST_BENCH_DRIVE=X or WINRUST_BENCH_PATH=X:\\folder");
+            println!("set WINFORGE_BENCH_DRIVE=X or WINFORGE_BENCH_PATH=X:\\folder");
             return;
         };
         println!("root={label} seeks={:?}, cores={:?}", drive_seeks(drive), thread::available_parallelism());
@@ -655,7 +655,7 @@ mod tests {
             println!("buf={buf:>7} threads={threads:>2} records={} total={total} time={secs:.3}s", recs.len());
             secs
         };
-        let threads_list: Vec<usize> = std::env::var("WINRUST_BENCH_THREADS").map(|s| s.split(',').filter_map(|x| x.trim().parse().ok()).collect()).ok().filter(|v: &Vec<usize>| !v.is_empty()).unwrap_or_else(|| vec![1, 2, 4, 6, 8, 12, 16, 24, 32]);
+        let threads_list: Vec<usize> = std::env::var("WINFORGE_BENCH_THREADS").map(|s| s.split(',').filter_map(|x| x.trim().parse().ok()).collect()).ok().filter(|v: &Vec<usize>| !v.is_empty()).unwrap_or_else(|| vec![1, 2, 4, 6, 8, 12, 16, 24, 32]);
         if kind == "all" || kind == "buffer" {
             for &b in &[16 << 10, 32 << 10, 48 << 10, 64 << 10, 96 << 10, 128 << 10, 256 << 10] {
                 let v: Vec<f64> = (0..rounds).map(|_| run(b, 1)).collect();

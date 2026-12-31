@@ -12,7 +12,7 @@ bulguları ve kalan inceleme başlıklarını listeler; canlı sistem değiştir
 | Yetki ayrımı | Yönetici olarak çalışan kurulum, kullanıcıya ait dizinlere yalnız `launch::as_user` ile yazar (junction riskine karşı) | `common/src/launch` |
 | Ortam güvenliği | Yönetici başlatılan programlarda `trust_env()`: kullanıcının `SystemRoot`/`ProgramFiles`/`COR_PROFILER` değerleri kullanılmaz; `PSModulePath` sistem modülleriyle değiştirilir | `common/src/launch` |
 | DLL yükleme | Eksik olabilecek DLL'ler `LOAD_LIBRARY_SEARCH_SYSTEM32` ile yüklenir | `docs/agents/gotchas.md` |
-| Güncelleme bütünlüğü | Manifest ed25519 imzalı (`update-key.pub`), yalnız GitHub son sürümü okunur | `src/update/manifest.rs`, `tools/winrust-sign` |
+| Güncelleme bütünlüğü | Manifest ed25519 imzalı (`update-key.pub`), yalnız GitHub son sürümü okunur | `src/update/manifest.rs`, `tools/winforge-sign` |
 | Çalışan exe değişimi | Sil-kopyala değil, yeniden adlandırma (`.old`) | `src/update/swap.rs` |
 | İmza | Kod imzalama sertifikası yok; README/ROADMAP bunu açıkça söylüyor, SmartScreen uyarısı gizlenmiyor | `README.md`, `CODE_SIGNING.md` |
 
@@ -27,7 +27,7 @@ bulguları ve kalan inceleme başlıklarını listeler; canlı sistem değiştir
 | Şifre/çerez/kişisel veri toplama yok | Bulunamadı; tarayıcı/parola API'si kullanılmıyor | uyumlu |
 | İzinsiz ekran görüntüsü/kaydı yok | Yakalama özellikleri kullanıcı tetiklemeli (snip/kayıt araçları) | uyumlu |
 | Gizli uzaktan komut yürütme yok | Yalnız imzalı manifest ile GitHub'dan güncelleme; mod `fetch` yalnız ilan edilmiş https hostlara izinli | ✅ M13 taraması: dış uç nokta listesi tamam (TEST_MATRIX §Ağ) |
-| Kullanıcıya gösterilmeden kalıcı görev yok | Kurulum sihirbazı `warn` metinlerini onay kutusu olarak gösterir; komut satırı `--yes` ister; SYSTEM görevi `WinRust-update` kurulumun parçası ve README'de belgeli | uyumlu; log'da görev oluşturma doğrulanmalı |
+| Kullanıcıya gösterilmeden kalıcı görev yok | Kurulum sihirbazı `warn` metinlerini onay kutusu olarak gösterir; komut satırı `--yes` ister; SYSTEM görevi `WinForge-update` kurulumun parçası ve README'de belgeli | uyumlu; log'da görev oluşturma doğrulanmalı |
 | Sistem dosyalarını doğrudan silme/değiştirme yok | `wintools`/`rtaskmgr` kayıt defteri yönlendirmesi; `purge` yalnız Store uygulamaları (korumalı ad listesi + testler); OneDrive/Edge/Outlook yalnız açık bayrakla | uyumlu |
 | UAC atlatma yok | Kurulum manifesti yönetici ister; paylaşılan görevle başlatılan topbar/rtaskmgr kullanıcının kendi ortamıyla çalışır, gerekçe gotchas'ta belgeli | uyumlu |
 | Değişiklik öncesi durumu kaydet / açıkla / yalnız gerekli yetki / başarısızlıkta geri al / kaldırınca geri yükle | journal + rollback + `--dry-run` + `install-touches.ps1` | uyumlu |

@@ -5,7 +5,7 @@ use super::{window, *};
 use crate::{put, warn, SORT_ASC, SORT_COL};
 use std::collections::HashSet;
 use windows_sys::Win32::{Graphics::Gdi::*, System::LibraryLoader::GetModuleHandleW, UI::{Controls::*, Input::KeyboardAndMouse::SetFocus, Shell::*, WindowsAndMessaging::*}};
-use winrust_common::{t, tf};
+use winforge_common::{t, tf};
 
 pub fn run() {
     unsafe {
@@ -14,13 +14,13 @@ pub fn run() {
         let inst = GetModuleHandleW(ptr::null());
         let cls = w("RxBin");
         RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(window::proc), hInstance: inst, lpszClassName: cls.as_ptr(), hCursor: LoadCursorW(ptr::null_mut(), IDC_ARROW), hIcon: LoadIconW(inst, 1 as _), hbrBackground: CreateSolidBrush(crate::ui::pal().bg), ..std::mem::zeroed() });
-        let p = winrust_common::place::centered(crate::ui::sc(1040), crate::ui::sc(640));
+        let p = winforge_common::place::centered(crate::ui::sc(1040), crate::ui::sc(640));
         let h = CreateWindowExW(0, cls.as_ptr(), w(title()).as_ptr(), WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, p.x, p.y, p.w, p.h, ptr::null_mut(), ptr::null_mut(), inst, ptr::null());
         crate::ui::dark_title(h);
-        winrust_common::icons::apply(h, 1);
+        winforge_common::icons::apply(h, 1);
         crate::ui::show_painted(h, || { ShowWindow(h, SW_SHOWNORMAL); });
         let mut msg: MSG = std::mem::zeroed();
-        while winrust_common::msg::next(&mut msg) {
+        while winforge_common::msg::next(&mut msg) {
             TranslateMessage(&msg);
             DispatchMessageW(&msg);
         }
@@ -126,7 +126,7 @@ unsafe extern "system" fn edit_sub(h: HWND, m: u32, wp: WPARAM, lp: LPARAM, _id:
         }
     }
     if m == WM_CHAR && (wp == 0x1B || wp == 0x0D) { return 0; } // no beep
-    if m == WM_CHAR && wp == winrust_common::edits::CTRL_BACKSPACE { winrust_common::edits::delete_word(h); return 0; }
+    if m == WM_CHAR && wp == winforge_common::edits::CTRL_BACKSPACE { winforge_common::edits::delete_word(h); return 0; }
     DefSubclassProc(h, m, wp, lp)
 }
 

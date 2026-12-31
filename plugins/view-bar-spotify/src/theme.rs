@@ -1,4 +1,4 @@
-//! Cores, fonte e cantos da barra do WinRust, lidos de %ProgramData%\WinRust (os mesmos arquivos que ela usa).
+//! Cores, fonte e cantos da barra do WinForge, lidos de %ProgramData%\WinForge (os mesmos arquivos que ela usa).
 use crate::bars;
 use windows::{Win32::System::Registry::*, core::*};
 
@@ -10,7 +10,7 @@ pub struct Theme { pub bg: Rgb, pub line: Rgb, pub hover: Rgb, pub accent: Rgb, 
 
 const NAMES: [&str; 6] = ["bg", "line", "hover", "accent", "text", "dim"];
 
-// paleta de cada estilo do WinRust: bg, line, hover, accent, text, dim
+// paleta de cada estilo do WinForge: bg, line, hover, accent, text, dim
 const PALETTES: [(&str, [u32; 6]); 13] = [
     ("normal", [0x161618, 0x2E2E32, 0x242428, 0x0A84FF, 0xF5F5F7, 0x8E8E93]),
     ("terminal", [0x080B09, 0x1E3023, 0x101C14, 0x4ADE80, 0xCCE8D4, 0x62846C]),
@@ -32,7 +32,7 @@ fn rgb(v: u32) -> Rgb { Rgb((v >> 16) as u8, (v >> 8) as u8, v as u8) }
 
 fn read(file: &str) -> String {
     let dir = std::env::var("ProgramData").unwrap_or_else(|_| "C:\\ProgramData".into());
-    std::fs::read(format!("{dir}\\WinRust\\{file}")).map(|b| String::from_utf8_lossy(&b).trim_start_matches('\u{feff}').trim().to_string()).unwrap_or_default()
+    std::fs::read(format!("{dir}\\WinForge\\{file}")).map(|b| String::from_utf8_lossy(&b).trim_start_matches('\u{feff}').trim().to_string()).unwrap_or_default()
 }
 
 fn mix(a: Rgb, b: Rgb, t: f64) -> Rgb {
@@ -47,9 +47,9 @@ fn light(value: PCWSTR, normal: bool) -> bool {
     if r.is_ok() { v != 0 } else { normal }
 }
 
-/// Estilo e cores na tela agora: os escolhidos, o par de "seguir o Windows" ou, sem a barra do WinRust, os da barra do Windows.
+/// Estilo e cores na tela agora: os escolhidos, o par de "seguir o Windows" ou, sem a barra do WinForge, os da barra do Windows.
 fn current() -> (String, String) {
-    if !bars::winrust() { return (if light(w!("SystemUsesLightTheme"), false) { "win11-light" } else { "win11-dark" }.into(), String::new()) }
+    if !bars::winforge() { return (if light(w!("SystemUsesLightTheme"), false) { "win11-light" } else { "win11-dark" }.into(), String::new()) }
     let looks = read("windows-looks.txt");
     // tab + nome = estilo pronto; sem tab = aparencia salva em themes.txt (nome, estilo, opacidade, cores)
     let find = |key: &str| -> Option<(String, String)> {

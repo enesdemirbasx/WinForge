@@ -47,7 +47,7 @@ pub(crate) unsafe extern "system" fn fence_proc(h: HWND, m: u32, wp: WPARAM, lp:
             0
         }
         // the bar's colour or opacity changed: repaint at once (the broadcast reaches owned popups too)
-        m if m == winrust_common::style::msg() => { winrust_common::style::reload(); winrust_common::rtl::apply(h as isize); InvalidateRect(h, ptr::null(), 0); 0 }
+        m if m == winforge_common::style::msg() => { winforge_common::style::reload(); winforge_common::rtl::apply(h as isize); InvalidateRect(h, ptr::null(), 0); 0 }
         // the system move/resize (WM_NCHITTEST's HTCAPTION / HT edges) has ended: keep the new place and size
         WM_EXITSIZEMOVE => {
             let mut rc = RECT { left: 0, top: 0, right: 0, bottom: 0 };

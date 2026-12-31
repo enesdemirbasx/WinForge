@@ -201,7 +201,7 @@ pub fn kill(pid: u32) -> bool {
 /// Ends a process the user chose. One that has already gone (children leave with their parent) counts as ended.
 pub fn end(pid: u32) -> bool {
     use winapi::{shared::winerror::ERROR_INVALID_PARAMETER, um::{errhandlingapi::GetLastError, processthreadsapi::TerminateProcess, synchapi::WaitForSingleObject, winnt::{PROCESS_TERMINATE, SYNCHRONIZE}}};
-    winrust_common::mem::enable_privilege("SeDebugPrivilege"); // an administrator may end other accounts' processes, as taskkill /F does
+    winforge_common::mem::enable_privilege("SeDebugPrivilege"); // an administrator may end other accounts' processes, as taskkill /F does
     with_proc(pid, PROCESS_TERMINATE | SYNCHRONIZE, |h| unsafe { TerminateProcess(h, 1) != 0 || WaitForSingleObject(h, 0) == 0 })
         .unwrap_or_else(|| unsafe { GetLastError() } == ERROR_INVALID_PARAMETER) // no such PID
 }

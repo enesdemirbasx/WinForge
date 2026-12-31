@@ -44,14 +44,14 @@ pub(super) fn cancel_label() -> &'static str { t!("Отмена", "Cancel", ar: 
 pub(super) unsafe fn button(dc: HDC, r: RECT, label: &str, primary: bool, is_hot: bool) {
     let p = ui::pal();
     let bg = if primary {
-        if is_hot { winrust_common::style::mix(p.accent, p.text, 0.15) } else { p.accent }
+        if is_hot { winforge_common::style::mix(p.accent, p.text, 0.15) } else { p.accent }
     } else if is_hot {
-        winrust_common::style::mix(p.bg, p.text, 0.14)
+        winforge_common::style::mix(p.bg, p.text, 0.14)
     } else {
-        winrust_common::style::mix(p.bg, p.text, 0.08)
+        winforge_common::style::mix(p.bg, p.text, 0.08)
     };
     ui::fill(dc, r, bg, ui::sc(16));
-    let fg = if primary { winrust_common::style::on_accent() } else { p.text };
+    let fg = if primary { winforge_common::style::on_accent() } else { p.text };
     ui::text(dc, label, r, fg, DT_CENTER | DT_SINGLELINE | DT_VCENTER);
 }
 
@@ -116,7 +116,7 @@ pub(super) unsafe extern "system" fn dlg_edit_proc(h: HWND, m: u32, wp: WPARAM, 
             return 0;
         }
         WM_CHAR if wp == 9 || wp == 13 || wp == 27 => return 0, // no beep; the parent handles the key
-        WM_CHAR if wp == winrust_common::edits::CTRL_BACKSPACE => { winrust_common::edits::delete_word(h); return 0; }
+        WM_CHAR if wp == winforge_common::edits::CTRL_BACKSPACE => { winforge_common::edits::delete_word(h); return 0; }
         _ => {}
     }
     DefSubclassProc(h, m, wp, lp)

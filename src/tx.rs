@@ -1,8 +1,8 @@
 //! Transactions: the changes one run makes under a single id, and rolling them back without overwriting what the
-//! user changed afterwards. Pure logic; a test target, `std` + `winrust-common`.
+//! user changed afterwards. Pure logic; a test target, `std` + `winforge-common`.
 
-pub use winrust_common::journal::{Applied, same, old_state};
-use winrust_common::journal::Entry;
+pub use winforge_common::journal::{Applied, same, old_state};
+use winforge_common::journal::Entry;
 
 /// One change of a transaction: the old value to restore and (when known) what was written in its place.
 /// `applied` is None for a change recorded before the journal carried it: it is restored without a look at the value.

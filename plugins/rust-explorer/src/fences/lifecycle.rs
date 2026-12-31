@@ -42,7 +42,7 @@ pub(crate) fn show(h: HWND, i: usize) {
     // Layered: the body's alpha follows the bar's opacity. Activatable: the inline rename box needs the keyboard,
     // and a WS_EX_NOACTIVATE host loses the focus the moment the box takes it.
     let hwnd = unsafe {
-        CreateWindowExW(WS_EX_LAYERED, w("WinRustFence").as_ptr(), w(&title).as_ptr(), WS_POPUP | WS_VISIBLE,
+        CreateWindowExW(WS_EX_LAYERED, w("WinForgeFence").as_ptr(), w(&title).as_ptr(), WS_POPUP | WS_VISIBLE,
             fx, fy, fw, fh, h, ptr::null_mut(), inst, ptr::null())
     };
     if !hwnd.is_null() {
@@ -72,7 +72,7 @@ pub(crate) fn refresh_look() {
 
 pub(crate) fn register_class() {
     if CLASS.swap(true, Relaxed) { return; }
-    let cls = w("WinRustFence"); // the wide name must outlive the class registration
+    let cls = w("WinForgeFence"); // the wide name must outlive the class registration
     let wc = WNDCLASSEXW {
         cbSize: size_of::<WNDCLASSEXW>() as u32,
         style: CS_DBLCLKS, // without it a second click within the double-click time never becomes WM_LBUTTONDBLCLK

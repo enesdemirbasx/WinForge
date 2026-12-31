@@ -6,7 +6,7 @@ use crate::lyrics::Track;
 use crate::strip::ROLL;
 use windows_sys::Win32::Foundation::HWND;
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
-use winrust_common::style::mix;
+use winforge_common::style::mix;
 
 // logical pixels, scaled with the bar
 const PAD: i32 = 16;

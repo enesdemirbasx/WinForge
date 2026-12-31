@@ -163,7 +163,7 @@ unsafe fn drag_hook_thread() {
     let tid = GetCurrentThreadId();
     let mut hook: HHOOK = null_mut();
     sync_worker(tid, &mut hook);
-    while winrust_common::msg::next(&mut msg) {
+    while winforge_common::msg::next(&mut msg) {
         if msg.message == WM_SYNC_DRAG_HOOK {
             sync_worker(tid, &mut hook);
         }

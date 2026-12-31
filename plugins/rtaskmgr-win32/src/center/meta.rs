@@ -1,6 +1,6 @@
 //! Подписи центра производительности: названия метрик, вердикты сравнения, риск и компоненты оптимизаций.
 use crate::boost::Id;
-use winrust_common::perf::{compare::Verdict, metric::Metric};
+use winforge_common::perf::{compare::Verdict, metric::Metric};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Risk {
@@ -71,7 +71,7 @@ mod tests {
         for r in [Risk::Low, Risk::Medium, Risk::High] {
             assert!(!risk_text(r).is_empty());
         }
-        for m in winrust_common::perf::metric::ALL {
+        for m in winforge_common::perf::metric::ALL {
             assert!(!metric_title(m).is_empty(), "{m:?}");
         }
         for v in [Verdict::Improved, Verdict::Worse, Verdict::Same, Verdict::NotMeasured] {

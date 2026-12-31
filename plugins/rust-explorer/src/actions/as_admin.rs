@@ -13,7 +13,7 @@ pub(super) fn create(path: &Path, folder: bool, fill: &mut impl FnMut(&mut fs::F
 fn create_with(path: &Path, folder: bool, fill: &mut impl FnMut(&mut fs::File) -> std::io::Result<()>, copy: impl FnOnce(&Path, &Path) -> sh::Outcome) -> Result<bool, String> {
     static N: AtomicUsize = AtomicUsize::new(0);
     let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |t| t.as_nanos());
-    let temp = env::temp_dir().join(format!("winrust-new-{}-{}-{stamp}", std::process::id(), N.fetch_add(1, Relaxed)));
+    let temp = env::temp_dir().join(format!("winforge-new-{}-{}-{stamp}", std::process::id(), N.fetch_add(1, Relaxed)));
     let staged = temp.join(path.file_name().unwrap_or_default());
     let made = fs::create_dir(&temp).and_then(|()| if folder { fs::create_dir(&staged) } else { fs::File::create_new(&staged).and_then(|mut f| fill(&mut f)) });
     let result = match made {

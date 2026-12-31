@@ -56,7 +56,7 @@ pub(crate) unsafe fn apply_style_change(hwnd: HWND) {
     }
 }
 
-/// Detects direct edits to `style.txt` or `glass.txt` that arrived without `WinRustStyleChanged`.
+/// Detects direct edits to `style.txt` or `glass.txt` that arrived without `WinForgeStyleChanged`.
 unsafe fn poll_style_change(hwnd: HWND) {
     let cur = (style(), i18n::style::glass_cfg().liquid);
     let tr = style_transition(LAST_STYLE.get(), cur);
@@ -197,7 +197,7 @@ pub(super) unsafe fn on_timer(hwnd: HWND, wp: WPARAM) {
         }
         _ if wp == 9 => {
             let (pct, ac) = BAT.get();
-            if IsWindowVisible(hwnd) == 0 || FULLSCREEN.load(Relaxed) || !winrust_common::motion::enabled() || !battery_moves(pct, ac) {
+            if IsWindowVisible(hwnd) == 0 || FULLSCREEN.load(Relaxed) || !winforge_common::motion::enabled() || !battery_moves(pct, ac) {
                 KillTimer(hwnd, 9);
             } else {
                 InvalidateRect(hwnd, null(), 0); // the next charging pulse

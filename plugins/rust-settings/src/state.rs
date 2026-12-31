@@ -2,7 +2,7 @@
 
 use crate::{display, ext, sidebar, types::*};
 use std::cell::RefCell;
-use winrust_common::style::rgb;
+use winforge_common::style::rgb;
 
 pub(crate) const PERSONALIZE: &str = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
 pub(crate) const STORAGE_SENSE: &str = r"Software\Microsoft\Windows\CurrentVersion\StorageSense\Parameters\StoragePolicy";
@@ -49,7 +49,7 @@ pub(crate) struct App {
 thread_local! { pub(crate) static APP: RefCell<App> = RefCell::new(App::default()) }
 
 /// Words that select each page, in the order of `pages()`.
-pub(crate) const PAGE_KEYS: [&[&str]; 18] = [&["display"], &["sound"], &["power", "battery", "storage"], &["network", "wifi", "ethernet", "dns"], &["bluetooth", "airplane"], &["apps"], &["defaultapps", "default"], &["update"], &["personal", "color", "theme"], &["wallpaper", "lockscreen"], &["topbar", "taskbar", "barsettings"], &["contextmenu", "rightclick"], &["security", "defender"], &["shortcut", "hotkey", "keyboard"], &["winrust", "updater"], &["system"], &["privacy"], &["about"]];
+pub(crate) const PAGE_KEYS: [&[&str]; 18] = [&["display"], &["sound"], &["power", "battery", "storage"], &["network", "wifi", "ethernet", "dns"], &["bluetooth", "airplane"], &["apps"], &["defaultapps", "default"], &["update"], &["personal", "color", "theme"], &["wallpaper", "lockscreen"], &["topbar", "taskbar", "barsettings"], &["contextmenu", "rightclick"], &["security", "defender"], &["shortcut", "hotkey", "keyboard"], &["winforge", "updater"], &["system"], &["privacy"], &["about"]];
 
 pub(crate) const NET_PAGE: usize = 3;
 pub(crate) const BT_PAGE: usize = 4;
@@ -62,7 +62,7 @@ pub(crate) const TOPBAR_PAGE: usize = 10;
 pub(crate) const MENU_PAGE: usize = 11;
 pub(crate) const SECURITY_PAGE: usize = 12;
 pub(crate) const SHORTCUTS_PAGE: usize = 13;
-pub(crate) const WINRUST_UPDATE_PAGE: usize = 14;
+pub(crate) const WINFORGE_UPDATE_PAGE: usize = 14;
 pub(crate) const SYSTEM_PAGE: usize = 15;
 pub(crate) const PRIVACY_PAGE: usize = 16;
 pub(crate) const ABOUT_PAGE: usize = 17;

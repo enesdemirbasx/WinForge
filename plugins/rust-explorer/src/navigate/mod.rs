@@ -319,35 +319,35 @@ mod path_tests {
 
     #[test]
     fn expands_folder_variables_not_commands_or_literal_paths() {
-        let variable = "WINRUST_TEST_ADDRESS_1932";
-        let folder = r"C:\WinRust QA\Données";
+        let variable = "WINFORGE_TEST_ADDRESS_1932";
+        let folder = r"C:\WinForge QA\Données";
         // This changes only the unique environment variable of this Windows test process.
-        unsafe { std::env::set_var(variable, folder); std::env::set_var("WINRUST TEST ADDRESS 1932", folder); }
-        let with_tail = address_path(r"%winrust_test_address_1932%\Sub folder");
-        let bare = address_path("%WINRUST_TEST_ADDRESS_1932%");
-        let custom_name = address_path("%WINRUST TEST ADDRESS 1932%");
-        let literal = address_path(r"C:\%WINRUST_TEST_ADDRESS_1932%");
-        let command = address_path("cmd /k echo %WINRUST_TEST_ADDRESS_1932%");
+        unsafe { std::env::set_var(variable, folder); std::env::set_var("WINFORGE TEST ADDRESS 1932", folder); }
+        let with_tail = address_path(r"%winforge_test_address_1932%\Sub folder");
+        let bare = address_path("%WINFORGE_TEST_ADDRESS_1932%");
+        let custom_name = address_path("%WINFORGE TEST ADDRESS 1932%");
+        let literal = address_path(r"C:\%WINFORGE_TEST_ADDRESS_1932%");
+        let command = address_path("cmd /k echo %WINFORGE_TEST_ADDRESS_1932%");
         unsafe { std::env::set_var(variable, "cmd"); }
-        let nonabsolute = address_path("%WINRUST_TEST_ADDRESS_1932%");
-        unsafe { std::env::remove_var(variable); std::env::remove_var("WINRUST TEST ADDRESS 1932"); }
+        let nonabsolute = address_path("%WINFORGE_TEST_ADDRESS_1932%");
+        unsafe { std::env::remove_var(variable); std::env::remove_var("WINFORGE TEST ADDRESS 1932"); }
         assert_eq!(with_tail, PathBuf::from(folder).join("Sub folder"));
         assert_eq!(bare, PathBuf::from(folder));
         assert_eq!(custom_name, PathBuf::from(folder));
-        assert_eq!(literal, PathBuf::from(r"C:\%WINRUST_TEST_ADDRESS_1932%"));
-        assert_eq!(command, PathBuf::from("cmd /k echo %WINRUST_TEST_ADDRESS_1932%"));
-        assert_eq!(nonabsolute, PathBuf::from("%WINRUST_TEST_ADDRESS_1932%"));
-        assert_eq!(address_path("%WINRUST_TEST_ADDRESS_1932%"), PathBuf::from("%WINRUST_TEST_ADDRESS_1932%"));
-        assert_eq!(split_address_cmd("%WINRUST_TEST_ADDRESS_1932%"), None);
+        assert_eq!(literal, PathBuf::from(r"C:\%WINFORGE_TEST_ADDRESS_1932%"));
+        assert_eq!(command, PathBuf::from("cmd /k echo %WINFORGE_TEST_ADDRESS_1932%"));
+        assert_eq!(nonabsolute, PathBuf::from("%WINFORGE_TEST_ADDRESS_1932%"));
+        assert_eq!(address_path("%WINFORGE_TEST_ADDRESS_1932%"), PathBuf::from("%WINFORGE_TEST_ADDRESS_1932%"));
+        assert_eq!(split_address_cmd("%WINFORGE_TEST_ADDRESS_1932%"), None);
     }
 
     #[test]
     fn a_drive_without_a_backslash_is_its_root() {
         // PathBuf equality looks at components: check the spelling that file names are joined to
         assert_eq!(address_path("d:").as_os_str(), r"d:\");
-        let variable = "WINRUST_TEST_DRIVE";
+        let variable = "WINFORGE_TEST_DRIVE";
         unsafe { std::env::set_var(variable, "D:"); } // as %SystemDrive% and %HOMEDRIVE% are
-        let (expanded, inside) = (address_path("%WINRUST_TEST_DRIVE%"), address_path(r"%WINRUST_TEST_DRIVE%\Games"));
+        let (expanded, inside) = (address_path("%WINFORGE_TEST_DRIVE%"), address_path(r"%WINFORGE_TEST_DRIVE%\Games"));
         unsafe { std::env::remove_var(variable); }
         assert_eq!(expanded.as_os_str(), r"D:\");
         assert_eq!(inside.as_os_str(), r"D:\Games");

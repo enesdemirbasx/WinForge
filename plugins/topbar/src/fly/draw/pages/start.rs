@@ -105,7 +105,7 @@ pub(in crate::fly::draw) unsafe fn paint_start(dc: HDC, _k: Kind, w: i32, h: i32
                 let pulse = match item {
                     crate::start_pins::StartItem::App(path) => JUST.with_borrow(|j| {
                         let age = now_ms().saturating_sub(j.1) as f32 / 1200.0;
-                        if winrust_common::motion::enabled() && age < 1.0 && !j.0.is_empty() && path.eq_ignore_ascii_case(&j.0) { (1.0 - age) * (1.0 - age) } else { 0.0 }
+                        if winforge_common::motion::enabled() && age < 1.0 && !j.0.is_empty() && path.eq_ignore_ascii_case(&j.0) { (1.0 - age) * (1.0 - age) } else { 0.0 }
                     }),
                     _ => 0.0,
                 };
@@ -200,7 +200,7 @@ pub(in crate::fly::draw) unsafe fn paint_open_group(dc: HDC, w: i32, h: i32, app
     if raw_t < 1.0 {
         BUSY.set(true);
     }
-    winrust_common::dwrite::flush_text_frame(); // the card covers the labels under it
+    winforge_common::dwrite::flush_text_frame(); // the card covers the labels under it
     let dim_a = (p * if style().light() { 70.0 } else { 145.0 }) as u32;
     fill_alpha(dc, r(1, 1, w - 1, h - 1), dim_a << 24, sc(16));
     let target = group_card_rect(w, h, members.len());

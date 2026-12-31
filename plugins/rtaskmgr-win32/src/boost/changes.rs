@@ -20,7 +20,7 @@ fn label(line: &str) -> Option<String> {
 
 /// Разобранные записи файла отмены группы (не больше 60 строк).
 pub(super) fn entries_for(group: &str) -> Vec<String> {
-    let path = super::program_data().join("winrust-debloat").join(format!("undo-{group}.txt"));
+    let path = super::program_data().join("winforge-debloat").join(format!("undo-{group}.txt"));
     let Ok(text) = fs::read_to_string(path) else { return Vec::new() };
     text.lines().filter_map(label).take(60).collect()
 }
@@ -51,7 +51,7 @@ mod tests {
         let reg = label("reg|HKLM\\SOFTWARE\\X|Value|1").unwrap();
         assert!(reg.contains("HKLM\\SOFTWARE\\X\\Value") && reg.contains("= 1"));
         assert!(label("task|\\Microsoft\\Windows\\X").unwrap().contains("\\Microsoft\\Windows\\X"));
-        assert!(label("newtask|\\WinRust\\Upd").unwrap().contains("\\WinRust\\Upd"));
+        assert!(label("newtask|\\WinForge\\Upd").unwrap().contains("\\WinForge\\Upd"));
         assert!(label("mpx|path|C:\\cargo").unwrap().contains("C:\\cargo"));
         assert!(!label("hosts|block").unwrap().is_empty());
         assert!(label("garbage").is_none());

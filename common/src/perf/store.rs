@@ -1,10 +1,10 @@
-//! Baseline and after-files of the performance center under `%ProgramData%\WinRust\perf\`: one JSON snapshot per
+//! Baseline and after-files of the performance center under `%ProgramData%\WinForge\perf\`: one JSON snapshot per
 //! file, named `before-<unix seconds>.json` or `after-<unix seconds>.json`.
 use super::metric::Snapshot;
 use std::path::{Path, PathBuf};
 
 pub fn dir() -> PathBuf {
-    PathBuf::from(crate::launch::program_data_dir()).join(r"WinRust\perf")
+    PathBuf::from(crate::launch::program_data_dir()).join(r"WinForge\perf")
 }
 
 pub fn before_name(ts: u64) -> String {
@@ -76,7 +76,7 @@ mod tests {
 
     #[test]
     fn save_and_list_keep_snapshots() {
-        let d = std::env::temp_dir().join(format!("winrust-perf-store-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("winforge-perf-store-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         let mut a = Snapshot::new(100);
         a.set(Metric::IdleCpuPct, Reading::Value(7.5));

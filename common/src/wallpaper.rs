@@ -111,7 +111,7 @@ pub fn screen_stamp(key: &str) -> (Option<PathBuf>, Option<SystemTime>) {
 
 /// The screens with a picture of their own: `monitor key<TAB>file`, one per line.
 fn screens_file() -> Option<PathBuf> {
-    std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join(r"WinRust\wallpaper-screens.txt"))
+    std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join(r"WinForge\wallpaper-screens.txt"))
 }
 
 fn parse_screens(s: &str) -> Vec<(String, PathBuf)> {
@@ -214,7 +214,7 @@ mod tests {
         if !std::path::Path::new(src).is_file() {
             return;
         }
-        let dst = std::env::temp_dir().join("winrust-wallpaper-test.bmp");
+        let dst = std::env::temp_dir().join("winforge-wallpaper-test.bmp");
         let _ = std::fs::remove_file(&dst);
         super::to_bmp(src, &dst);
         assert_eq!(&std::fs::read(&dst).unwrap()[..2], b"BM");

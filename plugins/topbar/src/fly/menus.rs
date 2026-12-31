@@ -37,7 +37,7 @@ pub(super) fn r(l: i32, t: i32, rr: i32, b: i32) -> RECT {
 }
 
 /// The tile's corner button: Wi-Fi's network list, the settings pages of Bluetooth and the hotspot, the night light's
-/// strengths (WinRust Settings' own filter only: Windows' night light has one).
+/// strengths (WinForge Settings' own filter only: Windows' night light has one).
 pub(super) fn more(tile: u8) -> Option<Act> {
     match tile {
         0 => Some(Act::WifiMore),
@@ -52,7 +52,7 @@ pub(super) fn more(tile: u8) -> Option<Act> {
 /// Start's supported power buttons on this machine (system capabilities only), see `start_power`.
 pub(crate) fn base_power_order() -> &'static [u8] {
     static ORDER: std::sync::OnceLock<Vec<u8>> = std::sync::OnceLock::new();
-    ORDER.get_or_init(|| crate::start_power(winrust_common::power::can_hibernate(), crate::has_other_accounts()))
+    ORDER.get_or_init(|| crate::start_power(winforge_common::power::can_hibernate(), crate::has_other_accounts()))
 }
 
 /// Start's visible power buttons, filtered live by `Opt::HideStartPower`.
@@ -170,7 +170,7 @@ pub fn widen_next_menu(add: i32) {
 }
 /// What an item of the bar's menu is called (the same words the bar's settings page shows for it).
 pub(crate) fn bar_menu_label(i: crate::barmenu::Item, op: u8) -> String {
-    winrust_common::barmenu::label(i, op)
+    winforge_common::barmenu::label(i, op)
 }
 
 /// Whether an item of the bar's menu has something to stand for on this bar (the settings' editor asks the
@@ -250,7 +250,7 @@ pub fn context_menu(x: i32) {
             Some(B::Cascade) => crate::arrange::arrange(B::Cascade),
             Some(B::Stacked) => crate::arrange::arrange(B::Stacked),
             Some(B::SideBySide) => crate::arrange::arrange(B::SideBySide),
-            Some(B::ShowDesktop) => winrust_common::desktop::toggle(),
+            Some(B::ShowDesktop) => winforge_common::desktop::toggle(),
             // with rtaskmgr-win32 installed this is our task manager; a full path because explorer.exe does not search PATH
             Some(B::TaskMgr) => open(&wide(&format!(r"{}\System32\taskmgr.exe", std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into())))),
             Some(B::Lock) => crate::arrange::set_locked(!crate::arrange::locked()),
@@ -271,7 +271,7 @@ pub fn context_menu(x: i32) {
             Some(B::Oxid) => {
                 let glass = std::env::current_exe().ok().map(|p| p.with_file_name("oxid-settings.exe")).filter(|p| p.exists());
                 if let Some(exe) = glass.as_ref() {
-                    let _ = winrust_common::launch::executable_args(exe, &[]); // as the session user when the bar runs elevated
+                    let _ = winforge_common::launch::executable_args(exe, &[]); // as the session user when the bar runs elevated
                 }
             }
             Some(B::Purge) => crate::open_purge(),

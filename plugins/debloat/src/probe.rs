@@ -6,10 +6,10 @@ use std::{
     path::{Path, PathBuf},
     process::Command,
 };
-use winrust_common::{reg, t};
+use winforge_common::{reg, t};
 
 pub(crate) fn run(prog: &str, args: &[&str]) -> (bool, String) {
-    match Command::new(winrust_common::launch::system_program(prog)).args(args).env("PSModulePath", winrust_common::launch::system_modules()).output() {
+    match Command::new(winforge_common::launch::system_program(prog)).args(args).env("PSModulePath", winforge_common::launch::system_modules()).output() {
         Ok(o) => (o.status.success(), String::from_utf8_lossy(&o.stdout).into_owned()),
         Err(e) => (false, e.to_string()),
     }
@@ -28,7 +28,7 @@ pub(crate) fn psq(s: &str) -> String {
 
 /// Current start mode as `sc config` spells it. None = service missing, or boot/system driver (never touched).
 pub(crate) fn start_mode(svc: &str) -> Option<&'static str> {
-    winrust_common::svc::start_mode(svc)
+    winforge_common::svc::start_mode(svc)
 }
 
 #[derive(Debug, PartialEq)]
@@ -53,7 +53,7 @@ pub(crate) fn reg_set(key: &str, value: &str, data: u32) -> bool {
 }
 
 pub(crate) fn journal_path(file: &str) -> PathBuf {
-    PathBuf::from(env::var("ProgramData").unwrap_or_else(|_| r"C:\ProgramData".into())).join("winrust-debloat").join(file)
+    PathBuf::from(env::var("ProgramData").unwrap_or_else(|_| r"C:\ProgramData".into())).join("winforge-debloat").join(file)
 }
 
 pub(crate) fn undo_path(g: Group) -> PathBuf {

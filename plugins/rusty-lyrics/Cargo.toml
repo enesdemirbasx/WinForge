@@ -5,7 +5,7 @@ edition = "2024"
 license = "MIT OR Apache-2.0"
 
 [dependencies]
-winrust-common = { path = "../../common", features = ["dwrite"] }
+winforge-common = { path = "../../common", features = ["dwrite"] }
 # WinRT only: the song from Windows' media controls, its lyrics over https
 windows = { version = "0.62", features = ["Data_Json", "Foundation_Collections", "Media_Control", "Storage_Streams", "Web_Http", "Web_Http_Headers"] }
 windows-sys = { version = "0.61.2", features = [

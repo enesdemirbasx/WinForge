@@ -10,7 +10,7 @@ use windows_sys::Win32::{
         WindowsAndMessaging::*,
     },
 };
-use winrust_common::{live_wallpaper, shortcuts::{self, Action}, t, wallpaper};
+use winforge_common::{live_wallpaper, shortcuts::{self, Action}, t, wallpaper};
 
 /// The file on screen. The previous picture stays there while the next one decodes: nothing may be done with one not shown yet.
 fn shown() -> Option<PathBuf> {
@@ -39,9 +39,9 @@ pub(crate) fn file(hwnd: HWND, act: KeyAction) {
     let Some(p) = shown() else { return };
     let path = p.to_string_lossy();
     if act == KeyAction::Reveal {
-        winrust_common::reveal(&path);
+        winforge_common::reveal(&path);
     } else if let Err(e) = background(&path) {
-        unsafe { MessageBoxW(hwnd, wide(&e.to_string()).as_ptr(), wide("WinRust").as_ptr(), MB_OK | MB_ICONWARNING) };
+        unsafe { MessageBoxW(hwnd, wide(&e.to_string()).as_ptr(), wide("WinForge").as_ptr(), MB_OK | MB_ICONWARNING) };
     }
 }
 

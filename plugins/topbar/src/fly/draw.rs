@@ -137,12 +137,12 @@ pub(super) unsafe fn paint(hw: HWND, k: Kind) {
         fill(dc, inset(cr, 1), pal().bg, sc(16));
     }
     if !glass {
-        winrust_common::style::backdrop(dc, inset(cr, 1), sc(100) as f32 / 100.0); // the style's pattern; glass has its own surface
+        winforge_common::style::backdrop(dc, inset(cr, 1), sc(100) as f32 / 100.0); // the style's pattern; glass has its own surface
     }
     drop(_pb);
     let _pc = crate::liquid::Span::new("  p-content");
     SetBkMode(dc, TRANSPARENT as i32);
-    let (face, gface) = (ui_face(), winrust_common::style::icon_face());
+    let (face, gface) = (ui_face(), winforge_common::style::icon_face());
     let mut font = |f, px, wt| canvas.font(f, sc(if k == Kind::Cal { mz(px) } else { px }), wt);
     let (f_txt, f_small, f_glyph, f_title, f_big) = (font(face, 13, 400), font(face, 12, 400), font(gface, 16, 400), font(face, 15, 600), font(face, 30, 600));
     let (f_semi, _f_head, f_gs, f_label, f_tiny) = (font(face, 13, 600), font(face, 18, 700), font(gface, 11, 400), font(face, 12, 600), font(face, 11, 400));
@@ -153,15 +153,15 @@ pub(super) unsafe fn paint(hw: HWND, k: Kind) {
     let over = OVER.get();
     let hot = |a: Act| over == Some(a);
     // one pass for all the labels: each on its own cost most of a millisecond (the calendar opens its own)
-    if k != Kind::Cal { winrust_common::dwrite::begin_text_frame(dc, cr.right, cr.bottom); }
+    if k != Kind::Cal { winforge_common::dwrite::begin_text_frame(dc, cr.right, cr.bottom); }
     match k {
         Kind::Quick if crate::mac() => mac_quick(dc, w, h, &hot, [f_txt, f_small, f_glyph, f_gs, f_semi]),
         Kind::Quick => paint_quick(dc, k, w, h, f_txt, f_small, f_glyph, f_semi, f_gs, f_tiny),
         Kind::Volume => paint_volume(dc, w, h, f_txt, f_small, f_glyph, f_semi, f_gs),
         Kind::Cal => {
-            winrust_common::dwrite::begin_text_frame(dc, cr.right, cr.bottom);
+            winforge_common::dwrite::begin_text_frame(dc, cr.right, cr.bottom);
             paint_cal(dc, w, f_txt, f_small, f_glyph, f_title, f_big, f_semi, f_gs, f_label, f_tiny);
-            winrust_common::dwrite::finish_text_frame();
+            winforge_common::dwrite::finish_text_frame();
             quick_time::paint(dc, f_glyph, f_txt);
         }
         Kind::Wifi => paint_wifi(dc, k, w, f_txt, f_small, f_glyph, f_title, f_semi, f_gs),
@@ -176,7 +176,7 @@ pub(super) unsafe fn paint(hw: HWND, k: Kind) {
         start_bar::paint(dc);
     }
 
-    if k != Kind::Cal { winrust_common::dwrite::finish_text_frame(); }
+    if k != Kind::Cal { winforge_common::dwrite::finish_text_frame(); }
     panel_keys::ring(dc, k);
     drop(_pc);
     if glass {
@@ -188,7 +188,7 @@ pub(super) unsafe fn paint(hw: HWND, k: Kind) {
     RestoreDC(dc, clean);
     CANVAS.set(canvas);
     if wants_frame() {
-        winrust_common::frames::next(hw, 2); // next animation frame
+        winforge_common::frames::next(hw, 2); // next animation frame
     } else {
         KillTimer(hw, 2);
     }
@@ -282,7 +282,7 @@ fn glass_radius(k: Kind) -> i32 {
 
 #[test]
 fn small_text_on_the_lit_row_is_readable_in_every_style() {
-    use winrust_common::style::{MAC_LIGHT, PALS};
+    use winforge_common::style::{MAC_LIGHT, PALS};
     let luminance = |c: u32| {
         let part = |shift: u32| {
             let v = ((c >> shift) & 255) as f32 / 255.0;

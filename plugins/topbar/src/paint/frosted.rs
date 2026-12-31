@@ -22,7 +22,7 @@ pub(super) unsafe fn frosted_layer(dc: HDC, cr: RECT, flat: bool) {
             fill(dc, RECT { left: 0, top: y, right: cr.right, bottom: y + 1 }, glow_row(y, sc(18), lit, pal().bg, flat), 0);
         }
     }
-    winrust_common::style::backdrop(dc, cr, sc(100) as f32 / 100.0);
+    winforge_common::style::backdrop(dc, cr, sc(100) as f32 / 100.0);
     if flat {
         return;
     }

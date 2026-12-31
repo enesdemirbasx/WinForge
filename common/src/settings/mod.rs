@@ -126,10 +126,10 @@ pub(crate) fn own_exe() -> Option<std::path::PathBuf> {
     exe.is_file().then_some(exe)
 }
 
-/// `%APPDATA%\winrust-settings-native.txt`: when it exists, Win+I and every `ms-settings:` address open Windows' own
+/// `%APPDATA%\winforge-settings-native.txt`: when it exists, Win+I and every `ms-settings:` address open Windows' own
 /// Settings instead of rust-settings (the bar's "Win+I opens" choice).
 fn native_marker() -> Option<std::path::PathBuf> {
-    std::env::var_os("APPDATA").map(|a| std::path::PathBuf::from(a).join("winrust-settings-native.txt"))
+    std::env::var_os("APPDATA").map(|a| std::path::PathBuf::from(a).join("winforge-settings-native.txt"))
 }
 
 /// True when Windows' own Settings is chosen over rust-settings.
@@ -233,8 +233,8 @@ mod tests {
 
     #[test]
     fn default_apps_page_escapes_the_registered_name() {
-        assert_eq!(super::default_apps_uri("WinRust Notepad"), "ms-settings:defaultapps?registeredAppMachine=WinRust%20Notepad");
-        assert_eq!(super::default_apps_uri("WinRust-1.0_x~"), "ms-settings:defaultapps?registeredAppMachine=WinRust-1.0_x~");
+        assert_eq!(super::default_apps_uri("WinForge Notepad"), "ms-settings:defaultapps?registeredAppMachine=WinForge%20Notepad");
+        assert_eq!(super::default_apps_uri("WinForge-1.0_x~"), "ms-settings:defaultapps?registeredAppMachine=WinForge-1.0_x~");
         assert_eq!(super::default_apps_uri("Блокнот"), "ms-settings:defaultapps?registeredAppMachine=%D0%91%D0%BB%D0%BE%D0%BA%D0%BD%D0%BE%D1%82");
         assert_eq!(super::default_apps_uri("A&B=C"), "ms-settings:defaultapps?registeredAppMachine=A%26B%3DC");
     }

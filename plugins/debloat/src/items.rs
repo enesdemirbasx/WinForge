@@ -8,7 +8,7 @@ use crate::probe::{
     reg_val, start_mode, starts_with_any, task_enabled, tasks,
 };
 use crate::undo::{UndoEntry, undo_item};
-use winrust_common::{
+use winforge_common::{
     t, tf,
     tweaks::{TELEMETRY_TASKS, bg_regs, ntfs_regs, vbs_regs},
 };

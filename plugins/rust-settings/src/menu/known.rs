@@ -18,7 +18,7 @@
 /// 查找 CLSID 对应的功能说明（简体/繁体中文用中文，其余语言用英文）。
 pub(super) fn describe(clsid: &str) -> Option<&'static str> {
     let (_, zh, en) = KNOWN.iter().find(|(id, ..)| id.eq_ignore_ascii_case(clsid))?;
-    Some(if matches!(lang!(), winrust_common::Lang::Zh | winrust_common::Lang::ZhTw) { zh } else { en })
+    Some(if matches!(lang!(), winforge_common::Lang::Zh | winforge_common::Lang::ZhTw) { zh } else { en })
 }
 
 /// 数据表：`(CLSID, 中文功能说明, English description)`。修改时请同步上面的说明并保持一行一条。

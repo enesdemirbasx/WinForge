@@ -70,7 +70,7 @@ fn service_error(name: &str) -> ServiceError {
 }
 
 fn run_sc(command: &str, name: &str) -> Result<(), ServiceError> {
-    let o = Command::new(winrust_common::launch::system_program("sc.exe"))
+    let o = Command::new(winforge_common::launch::system_program("sc.exe"))
         .args([command, name])
         .creation_flags(0x0800_0000)
         .output()

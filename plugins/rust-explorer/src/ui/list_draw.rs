@@ -2,7 +2,7 @@
 use super::*;
 use std::path::Path;
 use windows_sys::Win32::{UI::Input::KeyboardAndMouse::{GetFocus}};
-use winrust_common::{lang, Lang, t, tf};
+use winforge_common::{lang, Lang, t, tf};
 
 /// Today's and yesterday's local date texts, the days `friendly_date_in` names. Made once for a batch of rows, so a
 /// batch converts each row's time once instead of three times.
@@ -177,7 +177,7 @@ pub unsafe fn list_draw(lp: LPARAM) -> LRESULT {
             }
             if n == 0 {
                 // an empty folder says so instead of showing a blank list
-                let (f_big, f_txt) = (kept_font(40, 400, winrust_common::style::icon_face()) as HFONT, kept_font(14, 400, ui_face()) as HFONT);
+                let (f_big, f_txt) = (kept_font(40, 400, winforge_common::style::icon_face()) as HFONT, kept_font(14, 400, ui_face()) as HFONT);
                 SetBkMode(dc, TRANSPARENT as i32);
                 let mid = cr.bottom / 3;
                 let of = SelectObject(dc, f_big);
@@ -220,7 +220,7 @@ pub unsafe fn list_draw(lp: LPARAM) -> LRESULT {
             SendMessageW(list, LVM_GETITEMRECT, i, &mut r as *mut _ as isize);
             let right = columns_right(cr.right);
             let base = listbg();
-            let row_bg = zebra::stripe_bg(base, winrust_common::style::style().light(), zebra::on(), i, hdr);
+            let row_bg = zebra::stripe_bg(base, winforge_common::style::style().light(), zebra::on(), i, hdr);
             let row_r = rc(0, r.top, cr.right, r.bottom);
             fill_rect_solid(dc, &row_r, row_bg);
             if hdr {

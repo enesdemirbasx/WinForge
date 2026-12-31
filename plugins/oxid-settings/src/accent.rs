@@ -1,5 +1,5 @@
 use rust_glass::prelude::*;
-use winrust_common::style as st;
+use winforge_common::style as st;
 
 /// The accent colours of macOS, as `colors.txt` writes them.
 pub(crate) const ACCENTS: [(&str, &str, u32); 8] = [
@@ -20,7 +20,7 @@ pub(crate) fn hex(c: u32) -> Color {
 }
 
 fn colors_path() -> Option<std::path::PathBuf> {
-    std::env::var_os("ProgramData").map(|p| std::path::PathBuf::from(p).join("WinRust").join("colors.txt"))
+    std::env::var_os("ProgramData").map(|p| std::path::PathBuf::from(p).join("WinForge").join("colors.txt"))
 }
 
 /// The accent now in colors.txt, if one is set.
@@ -52,7 +52,7 @@ pub(crate) fn accent_colorref(i: usize) -> Option<u32> {
     ACCENTS.get(i).filter(|_| i != 0).map(|a| st::rgb((a.2 >> 16) as u8, (a.2 >> 8) as u8, a.2 as u8))
 }
 
-/// Sets the accent colour (slot 4) through winrust_common::style, preserving other colours and broadcasting a repaint.
+/// Sets the accent colour (slot 4) through winforge_common::style, preserving other colours and broadcasting a repaint.
 pub(crate) fn write_accent(i: usize) {
     let _ = st::try_set_custom_color(4, accent_colorref(i));
 }
@@ -71,7 +71,7 @@ pub(crate) fn swatches(ui: &mut Ui, accent: &mut usize) {
             p.stroke(r.rect, Corner::Capsule, 2.0, Color::WHITE.alpha(0.9));
             p.icon(r.rect.center(), 14.0, Icon::Check, Color::WHITE);
         }
-        r.on_hover_text(ui, winrust_common::tables::extra(en, t!(*ru, *en, pl: match *en { "Blue" => "Niebieski", "Purple" => "Fioletowy", "Pink" => "Różowy", "Red" => "Czerwony", "Orange" => "Pomarańczowy", "Yellow" => "Żółty", "Green" => "Zielony", "Graphite" => "Grafitowy", _ => en })));
+        r.on_hover_text(ui, winforge_common::tables::extra(en, t!(*ru, *en, pl: match *en { "Blue" => "Niebieski", "Purple" => "Fioletowy", "Pink" => "Różowy", "Red" => "Czerwony", "Orange" => "Pomarańczowy", "Yellow" => "Żółty", "Green" => "Zielony", "Graphite" => "Grafitowy", _ => en })));
     }
 }
 

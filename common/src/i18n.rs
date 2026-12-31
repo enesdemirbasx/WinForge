@@ -4,7 +4,7 @@ use std::{
     sync::atomic::{AtomicU8, AtomicU64, Ordering::Relaxed},
 };
 
-/// The UI languages. The Windows display language by default (English if untranslated); the choice lives in %ProgramData%\WinRust\lang.txt.
+/// The UI languages. The Windows display language by default (English if untranslated); the choice lives in %ProgramData%\WinForge\lang.txt.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Lang {
     En,
@@ -112,19 +112,19 @@ static LANG: AtomicU8 = AtomicU8::new(u8::MAX); // MAX = not read yet, else a `L
 static LANG_AT: AtomicU64 = AtomicU64::new(0); // when lang.txt was last read, ms since 1970
 
 pub(crate) fn file() -> Option<PathBuf> {
-    // Debug builds and tests can isolate the file under WINRUST_TEST_ROOT; release builds always use Windows' ProgramData.
+    // Debug builds and tests can isolate the file under WINFORGE_TEST_ROOT; release builds always use Windows' ProgramData.
     if cfg!(debug_assertions) {
-        if let Some(root) = std::env::var_os("WINRUST_TEST_ROOT") {
-            return Some(PathBuf::from(root).join("WinRust").join("lang.txt"));
+        if let Some(root) = std::env::var_os("WINFORGE_TEST_ROOT") {
+            return Some(PathBuf::from(root).join("WinForge").join("lang.txt"));
         }
     }
-    Some(PathBuf::from(launch::program_data_dir()).join("WinRust").join("lang.txt"))
+    Some(PathBuf::from(launch::program_data_dir()).join("WinForge").join("lang.txt"))
 }
 
 /// The current language at run time. In code that has unit tests use `lang!()` instead: it is always Russian under `cargo test`.
 pub fn lang() -> Lang {
     if now_ms().saturating_sub(LANG_AT.load(Relaxed)) > 1000 {
-        reload_lang(); // another WinRust program may have switched it
+        reload_lang(); // another WinForge program may have switched it
     }
     match LANG.load(Relaxed) {
         0 => Lang::En,
@@ -188,7 +188,7 @@ pub fn reload_lang() {
     LANG.store(u8::MAX, Relaxed);
 }
 
-/// Switches this process, writes the choice and tells every WinRust window to repaint in it.
+/// Switches this process, writes the choice and tells every WinForge window to repaint in it.
 /// False: the file could not be written (an unelevated installer, a user without rights on %ProgramData%), so the
 /// other programs keep their language; the caller can say so instead of promising a restart that changes nothing.
 pub fn set_lang(l: Lang) -> bool {

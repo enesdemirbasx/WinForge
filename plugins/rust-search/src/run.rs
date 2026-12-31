@@ -30,7 +30,7 @@ fn has_scheme(line: &str) -> bool {
 
 /// Run offers elevation for programs, shortcuts and bare command names. No URL handlers.
 pub fn can_admin(file: &str) -> bool {
-    !file.is_empty() && !has_scheme(file) && (!file.contains([':', '/', '\\', '.']) || winrust_common::launch::is_program(file)
+    !file.is_empty() && !has_scheme(file) && (!file.contains([':', '/', '\\', '.']) || winforge_common::launch::is_program(file)
         || file.as_bytes().last_chunk::<4>().is_some_and(|ext| ext.eq_ignore_ascii_case(b".lnk")))
 }
 
@@ -74,7 +74,7 @@ pub fn expand(s: &str) -> String {
 
 fn history_file() -> Option<PathBuf> {
     // per user (it is what this person typed), not the shared ProgramData
-    std::env::var_os("LOCALAPPDATA").map(|p| PathBuf::from(p).join("WinRust").join("run-history.txt"))
+    std::env::var_os("LOCALAPPDATA").map(|p| PathBuf::from(p).join("WinForge").join("run-history.txt"))
 }
 
 pub fn history() -> Vec<String> {
@@ -200,7 +200,7 @@ mod tests {
 
     #[test]
     fn missing_commands_match_only_whole_app_names() {
-        use winrust_common::apps::App;
+        use winforge_common::apps::App;
         let mut apps = vec![App::new("My App", "pkg!App"), App::shortcut(r"C:\Menu\Éditor.lnk")];
         assert_eq!(app_row(" my APP ", &apps), Some(apps[0].row.clone()));
         assert_eq!(app_row("éditor", &apps), Some(apps[1].row.clone()));
@@ -258,7 +258,7 @@ mod tests {
     #[test]
     fn programs_come_from_path_without_exe() {
         let p = programs();
-        let apps = winrust_common::apps::catalog();
+        let apps = winforge_common::apps::catalog();
         assert!(p.iter().any(|n| n.eq_ignore_ascii_case("cmd")), "System32 is on PATH");
         // Start Menu shortcuts may legitimately end in ".exe" (e.g. "Example.exe.lnk").
         assert!(p.iter().all(|n| !n.to_lowercase().ends_with(".exe") || apps.iter().any(|a| same_name(&a.name, n))));

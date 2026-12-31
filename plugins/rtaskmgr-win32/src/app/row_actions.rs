@@ -73,7 +73,7 @@ impl App {
                 let path = pids.iter().find_map(|&p| d.procs.iter().find(|x| x.pid == p).and_then(|x| x.exe.clone()));
                 drop(d);
                 match path {
-                    Some(p) => (if act == Act::OpenDir { winrust_common::reveal } else { sys::properties })(&p.replace("\\..\\", "\\")),
+                    Some(p) => (if act == Act::OpenDir { winforge_common::reveal } else { sys::properties })(&p.replace("\\..\\", "\\")),
                     None => self.toast(t!("Путь к файлу недоступен (системный или защищённый процесс)", "File path unavailable (system or protected process)", ar: "مسار الملف غير متاح (عملية نظام أو محمية)", ja: "ファイルのパスを取得できません (システムまたは保護されたプロセス)", pt: "Caminho do arquivo indisponível (processo do sistema ou protegido)", zh: "无法获取文件路径（系统进程或受保护进程）", es: "Ruta del archivo no disponible (proceso del sistema o protegido)", de: "Dateipfad nicht verfügbar (System- oder geschützter Prozess)", fr: "Chemin du fichier indisponible (processus système ou protégé)", tr: "Dosya yolu yok (sistem veya korumalı işlem)", tw: "無法取得檔案路徑（系統或受保護的處理程序）", uk: "Шлях до файлу недоступний (системний або захищений процес)", pl: "Ścieżka pliku niedostępna (proces systemowy lub chroniony)")),
                 }
             }
@@ -125,7 +125,7 @@ impl App {
             Act::StartEnable => true,
             Act::StartDisable => false,
             Act::OpenDir | Act::Properties => {
-                if let Some(p) = &row.icon_path { if act == Act::OpenDir { winrust_common::reveal(p) } else { sys::properties(p) } }
+                if let Some(p) = &row.icon_path { if act == Act::OpenDir { winforge_common::reveal(p) } else { sys::properties(p) } }
                 return;
             }
             _ => return,
@@ -179,7 +179,7 @@ impl App {
     }
 
     pub(super) fn act_center(&self, row: &Row, act: Act) {
-        use winrust_common::perf::profile::{self, ProfileId};
+        use winforge_common::perf::profile::{self, ProfileId};
         let is_admin = self.data.borrow().is_admin;
         let res = match act {
             Act::CenterApply => {

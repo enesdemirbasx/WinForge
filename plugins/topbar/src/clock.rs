@@ -7,7 +7,7 @@ const ADVANCED: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer
 const SECONDS: &str = "ShowSecondsInSystemClock";
 
 thread_local! {
-    pub(super) static SHOW_SECONDS: Cell<bool> = Cell::new(winrust_common::reg::get_dword(ADVANCED, SECONDS) == Some(1));
+    pub(super) static SHOW_SECONDS: Cell<bool> = Cell::new(winforge_common::reg::get_dword(ADVANCED, SECONDS) == Some(1));
     pub(super) static DISCORD: RefCell<Vec<(HWND, u32)>> = const { RefCell::new(Vec::new()) }; // Discord windows with unread messages and how many
     pub(super) static CLOCK_CFG: Cell<(u64, (Option<i32>, Option<bool>))> = const { Cell::new((u64::MAX, (None, None))) };
 }
@@ -38,7 +38,7 @@ pub(super) fn week_rule() -> week::Rule {
 pub(super) fn toggle_seconds() {
     if settings::clock_format::custom_time() { return settings::clock_format::toggle_seconds(); }
     let show = !SHOW_SECONDS.get();
-    if winrust_common::reg::set_dword(ADVANCED, SECONDS, u32::from(show)) {
+    if winforge_common::reg::set_dword(ADVANCED, SECONDS, u32::from(show)) {
         SHOW_SECONDS.set(show);
         clear_clock_prefs();
         unsafe { repaint_if_changed(BAR.load(Relaxed) as HWND, true) };
@@ -111,11 +111,11 @@ fn seconds_change_time_without_changing_date() {
     assert_eq!(short.1, long.1);
 }
 
-/// %ProgramData%\WinRust\clock-offset.txt: hours from UTC to show instead of the system time zone ("8" = Beijing
+/// %ProgramData%\WinForge\clock-offset.txt: hours from UTC to show instead of the system time zone ("8" = Beijing
 /// time); absent or not a whole number from -12 to 14 = the system's local time. clock-24h.txt: "1" = 24-hour HH:mm,
 /// "0" = the locale's format; absent = 24-hour when a fixed offset is set, the locale's format otherwise.
 pub(super) fn clock_cfg_file(name: &str) -> Option<PathBuf> {
-    std::env::var_os("ProgramData").map(|p| PathBuf::from(p).join("WinRust").join(name))
+    std::env::var_os("ProgramData").map(|p| PathBuf::from(p).join("WinForge").join(name))
 }
 
 pub(super) fn clock_offset_of(s: &str) -> Option<i32> {
@@ -138,7 +138,7 @@ pub(super) fn clock_prefs() -> (Option<i32>, Option<bool>) {
         if at == slot {
             return v;
         }
-        SHOW_SECONDS.set(winrust_common::reg::get_dword(ADVANCED, SECONDS) == Some(1)); // Windows' settings switch it as well
+        SHOW_SECONDS.set(winforge_common::reg::get_dword(ADVANCED, SECONDS) == Some(1)); // Windows' settings switch it as well
         let read = |name: &str| clock_cfg_file(name).and_then(|p| std::fs::read_to_string(p).ok()).unwrap_or_default();
         let off = clock_offset_of(&read("clock-offset.txt"));
         let h24 = match read("clock-24h.txt").trim().to_ascii_lowercase().as_str() {

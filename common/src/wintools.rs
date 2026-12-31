@@ -48,18 +48,18 @@ impl WtTool {
     /// Shortcut `(ru, en)` names matching `WT_LINKS` and `common/src/tables.rs`.
     pub const fn ru_en(self) -> (&'static str, &'static str) {
         match self {
-            Self::Notepad => ("Блокнот WinRust", "WinRust Notepad"),
-            Self::Calc => ("Калькулятор WinRust", "WinRust Calculator"),
-            Self::Regedit => ("Редактор реестра WinRust", "WinRust Registry Editor"),
-            Self::Events => ("Просмотр событий WinRust", "WinRust Event Viewer"),
-            Self::Devices => ("Диспетчер устройств WinRust", "WinRust Device Manager"),
-            Self::Disks => ("Управление дисками WinRust", "WinRust Disk Management"),
-            Self::Player => ("Плеер WinRust", "WinRust Player"),
-            Self::Notify => ("Уведомления WinRust", "WinRust Notifications"),
+            Self::Notepad => ("Блокнот WinForge", "WinForge Notepad"),
+            Self::Calc => ("Калькулятор WinForge", "WinForge Calculator"),
+            Self::Regedit => ("Редактор реестра WinForge", "WinForge Registry Editor"),
+            Self::Events => ("Просмотр событий WinForge", "WinForge Event Viewer"),
+            Self::Devices => ("Диспетчер устройств WinForge", "WinForge Device Manager"),
+            Self::Disks => ("Управление дисками WinForge", "WinForge Disk Management"),
+            Self::Player => ("Плеер WinForge", "WinForge Player"),
+            Self::Notify => ("Уведомления WinForge", "WinForge Notifications"),
         }
     }
 
-    /// Localized app name for the current UI language (without the `"WinRust"` brand prefix/suffix).
+    /// Localized app name for the current UI language (without the `"WinForge"` brand prefix/suffix).
     pub fn label(self) -> &'static str {
         let (ru, en) = self.ru_en();
         strip_brand(crate::tables::extra(en, crate::t!(ru, en)))
@@ -102,7 +102,7 @@ impl WtTool {
 }
 
 fn strip_brand(name: &str) -> &str {
-    name.strip_prefix("WinRust ").or_else(|| name.strip_suffix(" WinRust")).unwrap_or(name)
+    name.strip_prefix("WinForge ").or_else(|| name.strip_suffix(" WinForge")).unwrap_or(name)
 }
 
 /// Bitmask of enabled apps inside `wintools`. Default is all 8 enabled.
@@ -338,7 +338,7 @@ mod tests {
 
     #[test]
     fn missing_file_defaults_to_all_and_save_round_trips() {
-        let dir = std::env::temp_dir().join(format!("winrust-wt-sel-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("winforge-wt-sel-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let path = dir.join(SELECTION_FILE);
 
@@ -358,7 +358,7 @@ mod tests {
             for tool in WtTool::ALL {
                 let label = tool.label_in(lang);
                 assert!(!label.is_empty(), "{tool:?} empty in {lang:?}");
-                assert!(!label.contains("WinRust"), "{tool:?} still has brand in {lang:?}: {label}");
+                assert!(!label.contains("WinForge"), "{tool:?} still has brand in {lang:?}: {label}");
             }
             lang = lang.next();
             if lang == Lang::En { break; }

@@ -21,8 +21,8 @@ pub(super) fn month_name(m: i32) -> &'static str {
 
 /// The calendar header: "Сентябрь 2026", "2026年9月".
 pub(super) fn month_title(y: i32, m: i32) -> String {
-    match winrust_common::lang!() {
-        winrust_common::Lang::Ja | winrust_common::Lang::Zh | winrust_common::Lang::ZhTw => format!("{y}年{m}月"),
+    match winforge_common::lang!() {
+        winforge_common::Lang::Ja | winforge_common::Lang::Zh | winforge_common::Lang::ZhTw => format!("{y}年{m}月"),
         _ => format!("{} {y}", month_name(m)),
     }
 }
@@ -107,8 +107,8 @@ pub(super) fn pick_day() -> (i32, i32, i32) {
 /// room of the word "Reminders".
 pub(super) fn day_heading(picked: (i32, i32, i32), day: Option<&crate::days::Day>) -> String {
     let month = month_title(picked.0, picked.1);
-    let date = match winrust_common::lang!() {
-        winrust_common::Lang::Ja | winrust_common::Lang::Zh | winrust_common::Lang::ZhTw => format!("{month}{}日", picked.2),
+    let date = match winforge_common::lang!() {
+        winforge_common::Lang::Ja | winforge_common::Lang::Zh | winforge_common::Lang::ZhTw => format!("{month}{}日", picked.2),
         _ => format!("{} {month}", picked.2),
     };
     let Some(day) = day else {
@@ -166,9 +166,9 @@ pub(super) fn rem_commit() {
 /// The lunar label locale: Some(false) for Simplified Chinese, Some(true) for
 /// Traditional Chinese, None when the UI language should not show lunar dates.
 pub(super) fn lunar_ui() -> Option<bool> {
-    match winrust_common::lang!() {
-        winrust_common::Lang::Zh => Some(false),
-        winrust_common::Lang::ZhTw => Some(true),
+    match winforge_common::lang!() {
+        winforge_common::Lang::Zh => Some(false),
+        winforge_common::Lang::ZhTw => Some(true),
         _ => None,
     }
 }

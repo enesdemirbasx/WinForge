@@ -1,4 +1,4 @@
-//! Script mods (`*.rhai` in %APPDATA%\WinRust\mods\): the WinRust mod language, Rhai with a friendlier syntax on top and
+//! Script mods (`*.rhai` in %APPDATA%\WinForge\mods\): the WinForge mod language, Rhai with a friendlier syntax on top and
 //! a sandboxed API.
 //!
 //! ```text
@@ -24,7 +24,7 @@ use std::{
     path::PathBuf,
     sync::{Arc, Mutex},
 };
-use winrust_common::{t, tf};
+use winforge_common::{t, tf};
 
 type Res<T> = Result<T, Box<EvalAltResult>>;
 
@@ -183,7 +183,7 @@ pub fn load(src: &str, host: Arc<dyn Host>, ctx: Ctx) -> Result<Script, String> 
 pub fn check(src: &str) -> Result<Script, String> {
     static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let seq = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let dir = std::env::temp_dir().join(format!("winrust-mod-check-{}-{seq}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("winforge-mod-check-{}-{seq}", std::process::id()));
     let r = load(src, Arc::new(NullHost), Ctx { name: "check".into(), dir: dir.clone() });
     let _ = std::fs::remove_dir_all(dir);
     r
@@ -237,7 +237,7 @@ pub const TEMPLATE: &str = r#"// name: My mod
 // permissions: clipboard
 //
 // Permissions you can add: clipboard, windows, system, keyboard, net:api.example.com
-// Docs: https://github.com/HuhDept/WinRust/blob/main/mods/README.md
+// Docs: https://github.com/enesdemirbasx/WinForge/blob/main/mods/README.md
 // Save the file and open the search card (Alt+Space): the mod reloads. print(...) goes to the mod's log.
 
 hotkey "Win+Shift+D" {
@@ -334,7 +334,7 @@ mod tests {
         }
     }
 
-    thread_local! { static DIR: Dir = Dir(std::env::temp_dir().join(format!("winrust-script-test-{}-{:?}", std::process::id(), std::thread::current().id()))); }
+    thread_local! { static DIR: Dir = Dir(std::env::temp_dir().join(format!("winforge-script-test-{}-{:?}", std::process::id(), std::thread::current().id()))); }
     struct Dir(PathBuf);
     impl Drop for Dir {
         fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.0); }
@@ -459,7 +459,7 @@ mod tests {
         assert!(Script::rows(s.call(&s.search[0], ("b".to_string(),)).unwrap()).is_empty());
         let log = h.log();
         assert!(log.contains(&"copy 2026-11-29 12:34:56".to_string()));
-        assert!(log.contains(&"say WinRust: hi 2 clip".to_string()), "{log:?}");
+        assert!(log.contains(&"say WinForge: hi 2 clip".to_string()), "{log:?}");
         assert!(log.contains(&"win 9 snap left [0, 0, 0, 0]".to_string()));
     }
 
@@ -471,7 +471,7 @@ mod tests {
         for (_, f) in &s.on {
             let _ = s.call(f, ()).unwrap();
         }
-        assert_eq!(h.log(), ["say WinRust: open", "say WinRust: closed"]);
+        assert_eq!(h.log(), ["say WinForge: open", "say WinForge: closed"]);
     }
 
     #[test]

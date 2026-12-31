@@ -3,11 +3,11 @@
 // rs-du [X:] --clean --ask       numbered list by risk, asks what to clean, waits for Enter at the end
 // rs-du [X:] --clean [--apply [--all|--safe]]   list (or delete: default = green+yellow, --all = everything, --safe = green only)
 // rs-du [X:] --restore | --purge   bring quarantined files back | empty the quarantine now
-// rs-du [X:] --purge-old   delete what has been quarantined for 30 days (run by WinRust's hourly task)
+// rs-du [X:] --purge-old   delete what has been quarantined for 30 days (run by WinForge's hourly task)
 #[macro_use]
-extern crate winrust_common;
+extern crate winforge_common;
 mod clean;
-use winrust_common::mft::*;
+use winforge_common::mft::*;
 // Reads the NTFS MFT (see mft.rs), or walks folders on ReFS and other file systems, sums sizes up the parent chain, prints the biggest folders and files. Needs admin for the MFT (raw volume handle).
 // shortcuts: on NTFS attribute lists are not followed; extension records found in the MFT are merged, but data outside the read MFT
 // range can be missed (very fragmented files may be undercounted); folder index sizes are not counted.
@@ -111,8 +111,8 @@ fn scan_args<'a>(args: impl IntoIterator<Item = &'a str>) -> Option<(Option<char
 }
 
 fn main() {
-    winrust_common::utf8_console();
-    let a: Vec<String> = winrust_common::launch::args().skip(1).collect();
+    winforge_common::utf8_console();
+    let a: Vec<String> = winforge_common::launch::args().skip(1).collect();
     let flag = |f: &str| a.iter().any(|x| x == f);
     let Some((drive, top, depth)) = scan_args(a.iter().map(String::as_str)) else {
         eprintln!("rs-du [X:] [--top N] [--depth N] [--logical] [--json] [--clean [--gui | --apply | --ask] [--all | --safe] | --restore | --purge | --purge-old]");
@@ -295,7 +295,7 @@ mod tests {
         struct Guard(PathBuf, PathBuf);
         impl Drop for Guard {
             fn drop(&mut self) {
-                let _ = std::process::Command::new(winrust_common::launch::system_program("icacls"))
+                let _ = std::process::Command::new(winforge_common::launch::system_program("icacls"))
                     .arg(&self.1).args(["/remove:d", "*S-1-1-0", "/Q"]).output();
                 let _ = fs::remove_dir_all(&self.0);
             }
@@ -312,7 +312,7 @@ mod tests {
         }
         assert!(!older(&d.join("missing"), std::time::Duration::ZERO));
         assert!(older(&locked, std::time::Duration::from_secs(3600)));
-        assert!(std::process::Command::new(winrust_common::launch::system_program("icacls"))
+        assert!(std::process::Command::new(winforge_common::launch::system_program("icacls"))
             .arg(&locked).args(["/deny", "*S-1-1-0:(RD)", "/Q"]).output().unwrap().status.success());
         assert!(locked.symlink_metadata().is_ok() && fs::read_dir(&locked).is_err());
         assert!(!older(&locked, std::time::Duration::from_secs(3600)));

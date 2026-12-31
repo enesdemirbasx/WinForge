@@ -1,6 +1,6 @@
 //! Fundo 3D atras dos icones, num processo proprio ("--fundo"): so ele usa a placa de video, e a memoria volta quando e desligado.
 //! Duas janelas dentro da area de trabalho: a cena, do tamanho do monitor, e uma invisivel sobre o painel, que recebe o mouse
-//! (o WinRust entrega cliques a janelas menores que o monitor e deixa o resto para os icones).
+//! (o WinForge entrega cliques a janelas menores que o monitor e deixa o resto para os icones).
 use crate::{app::ask_name, clip::*, design::*, gpu::*, log, media::{self, Do}, mirror::{Mirror, main_dpi}, scene::{Cover, Scene}, settings, t, volume};
 use std::{cell::RefCell, time::{Duration, Instant}};
 use windows::{Win32::{Foundation::*, Graphics::{DirectComposition::IDCompositionTarget, Gdi::*}, System::{LibraryLoader::GetModuleHandleW, StationsAndDesktops::*, Threading::*}, UI::{Input::KeyboardAndMouse::*, WindowsAndMessaging::*}}, core::*};
@@ -24,11 +24,11 @@ struct Back {
 thread_local!(static BACK: RefCell<Option<Back>> = const { RefCell::new(None) });
 
 fn child(parent: HWND, class: PCWSTR, title: PCWSTR) -> Option<HWND> { unsafe { FindWindowExW(Some(parent), None, class, title).ok() } }
-/// Pede ao WinRust para olhar de novo quais janelas estao no fundo.
+/// Pede ao WinForge para olhar de novo quais janelas estao no fundo.
 fn refresh(desktop: HWND) { unsafe { SendMessageTimeoutW(desktop, 0x052C, WPARAM(0xD), LPARAM(1), SMTO_ABORTIFHUNG, 1000, None); } }
 fn screen() -> (i32, i32) { unsafe { (GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN)) } }
 
-/// A area de trabalho do WinRust; sem ela nao ha onde abrir.
+/// A area de trabalho do WinForge; sem ela nao ha onde abrir.
 pub fn desktop() -> Option<HWND> { unsafe { FindWindowW(w!("Progman"), w!("rs-desktop")).ok() } }
 
 pub fn run(pid: u32) -> Result<()> {

@@ -1,18 +1,18 @@
 <h1 align="center">View Bar Spotify</h1>
 
-<p align="center">A now-playing widget that lives inside the <a href="https://github.com/HuhDept/WinRust">WinRust</a> taskbar.</p>
+<p align="center">A now-playing widget that lives inside the <a href="https://github.com/enesdemirbasx/WinForge">WinForge</a> taskbar.</p>
 
 <p align="center"><img src="docs/demo.gif" alt="The widget opening in the taskbar, showing the preview card, changing track, seeking, changing volume and switching styles"></p>
 
 > [!IMPORTANT]
-> This is a mod for WinRust, not a standalone app. **[WinRust](https://github.com/HuhDept/WinRust) must be installed.**
+> This is a mod for WinForge, not a standalone app. **[WinForge](https://github.com/enesdemirbasx/WinForge) must be installed.**
 
 ## Features
 
 - Appears when music starts and leaves after 30 seconds of silence (adjustable).
 - Play, pause, skip, seek, shuffle and repeat.
 - Volume control for the player only, not for the whole system.
-- Matches your WinRust style, colors and font, or uses a Glass look.
+- Matches your WinForge style, colors and font, or uses a Glass look.
 - Takes its accent color from the album art.
 - Works on up to four monitors and shrinks when the bar runs out of room.
 - Spotify comes first; browsers and other media players show up when it is not playing.
@@ -26,12 +26,12 @@
 
 ## Requirements
 
-- [WinRust](https://github.com/HuhDept/WinRust) with **topbar** and **rust-search**. The 3D backdrop also needs **rust-explorer**, which provides the WinRust desktop.
+- [WinForge](https://github.com/enesdemirbasx/WinForge) with **topbar** and **rust-search**. The 3D backdrop also needs **rust-explorer**, which provides the WinForge desktop.
 - Windows 11 x64. Windows 10 (version 2004 or later) should work but is untested.
 
 ## Install
 
-1. Install WinRust.
+1. Install WinForge.
 2. Download `View-Bar-Spotify.zip` from [Releases](https://github.com/jefimdev/view-bar-spotify/releases) and extract it. Nothing else is needed.
 3. Open PowerShell in the extracted folder and run:
 
@@ -41,7 +41,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 
 Do not run it as administrator. The program is not digitally signed, so Windows may show a warning.
 
-WinRust starts the widget every time you sign in. To open or close it yourself, press `Win+R` or use any terminal:
+WinForge starts the widget every time you sign in. To open or close it yourself, press `Win+R` or use any terminal:
 
 | Command | Result |
 |---|---|
@@ -73,7 +73,7 @@ Clone this repository and run the same `install.ps1`. Without the ready `app` fo
 | `Ctrl+Alt+S` | Show or hide the widget |
 | `Ctrl+Alt+Up` / `Ctrl+Alt+Down` | Player volume |
 
-To change a shortcut, add any of these lines to `%LOCALAPPDATA%\WinRust\spotify-widget\settings.ini` (create the file if it is not there) and restart the widget:
+To change a shortcut, add any of these lines to `%LOCALAPPDATA%\WinForge\spotify-widget\settings.ini` (create the file if it is not there) and restart the widget:
 
 ```ini
 hotkey_toggle=Ctrl+Alt+S
@@ -97,9 +97,9 @@ Right-click the widget and choose **3D backdrop**: calm, strong, still (no motio
 
 ## How it works
 
-WinRust script mods can only show a line of text on the bar. This mod is a WinRust command mod ([`view-bar-spotify.txt`](view-bar-spotify.txt)) that starts a small program written in Rust, which draws the widget over the bar with Direct2D. The 3D backdrop is drawn by the graphics card with Direct3D 11.
+WinForge script mods can only show a line of text on the bar. This mod is a WinForge command mod ([`view-bar-spotify.txt`](view-bar-spotify.txt)) that starts a small program written in Rust, which draws the widget over the bar with Direct2D. The 3D backdrop is drawn by the graphics card with Direct3D 11.
 
-Track details come from the Windows media controls, so no Spotify login is needed. To avoid covering your icons, the widget looks at the taskbar area of the screen while it is visible. The 3D backdrop is a second process inside the WinRust desktop, started only when you turn it on. For the glow it reads the player's volume meter; no sound is recorded.
+Track details come from the Windows media controls, so no Spotify login is needed. To avoid covering your icons, the widget looks at the taskbar area of the screen while it is visible. The 3D backdrop is a second process inside the WinForge desktop, started only when you turn it on. For the glow it reads the player's volume meter; no sound is recorded.
 
 The full video is shown by Windows itself, like an Alt+Tab thumbnail: nothing is recorded. To find it, the mod reads the layout of the Spotify window through Windows accessibility, and presses its miniplayer and **Switch to video** buttons the same way.
 
@@ -109,13 +109,13 @@ It saves only its own settings and a small `errors.log` with error types and no 
 
 ## Known limits
 
-- The bar must be horizontal and visible: the widget does not appear on vertical or auto-hidden bars, or over full-screen programs. On some WinRust styles, such as Oxid, it shows only the cover.
+- The bar must be horizontal and visible: the widget does not appear on vertical or auto-hidden bars, or over full-screen programs. On some WinForge styles, such as Oxid, it shows only the cover.
 - Tested on one computer: Windows 11, 1920×1080 at 100% scale, Spotify in Portuguese. Other scales, monitor layouts and languages are supported but were only simulated.
 - The full music video depends on the layout of the Spotify window, so a Spotify update can break it. The preview still works.
 - Some players, such as Apple Music and TIDAL, may not support volume by scrolling or opening from the widget.
 - On keyboards where `AltGr+S` types a character, the first shortcut is `Ctrl+Alt+Home` instead.
 
-If something goes wrong, open an issue with `%LOCALAPPDATA%\WinRust\spotify-widget\errors.log`.
+If something goes wrong, open an issue with `%LOCALAPPDATA%\WinForge\spotify-widget\errors.log`.
 
 ## Uninstall
 
@@ -127,7 +127,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -Uninstall
 
 ## Credits
 
-- **[WinRust](https://github.com/HuhDept/WinRust)** by [HuhDept](https://github.com/HuhDept) and its contributors: the taskbar and mod system this project depends on, and the source of the color palettes used to match the bar.
+- **[WinForge](https://github.com/enesdemirbasx/WinForge)** by HuhDept and its contributors: the taskbar and mod system this project depends on, and the source of the color palettes used to match the bar.
 - **View Bar Spotify** by [jefimdev](https://github.com/jefimdev).
 
-This is an independent project, not affiliated with or endorsed by WinRust or Spotify. Spotify is a trademark of Spotify AB. The tracks and artwork in the images are fictional.
+This is an independent project, not affiliated with or endorsed by WinForge or Spotify. Spotify is a trademark of Spotify AB. The tracks and artwork in the images are fictional.

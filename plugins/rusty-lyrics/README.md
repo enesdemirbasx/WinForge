@@ -30,7 +30,7 @@ It is installed with **topbar** and off at first. Press Alt+Space and run `Rusty
 | `lines` | `2`, or `1`: only the current line |
 | `offset` | in thousandths of a second. `500`: the lyrics come half a second earlier, `-500`: half a second later |
 
-The file is `%APPDATA%\WinRust\mods\settings\rusty-lyrics.ini`. The menu and the window write there what you pick, and show what the file says. A change takes effect at once, except that after `off` only `Rusty lyrics: on` or the next sign-in starts the program again.
+The file is `%APPDATA%\WinForge\mods\settings\rusty-lyrics.ini`. The menu and the window write there what you pick, and show what the file says. A change takes effect at once, except that after `off` only `Rusty lyrics: on` or the next sign-in starts the program again.
 
 ## What it sends
 

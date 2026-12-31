@@ -1,7 +1,7 @@
 //! Per-user options shared with other shell components. Only reset keys this build exposes.
 use super::*;
 
-const KEY: &str = r"HKCU\Software\WinRust\Enhancements";
+const KEY: &str = r"HKCU\Software\WinForge\Enhancements";
 
 pub(super) fn get(name: &str, default: u32) -> u32 {
     i18n::reg::get_dword(KEY, name).unwrap_or(default)

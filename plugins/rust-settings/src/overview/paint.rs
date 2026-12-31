@@ -120,7 +120,7 @@ pub(crate) unsafe fn paint(mem: HDC, a: &App, t: &Theme, cw: i32, ch: i32, scrol
                         if let Some((letter, free, total)) = snap.disk.filter(|d| d.2 > 0) {
                             let used = (1.0 - free as f32 / total as f32).clamp(0.0, 1.0);
                             let full = RECT { right: r.left + ((r.right - r.left) as f32 * used) as i32, ..r };
-                            glass::fill_rounded_on(g, full, if used > 0.92 { winrust_common::style::BAD } else { t.accent }, 0.38, rd(16));
+                            glass::fill_rounded_on(g, full, if used > 0.92 { winforge_common::style::BAD } else { t.accent }, 0.38, rd(16));
                             ink.body(12.0, &disk_text(letter, free, total), RECT { left: r.left + p(8), right: r.right - p(4), ..r }, t.fg, DT_LEFT);
                         }
                     }
@@ -133,7 +133,7 @@ pub(crate) unsafe fn paint(mem: HDC, a: &App, t: &Theme, cw: i32, ch: i32, scrol
                         let net = *part == Part::Net;
                         let (glyph, text, dot) = if net {
                             match &snap.net {
-                                Some(n) => (if n.wifi { "\u{E701}" } else { "\u{E839}" }, format!("{}: {}", if n.wifi { "Wi-Fi" } else { "Ethernet" }, n.name), Some(if n.good { winrust_common::style::GOOD } else { sidebar::warn(t) })),
+                                Some(n) => (if n.wifi { "\u{E701}" } else { "\u{E839}" }, format!("{}: {}", if n.wifi { "Wi-Fi" } else { "Ethernet" }, n.name), Some(if n.good { winforge_common::style::GOOD } else { sidebar::warn(t) })),
                                 None => ("\u{E774}", t!("Не подключено", "Not connected", ar: "غير متصل", ja: "未接続", pt: "Não conectado", zh: "未连接", cs: "Nepřipojeno", es: "No conectado", de: "Nicht verbunden", fr: "Non connecté", tr: "Bağlı değil", tw: "未連線", ko: "연결 안 됨", uk: "Не підключено", pl: "Nie połączono").into(), Some(t.off)),
                             }
                         } else {

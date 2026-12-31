@@ -103,7 +103,7 @@ pub(crate) fn over_edge(m: [i32; 4], b: [i32; 4], (x, y): (i32, i32), shown: boo
     }
 }
 
-/// A monitor with no WinRust bar and no visible Explorer taskbar: nothing reserves a strip there, so its work area must
+/// A monitor with no WinForge bar and no visible Explorer taskbar: nothing reserves a strip there, so its work area must
 /// be the whole monitor. A stale smaller area (left by a display change, a fullscreen app or another shell session) would
 /// shrink its maximized windows. `barred` and `taskbars` hold the monitor rectangles that have a bar or a taskbar.
 pub(crate) fn free_monitor(monitor: [i32; 4], barred: &[[i32; 4]], taskbars: &[[i32; 4]]) -> bool {

@@ -22,7 +22,7 @@
 //   drag-to-position / auto-arrange, items from the public desktop can't be renamed.
 #![windows_subsystem = "windows"]
 use std::{cell::RefCell, env, fs, os::windows::fs::MetadataExt, path::{Path, PathBuf}, ptr, sync::atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed}};
-use winrust_common::{t, tf, THIS_PC, is_this_pc_address};
+use winforge_common::{t, tf, THIS_PC, is_this_pc_address};
 use windows_sys::Win32::{Foundation::*, Graphics::Gdi::{ClientToScreen, GetStockObject, InvalidateRect, ScreenToClient}, System::LibraryLoader::GetModuleHandleW, UI::{Controls::*, HiDpi::GetDpiForWindow, Input::KeyboardAndMouse::{GetCapture, GetFocus, GetKeyState, IsWindowEnabled, ReleaseCapture, SetCapture, SetFocus}, Shell::*, WindowsAndMessaging::*}};
 mod everything;
 mod handlers;
@@ -104,8 +104,8 @@ mod desk;
 
 fn main() {
     runtime_guard::install();
-    if winrust_common::launch::args().nth(1).as_deref() == Some("--settings") {
-        return winrust_common::settings::open_and_wait(&winrust_common::launch::args().nth(2).unwrap_or_default());
+    if winforge_common::launch::args().nth(1).as_deref() == Some("--settings") {
+        return winforge_common::settings::open_and_wait(&winforge_common::launch::args().nth(2).unwrap_or_default());
     }
     let bin = bin_wanted();
     if let Some(t) = namespace_target().filter(|t| !bin && !is_this_pc_address(t)) {
@@ -127,7 +127,7 @@ fn main() {
         }
         return;
     }
-    let desktop = winrust_common::launch::args().nth(1).as_deref() == Some("--desktop");
+    let desktop = winforge_common::launch::args().nth(1).as_deref() == Some("--desktop");
     if !desktop && !bin && startup::forward_file_window() { return; }
     let _desktop_guard = if desktop {
         match claim_desktop_instance() {
@@ -137,7 +137,7 @@ fn main() {
     } else {
         None
     };
-    let new_window = winrust_common::launch::args().skip(1).any(|arg| arg == "--new-window");
+    let new_window = winforge_common::launch::args().skip(1).any(|arg| arg == "--new-window");
     if !bin && !new_window && !desktop && single_marker().exists() && startup::hand_over_start() { return; }
     sh::init();
     if !bin { pins::import_explorer_once(&pins::known_folders()); }
@@ -152,7 +152,7 @@ fn main() {
         let cls = w("RustExplorer");
         if desktop {
             // a Progman window of ours up before Explorer's kept a sign-in Explorer from becoming the shell (no Settings, no Win+I)
-            winrust_common::settings::wait_for_explorer(std::time::Duration::from_secs(45));
+            winforge_common::settings::wait_for_explorer(std::time::Duration::from_secs(45));
         }
         // desktop without a wallpaper file shows black, not window white
         // desktop: COLOR_BACKGROUND, the user's solid colour when there is no picture, never black (#108, #111)
@@ -176,9 +176,9 @@ fn main() {
             ptr::null_mut()
         } else {
             // where it was last closed, maximized again if it was (#71); a first start gets the default size
-            let p = winrust_common::place::centered(ui::sc(1000), ui::sc(660));
+            let p = winforge_common::place::centered(ui::sc(1000), ui::sc(660));
             let win = CreateWindowExW(0, cls.as_ptr(), ptr::null(), WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, p.x, p.y, p.w, p.h, 0 as _, 0 as _, inst, ptr::null());
-            winrust_common::rtl::apply(win as isize); winrust_common::icons::apply(win, 1);
+            winforge_common::rtl::apply(win as isize); winforge_common::icons::apply(win, 1);
             ui::show_painted(win, || match saved_place() {
                 // the same API that saved it: rcNormalPosition is in work-area coordinates, which CreateWindow does not use
                 Some((max, r)) => {
@@ -191,7 +191,7 @@ fn main() {
                 None => { ShowWindow(win, SW_SHOWNORMAL); }
             });
             // a folder opened from another app came up behind the window in front: Windows refused it the foreground (#272)
-            if IsIconic(win) == 0 && GetForegroundWindow() != win { winrust_common::fg::force(win); }
+            if IsIconic(win) == 0 && GetForegroundWindow() != win { winforge_common::fg::force(win); }
             jump_list::refresh(); win
         };
         let mut msg = std::mem::zeroed();
@@ -203,15 +203,15 @@ fn main() {
             if (msg.message == WM_KEYDOWN || msg.message == WM_SYSKEYDOWN)
                 && !browser.is_null() && GetAncestor(msg.hwnd, GA_ROOT) == browser && IsWindowEnabled(browser) != 0
             {
-                let mods = winrust_common::shortcuts::current_mods();
+                let mods = winforge_common::shortcuts::current_mods();
                 if handlers::allow_close_tab_globally(msg.hwnd == list, mods)
-                    && winrust_common::shortcuts::get(winrust_common::shortcuts::Action::ExplorerCloseTab).matches(mods, msg.wParam as u32)
+                    && winforge_common::shortcuts::get(winforge_common::shortcuts::Action::ExplorerCloseTab).matches(mods, msg.wParam as u32)
                 {
                     if msg.lParam & (1 << 30) == 0 { tab_close(browser); }
                     continue;
                 }
                 if handlers::allow_close_tab_globally(msg.hwnd == list, mods)
-                    && winrust_common::shortcuts::get(winrust_common::shortcuts::Action::ExplorerReopenTab).matches(mods, msg.wParam as u32)
+                    && winforge_common::shortcuts::get(winforge_common::shortcuts::Action::ExplorerReopenTab).matches(mods, msg.wParam as u32)
                 {
                     if msg.lParam & (1 << 30) == 0 { tab_reopen(browser); }
                     continue;
@@ -221,9 +221,9 @@ fn main() {
             if (msg.message == WM_KEYDOWN || msg.message == WM_SYSKEYDOWN)
                 && !browser.is_null() && GetAncestor(msg.hwnd, GA_ROOT) == browser
             {
-                let mods = winrust_common::shortcuts::current_mods();
+                let mods = winforge_common::shortcuts::current_mods();
                 let vk = msg.wParam as u32;
-                if winrust_common::shortcuts::get(winrust_common::shortcuts::Action::ExplorerFullscreen).matches(mods, vk)
+                if winforge_common::shortcuts::get(winforge_common::shortcuts::Action::ExplorerFullscreen).matches(mods, vk)
                     && handlers::allow_fullscreen_key(focus_is_text_input(browser), mods, vk)
                 {
                     if msg.lParam & (1 << 30) == 0 {
@@ -244,9 +244,9 @@ fn main() {
             }
             if msg.message == WM_MOUSEWHEEL && folder_wheel(&msg) { continue; }
             if msg.message == WM_KEYDOWN || msg.message == WM_SYSKEYDOWN {
-                let mods = winrust_common::shortcuts::current_mods();
-                let is_undo = winrust_common::shortcuts::get(winrust_common::shortcuts::Action::ExplorerUndo).matches(mods, msg.wParam as u32);
-                let is_redo = winrust_common::shortcuts::get(winrust_common::shortcuts::Action::ExplorerRedo).matches(mods, msg.wParam as u32);
+                let mods = winforge_common::shortcuts::current_mods();
+                let is_undo = winforge_common::shortcuts::get(winforge_common::shortcuts::Action::ExplorerUndo).matches(mods, msg.wParam as u32);
+                let is_redo = winforge_common::shortcuts::get(winforge_common::shortcuts::Action::ExplorerRedo).matches(mods, msg.wParam as u32);
                 if is_undo || is_redo {
                     let root = GetAncestor(msg.hwnd, GA_ROOT);
                     let target = if !browser.is_null() { browser } else if desk() { FindWindowW(w("Progman").as_ptr(), w("rs-desktop").as_ptr()) } else { ptr::null_mut() };
@@ -264,24 +264,24 @@ fn main() {
             if !desk() && (msg.message == WM_KEYDOWN || msg.message == WM_SYSKEYDOWN) && msg.wParam == 0x79 /* VK_F10 */
                 && msg.lParam & (1 << 30) == 0
             {
-                let mods = winrust_common::shortcuts::current_mods();
-                let shift_f10_free = !winrust_common::shortcuts::ALL.iter().any(|&a| {
-                    a.tool() == winrust_common::shortcuts::Tool::Explorer
-                        && winrust_common::shortcuts::get(a).matches(winrust_common::shortcuts::MOD_SHIFT, 0x79)
+                let mods = winforge_common::shortcuts::current_mods();
+                let shift_f10_free = !winforge_common::shortcuts::ALL.iter().any(|&a| {
+                    a.tool() == winforge_common::shortcuts::Tool::Explorer
+                        && winforge_common::shortcuts::get(a).matches(winforge_common::shortcuts::MOD_SHIFT, 0x79)
                 });
                 let root = GetAncestor(msg.hwnd, GA_ROOT);
-                if mods == winrust_common::shortcuts::MOD_SHIFT && shift_f10_free && (msg.hwnd == list || msg.hwnd == root) {
+                if mods == winforge_common::shortcuts::MOD_SHIFT && shift_f10_free && (msg.hwnd == list || msg.hwnd == root) {
                     keyboard_menu(root, list);
                     continue;
                 }
             }
             if (msg.message == WM_KEYDOWN || msg.message == WM_SYSKEYDOWN) && msg.hwnd == list {
-                let mods = winrust_common::shortcuts::current_mods();
+                let mods = winforge_common::shortcuts::current_mods();
                 if handlers::handle_list_key(GetAncestor(msg.hwnd, GA_ROOT), msg.wParam as u32, mods) {
                     continue;
                 }
                 if msg.message == WM_SYSKEYDOWN && !desk() && msg.wParam == 0x26 {
-                    use winrust_common::shortcuts::{ALL, get, Action, Tool, MOD_ALT};
+                    use winforge_common::shortcuts::{ALL, get, Action, Tool, MOD_ALT};
                     let alt_up_free = !ALL.iter().any(|&a| a.tool() == Tool::Explorer && get(a).matches(MOD_ALT, 0x26));
                     if !get(Action::ExplorerParent).is_none() && mods == MOD_ALT && alt_up_free {
                         PostMessageW(GetAncestor(msg.hwnd, GA_ROOT), WM_NAV, 4, 0);
@@ -290,7 +290,7 @@ fn main() {
                 }
             } else if msg.message == WM_SYSKEYDOWN && !desk() {
                 // Alt+Left / Right / Up / Enter / D arrive as WM_SYSKEYDOWN at the list, which never reports them: handle them here
-                use winrust_common::shortcuts::{ALL, current_mods, get, Action, Tool, MOD_ALT};
+                use winforge_common::shortcuts::{ALL, current_mods, get, Action, Tool, MOD_ALT};
                 let (vk, mods) = (msg.wParam as u32, current_mods());
                 let alt_d_free = !ALL.iter().any(|&a| a.tool() == Tool::Explorer && get(a).matches(MOD_ALT, 0x44));
                 let alt_up_free = !ALL.iter().any(|&a| a.tool() == Tool::Explorer && get(a).matches(MOD_ALT, 0x26));

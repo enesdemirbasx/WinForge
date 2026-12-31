@@ -3,7 +3,7 @@
 use super::{bitmap_info, chrome, ours, parts, sc};
 use crate::ui::{fill, pal, text, ui_face};
 use std::{cell::Cell, ptr};
-use winrust_common::style::style;
+use winforge_common::style::style;
 use windows_sys::Win32::{Foundation::*, Graphics::Gdi::*, UI::{Controls::*, WindowsAndMessaging::*}};
 
 /// Metrics shared with the taskbar flyout menu (topbar/fly/state.rs MROW, fly/draw/pages/menu.rs).
@@ -164,9 +164,9 @@ pub unsafe fn message(h: HWND, msg: u32, lp: LPARAM) -> bool {
     }
     let disabled = di.itemState & (ODS_GRAYED | ODS_DISABLED) != 0;
     let (label, shortcut) = parts(e);
-    let (f_txt, f_glyph) = (font(14, if e.default { 600 } else { 400 }, ui_face()) as HFONT, font(GLYPH_PX, 400, winrust_common::style::icon_face()) as HFONT);
+    let (f_txt, f_glyph) = (font(14, if e.default { 600 } else { 400 }, ui_face()) as HFONT, font(GLYPH_PX, 400, winforge_common::style::icon_face()) as HFONT);
     let old = SelectObject(dc, f_glyph);
-    let ink = if e.off { winrust_common::style::mix(pal().bg, pal().dim, 0.55) } else { pal().text };
+    let ink = if e.off { winforge_common::style::mix(pal().bg, pal().dim, 0.55) } else { pal().text };
     let icon = RECT { left: r.left + sc(EDGE), right: r.left + sc(EDGE + ICON_SLOT), ..r };
     let bitmap = e.icon.as_ref().map_or(e.bitmap, super::assets::Icon::bitmap);
     if !bitmap.is_null() { bitmap_icon(dc, bitmap, icon); }

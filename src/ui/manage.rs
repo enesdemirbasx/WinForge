@@ -29,7 +29,7 @@ fn daemon_exe(name: &str) -> Option<&'static str> {
 }
 
 pub(crate) fn running(i: usize) -> bool {
-    daemon_exe(PLUGINS[i].name).is_some_and(|e| !winrust_common::proc::pids(e).is_empty())
+    daemon_exe(PLUGINS[i].name).is_some_and(|e| !winforge_common::proc::pids(e).is_empty())
 }
 
 fn is_daemon_row(i: usize) -> bool { is_daemon(PLUGINS[i].name) && daemon_exe(PLUGINS[i].name).is_some() }
@@ -236,7 +236,7 @@ pub(crate) unsafe fn paint_manage(ui: &Ui, w: f32, hover: Option<usize>) {
     let left = DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS;
     ui.round(d, 4.0, PANEL, BORDER);
     ui.shape([d[0], d[1], d[2], d[1] + 3.0], 0.0, argb(ACCENT, 255));
-    ui.text(t!("Менеджер WinRust", "WinRust Manager", ar: "مدير WinRust", ja: "WinRust マネージャー", pt: "Gerenciador WinRust", zh: "WinRust 管理器", es: "Administrador de WinRust", de: "WinRust-Verwaltung", fr: "Gestionnaire WinRust", tr: "WinRust Yöneticisi", tw: "WinRust 管理員", uk: "Менеджер WinRust", pl: "Menedżer WinRust"), [d[0] + 24.0, d[1] + 20.0, d[2] - 24.0, d[1] + 46.0], 16.0, 600, TEXT, left);
+    ui.text(t!("Менеджер WinForge", "WinForge Manager", ar: "مدير WinForge", ja: "WinForge マネージャー", pt: "Gerenciador WinForge", zh: "WinForge 管理器", es: "Administrador de WinForge", de: "WinForge-Verwaltung", fr: "Gestionnaire WinForge", tr: "WinForge Yöneticisi", tw: "WinForge 管理員", uk: "Менеджер WinForge", pl: "Menedżer WinForge"), [d[0] + 24.0, d[1] + 20.0, d[2] - 24.0, d[1] + 46.0], 16.0, 600, TEXT, left);
     let (msg, ok) = MSG.lock().unwrap().clone();
     let hint = t!("Включайте и отключайте компоненты здесь; справа — что уже было сделано.", "Turn components on or off here; on the right is what has been done.", ar: "شغّل المكونات أو أوقفها من هنا؛ وعلى اليمين ما تم إنجازه.", ja: "ここでコンポーネントの有効・無効を切り替えられます。右側にこれまでの操作があります。", pt: "Ative ou desative componentes aqui; à direita está o que já foi feito.", zh: "在此开启或关闭组件；右侧是已完成的操作。", es: "Activa o desactiva componentes aquí; a la derecha está lo que ya se hizo.", de: "Komponenten hier ein- oder ausschalten; rechts steht, was bereits getan wurde.", fr: "Activez ou désactivez les composants ici ; à droite, ce qui a déjà été fait.", tr: "Bileşenleri buradan açıp kapatın; sağda şimdiye kadar yapılanlar var.", tw: "在此開啟或關閉元件；右側是已完成的作業。", uk: "Вмикайте й вимикайте компоненти тут; праворуч — що вже було зроблено.", pl: "Włączaj i wyłączaj komponenty tutaj; po prawej — co już zrobiono.");
     let (sub, fg) = if msg.is_empty() { (hint.to_string(), DIM) } else { (msg, if ok { LIT } else { rgb(255, 138, 128) }) };

@@ -2,7 +2,7 @@
 
 use super::read_opt;
 use crate::*;
-use winrust_common::style as st;
+use winforge_common::style as st;
 
 pub(super) unsafe fn paint_buttons(dc: HDC, ink: &mut Ink, b: RECT, t: &Theme, p: &dyn Fn(i32) -> i32, rd: &dyn Fn(i32) -> i32) {
     let (sl, al, sf) = (st::start_left(), st::align_left(), read_opt("topbar-start-first.txt") != 0);
@@ -34,7 +34,7 @@ pub(super) unsafe fn paint_buttons(dc: HDC, ink: &mut Ink, b: RECT, t: &Theme, p
         let target = order.iter().position(|&x| x == id).unwrap_or(0) as f32;
         let cur = fx::FX.with_borrow_mut(|f| f.preview(11 + id as usize, target, 18.0));
         let right = rx_end - ((2.0 - cur) * p(20) as f32).round() as i32;
-        (RECT { left: right - p(18), top: cy - p(9), right, bottom: cy + p(9) }, p_glyphs[id as usize], if id == 2 { winrust_common::style::BAD } else { t.fg })
+        (RECT { left: right - p(18), top: cy - p(9), right, bottom: cy + p(9) }, p_glyphs[id as usize], if id == 2 { winforge_common::style::BAD } else { t.fg })
     }).collect();
     let mut rx = rx_end - p(60);
     let sep1 = rx - p(2);

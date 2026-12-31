@@ -65,7 +65,7 @@ unsafe fn session(r: Rt, sound: Sound) -> Result<Film, String> {
         result
     });
     let mut m: MSG = zeroed();
-    while winrust_common::msg::next(&mut m) {
+    while winforge_common::msg::next(&mut m) {
         TranslateMessage(&m);
         DispatchMessageW(&m);
     }

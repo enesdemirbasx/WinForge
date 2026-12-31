@@ -56,7 +56,7 @@ pub(super) unsafe fn tip_text(h: i32) -> String {
         KEYB => t!("Сенсорная клавиатура", "Touch keyboard", ar: "لوحة مفاتيح اللمس", ja: "タッチ キーボード", pt: "Teclado virtual", zh: "触摸键盘", es: "Teclado táctil", de: "Touchtastatur", fr: "Clavier tactile", tr: "Dokunmatik klavye", tw: "觸控式鍵盤", ko: "터치 키보드", uk: "Сенсорна клавіатура", pl: "Klawiatura dotykowa").into(),
         0 => t!("Пуск", "Start", ar: "ابدأ", ja: "スタート", pt: "Iniciar", de: "Start", fr: "Démarrer", tr: "Başlat", ko: "시작", tw: "開始", zh: "开始", es: "Iniciar", uk: "Пуск", pl: "Start").into(),
         TAPP => t!("Скрытые значки", "Hidden icons", ar: "الأيقونات المخفية", ja: "隠れているアイコン", pt: "Ícones ocultos", de: "Ausgeblendete Symbole", fr: "Icônes cachées", tr: "Gizli simgeler", ko: "숨겨진 아이콘", tw: "隱藏的圖示", zh: "隐藏的图标", es: "Iconos ocultos", uk: "Приховані значки", pl: "Ukryte ikony").into(),
-        GEAR if crate::winrust_settings().is_some() => t!("Настройки WinRust", "WinRust Settings", ar: "إعدادات WinRust", ja: "WinRust の設定", pt: "Configurações do WinRust", zh: "WinRust 设置", es: "Configuración de WinRust", de: "WinRust-Einstellungen", fr: "Paramètres de WinRust", tr: "WinRust ayarları", tw: "WinRust 設定", ko: "WinRust 설정", uk: "Налаштування WinRust", pl: "Ustawienia WinRust").into(),
+        GEAR if crate::winforge_settings().is_some() => t!("Настройки WinForge", "WinForge Settings", ar: "إعدادات WinForge", ja: "WinForge の設定", pt: "Configurações do WinForge", zh: "WinForge 设置", es: "Configuración de WinForge", de: "WinForge-Einstellungen", fr: "Paramètres de WinForge", tr: "WinForge ayarları", tw: "WinForge 設定", ko: "WinForge 설정", uk: "Налаштування WinForge", pl: "Ustawienia WinForge").into(),
         GEAR => t!("Настройки панели", "Bar settings", ar: "إعدادات الشريط", ja: "バーの設定", pt: "Configurações da barra", zh: "任务栏设置", es: "Configuración de la barra", de: "Leisteneinstellungen", fr: "Paramètres de la barre", tr: "Çubuk ayarları", tw: "工作列設定", ko: "작업 표시줄 설정", uk: "Налаштування панелі", pl: "Ustawienia paska").into(),
         SHOWDESK => t!("Показать рабочий стол", "Show desktop", ar: "إظهار سطح المكتب", ja: "デスクトップを表示", pt: "Mostrar a área de trabalho", zh: "显示桌面", es: "Mostrar escritorio", de: "Desktop anzeigen", fr: "Afficher le bureau", tr: "Masaüstünü göster", tw: "顯示桌面", uk: "Показати робочий стіл", pl: "Pokaż pulpit").into(),
         CLOCK => {
@@ -191,7 +191,7 @@ pub(super) unsafe fn show_tip_at(s: String, cx: i32, buttons: bool, anchor: Opti
     thumb_drop();
     let (dc, f) = (GetDC(tw), tip_font());
     let of = SelectObject(dc, f);
-    let (tw_px, th_px) = winrust_common::dwrite::measure_text(dc, &s, sc(280), DT_NOPREFIX | DT_WORDBREAK);
+    let (tw_px, th_px) = winforge_common::dwrite::measure_text(dc, &s, sc(280), DT_NOPREFIX | DT_WORDBREAK);
     SelectObject(dc, of);
     DeleteObject(f);
     ReleaseDC(tw, dc);

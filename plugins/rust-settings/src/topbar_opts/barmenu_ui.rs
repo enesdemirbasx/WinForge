@@ -1,9 +1,9 @@
 //! Native interactive editor for the taskbar right-click menu (`%APPDATA%\topbar-barmenu.txt`),
-//! sharing `winrust_common::barmenu` directly with `topbar` (zero duplicated catalog or parser code).
+//! sharing `winforge_common::barmenu` directly with `topbar` (zero duplicated catalog or parser code).
 
 use super::appdata_dir;
 use crate::*;
-use winrust_common::{barmenu as bm, style as st};
+use winforge_common::{barmenu as bm, style as st};
 
 fn order() -> Vec<bm::Entry> {
     let txt = appdata_dir().and_then(|d| std::fs::read_to_string(d.join("topbar-barmenu.txt")).ok()).unwrap_or_default();

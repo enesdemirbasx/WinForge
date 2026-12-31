@@ -6,7 +6,7 @@ use crate::probe::{
     write_allowlist, write_hosts,
 };
 use std::io;
-use winrust_common::tf;
+use winforge_common::tf;
 
 fn normalize(s: &str) -> String {
     s.trim().trim_end_matches('.').to_lowercase()

@@ -1,6 +1,6 @@
-# WinRust Ultimate — Yükleyici Tasarımı (M0)
+# WinForge Ultimate — Yükleyici Tasarımı (M0)
 
-Tarih: 29.12.2026. Tek EXE: `plugin-launcher.exe` (build çıktısı **WinRust Ultimate Installer.exe** adıyla
+Tarih: 29.12.2026. Tek EXE: `plugin-launcher.exe` (build çıktısı **WinForge Ultimate Installer.exe** adıyla
 kopyalanır). Bileşen payload'ları `build.rs` ile exe içine gömülüdür (`payload.txt`).
 
 ## 1. Mevcut yapı (değişmeyecek çekirdek)

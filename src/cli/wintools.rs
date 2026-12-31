@@ -1,5 +1,5 @@
 //! Pure CLI argument parser for `--wintools=...` / `--wintools <list>` (tested via `[[test]] cli-wintools`).
-use winrust_common::wintools::WtSelection;
+use winforge_common::wintools::WtSelection;
 
 pub(crate) const VALID_WT_LIST: &str = "notepad, calc, regedit, events, devices, disks, player, notify, all";
 
@@ -48,7 +48,7 @@ fn parse_value(raw: &str) -> Result<WtSelection, WtArgError> {
 
 pub(crate) fn format_wintools_error(err: &WtArgError) -> String {
     match err {
-        WtArgError::MissingValue => winrust_common::tf!(
+        WtArgError::MissingValue => winforge_common::tf!(
             "укажите приложения после --wintools ({})",
             "specify apps after --wintools ({})",
             ja: "--wintools の後にアプリを指定してください ({})",
@@ -64,7 +64,7 @@ pub(crate) fn format_wintools_error(err: &WtArgError) -> String {
             uk: "вкажіть програми після --wintools ({})", pl: "podaj aplikacje po --wintools ({})",
             VALID_WT_LIST
         ),
-        WtArgError::InvalidTool(bad) => winrust_common::tf!(
+        WtArgError::InvalidTool(bad) => winforge_common::tf!(
             "неизвестное приложение wintools: {bad} (доступны: {VALID_WT_LIST})",
             "unknown wintools app: {bad} (available: {VALID_WT_LIST})",
             ja: "不明な wintools アプリ: {bad} (利用可能: {VALID_WT_LIST})",
@@ -85,7 +85,7 @@ pub(crate) fn format_wintools_error(err: &WtArgError) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use winrust_common::wintools::WtTool;
+    use winforge_common::wintools::WtTool;
 
     fn owned(words: &[&str]) -> Vec<String> {
         words.iter().map(|s| s.to_string()).collect()

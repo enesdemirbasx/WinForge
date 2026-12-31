@@ -43,7 +43,7 @@ pub(super) unsafe fn draw_stack_on_outline(dc: HDC, target_rc: RECT) {
 
 /// Draws a centered, up-to-2-line wrapped label inside a Pinned/All-grid tile with ellipsis trimming.
 pub(super) unsafe fn draw_tile_label(dc: HDC, label: &str, rc: RECT) {
-    winrust_common::dwrite::draw_text(dc, label, rc, pal().text, DT_CENTER | DT_TOP | DT_WORDBREAK | DT_END_ELLIPSIS | DT_NOPREFIX);
+    winforge_common::dwrite::draw_text(dc, label, rc, pal().text, DT_CENTER | DT_TOP | DT_WORDBREAK | DT_END_ELLIPSIS | DT_NOPREFIX);
 }
 
 /// Draws an All-apps or search row label, reserving right-hand space for `kind` only when `kind` is non-empty.
@@ -53,7 +53,7 @@ pub(super) unsafe fn draw_list_row_text(dc: HDC, rc: RECT, text_left: i32, name:
         0
     } else {
         SelectObject(dc, f_small);
-        winrust_common::dwrite::measure_text(dc, kind, 0, DT_SINGLELINE | DT_NOPREFIX).0
+        winforge_common::dwrite::measure_text(dc, kind, 0, DT_SINGLELINE | DT_NOPREFIX).0
     };
     let (name_right, badge_left) = row_text_bounds(rc.right, text_left, badge_w, right_pad, sc(8), sc(60));
     SelectObject(dc, f_txt);
@@ -140,7 +140,7 @@ pub(super) unsafe fn draw_drag_ghost(dc: HDC, d: PinDrag, pin_items: &[crate::st
     }
     let (gw, gh) = (sc(86), sc(PIN_H));
     let ghost = RECT { left: cur.x - gw / 2, top: cur.y - gh / 2, right: cur.x + gw / 2, bottom: cur.y + gh / 2 };
-    winrust_common::dwrite::flush_text_frame();
+    winforge_common::dwrite::flush_text_frame();
     fill_alpha(dc, RECT { left: ghost.left - sc(2), top: ghost.top + sc(4), right: ghost.right + sc(2), bottom: ghost.bottom + sc(8) }, 0x5500_0000, sc(12));
     surface(dc, ghost, mix(card, pal().accent, 0.14), sc(10));
     draw_pin_tile(dc, ghost, &item, apps, card, f_small, f_txt, px);

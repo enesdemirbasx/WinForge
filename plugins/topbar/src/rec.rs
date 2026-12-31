@@ -50,7 +50,7 @@ mod tests {
     /// Needs a desktop and shows something on it, so it is not part of the check:
     /// `cargo test -p topbar --bin topbar recording_ -- --ignored --test-threads 1`
     unsafe fn record_a_window(name: &str, gpu: bool, secs: f32) {
-        let path = std::env::temp_dir().join(format!("winrust-{name}.mp4"));
+        let path = std::env::temp_dir().join(format!("winforge-{name}.mp4"));
         SetThreadDpiAwarenessContext(-4isize as _);
         let (x, y, w, h) = (80, 80, 643, 361); // odd on purpose
         let hw = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, wide("STATIC").as_ptr(), null(), WS_POPUP | WS_VISIBLE, x, y, w, h, null_mut(), null_mut(), null_mut(), null());
@@ -134,7 +134,7 @@ mod tests {
             let mf = mp4::Mf::load().unwrap();
             for (w, h, on_gpu) in [(642usize, 360usize, false), (642, 360, true), (1282, 720, false), (1282, 720, true)] {
                 let px: Vec<u8> = (0..w * h).flat_map(|i| { let q = QUARTERS[i / w * 2 / h * 2 + i % w * 2 / w]; [q[0] as u8, q[1] as u8, q[2] as u8, 255] }).collect();
-                let path = std::env::temp_dir().join(format!("winrust-colours-{h}-{on_gpu}.mp4"));
+                let path = std::env::temp_dir().join(format!("winforge-colours-{h}-{on_gpu}.mp4"));
                 let gpu = on_gpu.then(|| gpu::Gpu::prepare(&mf, (0, 0, w as i32, h as i32), (w as i32, h as i32)).expect("Direct3D 11"));
                 let out = mp4::Mp4::create(&mf, &path, w as i32, h as i32, false, gpu.as_ref().map(|g| &g.manager)).unwrap();
                 for n in 0..30 {
@@ -186,7 +186,7 @@ mod tests {
     /// the sound is as long as the picture. Returns the loudest of each. Only the sound counts: a locked computer will do.
     unsafe fn listen(name: &str) -> [u16; 2] {
         [false, true].map(|computer| {
-            let path = std::env::temp_dir().join(format!("winrust-{name}-{computer}.mp4"));
+            let path = std::env::temp_dir().join(format!("winforge-{name}-{computer}.mp4"));
             TIME.store(0, Relaxed);
             let until: &'static AtomicBool = Box::leak(Box::new(AtomicBool::new(false)));
             let (file, asked) = (path.clone(), Instant::now());
@@ -232,7 +232,7 @@ mod tests {
     fn recording_leaves_a_pause_out() {
         unsafe {
             SetThreadDpiAwarenessContext(-4isize as _);
-            let path = std::env::temp_dir().join("winrust-pause.mp4");
+            let path = std::env::temp_dir().join("winforge-pause.mp4");
             let r = (80, 80, 480, 380);
             let (ring, pill) = windows(r);
             for flag in [&PAUSED, &STOP] {
@@ -281,7 +281,7 @@ mod tests {
     fn recording_the_whole_screen_keeps_up() {
         unsafe {
             SetThreadDpiAwarenessContext(-4isize as _);
-            let path = std::env::temp_dir().join("winrust-screen.mp4");
+            let path = std::env::temp_dir().join("winforge-screen.mp4");
             let (w, h) = (GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN));
             TIME.store(0, Relaxed);
             static UNTIL: AtomicBool = AtomicBool::new(false);

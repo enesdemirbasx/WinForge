@@ -116,7 +116,7 @@ pub(crate) unsafe fn bounce(key: isize, attention: bool) {
 /// with the hop it is in. With Windows' animation effects off the icon rests, bounce asked for or not.
 pub(super) unsafe fn hop(key: isize, running: bool, attention: bool) -> f32 {
     const PERIOD: f32 = 420.0;
-    if !winrust_common::motion::enabled() {
+    if !winforge_common::motion::enabled() {
         BOUNCE.with_borrow_mut(|m| {
             m.remove(&key);
         });

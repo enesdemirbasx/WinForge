@@ -39,7 +39,7 @@ pub(crate) unsafe fn apply_main_scale(s: f32) -> bool {
 pub(super) fn run() {
     unsafe {
         // `topbar --activate <app id>`: the short-lived helper of an elevated bar (see activate_app); no bar, no hooks
-        let argv: Vec<String> = winrust_common::launch::args().collect();
+        let argv: Vec<String> = winforge_common::launch::args().collect();
         if crate::agent::command_line(&argv) {
             return;
         }
@@ -47,7 +47,7 @@ pub(super) fn run() {
             let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
             std::process::exit(if activate_here(id) { 0 } else { 1 }); // the exit code tells whether the app started
         }
-        if winrust_common::launch::args().any(|a| a == "--restore") {
+        if winforge_common::launch::args().any(|a| a == "--restore") {
             init_dpi_awareness(); // monitor, bar and work-area rectangles in real pixels here too
             let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
             touchpad::give_back(); system_theme::restore(); // a killed bar left Windows' swipes or tray theme changed
@@ -56,10 +56,10 @@ pub(super) fn run() {
             announce(); // a killed bar took its tray icons with it; apps re-register with explorer
             return;
         }
-        if let Some(file) = winrust_common::launch::args().skip_while(|a| a != "--edit").nth(1) {
+        if let Some(file) = winforge_common::launch::args().skip_while(|a| a != "--edit").nth(1) {
             std::process::exit(if shot::edit(std::path::Path::new(&file)) { 0 } else { 1 }); // a picture in the editor a screenshot's notice opens
         }
-        if winrust_common::launch::args().any(|a| a == "--shot") {
+        if winforge_common::launch::args().any(|a| a == "--shot") {
             init_dpi_awareness();
             barmon::apply();
             let s = main_bar_scale();
@@ -72,13 +72,13 @@ pub(super) fn run() {
             return;
         }
         // `topbar --clip [video]`: the clipper of Win+Shift+S without a bar, until it and a recording it started are done
-        if winrust_common::launch::args().any(|a| a == "--clip") {
+        if winforge_common::launch::args().any(|a| a == "--clip") {
             SetProcessDPIAware();
-            winrust_common::style::load_private_fonts();
+            winforge_common::style::load_private_fonts();
             let (mut tok, mut inp): (usize, GdiplusStartupInput) = (0, zeroed());
             inp.GdiplusVersion = 1;
             GdiplusStartup(&mut tok, &inp, null_mut());
-            clip::run(winrust_common::launch::args().any(|a| a == "video"));
+            clip::run(winforge_common::launch::args().any(|a| a == "video"));
             while rec::running() {
                 thread::sleep(std::time::Duration::from_millis(50));
             }
@@ -88,18 +88,18 @@ pub(super) fn run() {
         // to look at a style change (`month`: the calendar the island's date opens); the process is closed by hand
         // `topbar --end-app <window handle> [dry]`: what "End process" does for that window's app, without a bar (to
         // check it on a window made for the test); with `dry` it only lists the processes in the trace file
-        if let Some(h) = winrust_common::launch::args().skip_while(|a| a != "--end-app").nth(1).and_then(|h| h.parse::<isize>().ok()) {
-            end_app(&[h as HWND], winrust_common::launch::args().any(|a| a == "dry"));
+        if let Some(h) = winforge_common::launch::args().skip_while(|a| a != "--end-app").nth(1).and_then(|h| h.parse::<isize>().ok()) {
+            end_app(&[h as HWND], winforge_common::launch::args().any(|a| a == "dry"));
             return;
         }
-        if let Some(p) = winrust_common::launch::args().skip_while(|a| a != "--preview").nth(1) {
+        if let Some(p) = winforge_common::launch::args().skip_while(|a| a != "--preview").nth(1) {
             init_dpi_awareness();
             barmon::apply();
             let s = main_bar_scale();
             SCALE.set(s);
             SCALE_BITS.store(s.to_bits(), Relaxed);
             let catalog = (p == "start").then(|| thread::Builder::new().spawn(fly::load_apps));
-            winrust_common::style::load_private_fonts();
+            winforge_common::style::load_private_fonts();
             let (mut tok, mut inp): (usize, GdiplusStartupInput) = (0, zeroed());
             inp.GdiplusVersion = 1;
             GdiplusStartup(&mut tok, &inp, null_mut());
@@ -154,7 +154,7 @@ pub(super) fn run() {
                 fly::toggle(match p.as_str() { "wifi" => fly::Kind::Wifi, "bt" => fly::Kind::Bt, "volume" => fly::Kind::Volume, _ => fly::Kind::Quick });
             }
             let mut msg: MSG = zeroed();
-            while winrust_common::msg::next(&mut msg) {
+            while winforge_common::msg::next(&mut msg) {
                 if fly::start_admin_key(&msg) { continue; }
                 TranslateMessage(&msg);
                 DispatchMessageW(&msg);
@@ -167,7 +167,7 @@ pub(super) fn run() {
             return; // already running
         }
         // our Shell_TrayWnd up before Explorer's kept a sign-in Explorer from becoming the shell (no Settings, no Win+I)
-        winrust_common::settings::wait_for_explorer(std::time::Duration::from_secs(45));
+        winforge_common::settings::wait_for_explorer(std::time::Duration::from_secs(45));
         let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
         // Without explorer nobody hides minimized windows: they sit as small caption stubs at the bottom left of the screen.
         // ARW_HIDE moves them off screen (this session only: fWinIni 0 does not touch the saved setting).
@@ -180,7 +180,7 @@ pub(super) fn run() {
         let (mut gtok, mut gin): (usize, GdiplusStartupInput) = (0, zeroed());
         gin.GdiplusVersion = 1;
         GdiplusStartup(&mut gtok, &gin, null_mut()); // anti-aliased shapes; fill() falls back to GDI if this failed
-        winrust_common::style::load_private_fonts(); // Inter for the macOS style, when it ships next to the exe
+        winforge_common::style::load_private_fonts(); // Inter for the macOS style, when it ships next to the exe
         SH_MSG.set(RegisterWindowMessageW(wide("SHELLHOOK").as_ptr()));
         init_dpi_awareness();
         barmon::apply(); // the monitor chosen for the main bar (default: the primary one)
@@ -193,7 +193,7 @@ pub(super) fn run() {
         load_pins();
         fly::init(GetModuleHandleW(null()));
         // Speed-page helpers: efficiency mode (Game profile, minimized programs), auto standby purge, packaged shell-process block guard
-        for f in [winrust_common::eco::auto_loop as fn(), || winrust_common::calm::auto_loop(winrust_common::audio::playing), winrust_common::mem::auto_loop, winrust_common::shell_block::guard_loop] { thread::spawn(f); }
+        for f in [winforge_common::eco::auto_loop as fn(), || winforge_common::calm::auto_loop(winforge_common::audio::playing), winforge_common::mem::auto_loop, winforge_common::shell_block::guard_loop] { thread::spawn(f); }
         let hi = GetModuleHandleW(null());
         let class = wide("topbar");
         let wc = WNDCLASSW { lpfnWndProc: Some(wndproc), hInstance: hi, hCursor: LoadCursorW(null_mut(), IDC_ARROW), lpszClassName: class.as_ptr(), ..zeroed() };
@@ -204,7 +204,7 @@ pub(super) fn run() {
         // The bar may run elevated while apps and explorer do not; UIPI would drop their messages to us (appbar callbacks).
         ChangeWindowMessageFilterEx(hwnd, SH_MSG.get(), MSGFLT_ALLOW, null_mut());
         for m in [CALLBACK, i18n::style::msg(), i18n::style::bar_settings_msg()] { ChangeWindowMessageFilterEx(hwnd, m, MSGFLT_ALLOW, null_mut()); }
-        register_bar_msgs(hwnd); // explorer restarted (it runs unelevated) and WinRust Settings Bar settings IPC
+        register_bar_msgs(hwnd); // explorer restarted (it runs unelevated) and WinForge Settings Bar settings IPC
         drop_target::install(hwnd); // OLE drops: a file on an app's button opens with it; WM_DROPFILES stays as well
         ChangeWindowMessageFilterEx(hwnd, WM_COPYDATA, MSGFLT_ALLOW, null_mut());
         let fc = wide("topbar_trayfly");
@@ -276,7 +276,7 @@ pub(super) fn run() {
             // GetMessageW on this thread, so swapping here never delivers a key twice.
             SetTimer(null_mut(), 0, 30_000, None);
             let mut m: MSG = zeroed();
-            while winrust_common::msg::next(&mut m) {
+            while winforge_common::msg::next(&mut m) {
                 if m.message == WM_TIMER {
                     if !REMOTE_FG.load(Relaxed) {
                         let new = SetWindowsHookExW(WH_KEYBOARD_LL, Some(kb_hook), GetModuleHandleW(null()), 0);
@@ -291,7 +291,7 @@ pub(super) fn run() {
             }
         });
         let mut m: MSG = zeroed();
-        while winrust_common::msg::next(&mut m) {
+        while winforge_common::msg::next(&mut m) {
             if fly::start_admin_key(&m) { continue; }
             TranslateMessage(&m);
             DispatchMessageW(&m);

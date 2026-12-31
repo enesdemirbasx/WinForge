@@ -6,7 +6,7 @@ use super::*;
 pub(crate) unsafe fn paint(dc: HDC, cr: RECT, fonts: [HFONT; 4]) {
     let [f_txt, f_small, f_glyph, _] = fonts;
     let h = cr.bottom;
-    winrust_common::dwrite::begin_text_frame(dc, cr.right, h); // one pass for all the labels: each on its own cost 2 ms
+    winforge_common::dwrite::begin_text_frame(dc, cr.right, h); // one pass for all the labels: each on its own cost 2 ms
     let _l = liquid::Span::new("    layout");
     let l = layout(cr.right);
     if !second::lent() {
@@ -218,11 +218,11 @@ pub(crate) unsafe fn paint(dc: HDC, cr: RECT, fonts: [HFONT; 4]) {
     }
     // the clock: the time and the date on one line
     if opt(Opt::NoClock) != 0 || second::hides().clock {
-        return winrust_common::dwrite::finish_text_frame();
+        return winforge_common::dwrite::finish_text_frame();
     }
     let cb = cell(l.clock.0, l.clock.1 - l.clock.0);
     wash(dc, cb, lit(CLOCK, hot == CLOCK || fly::is_open(fly::Kind::Cal) && !fly::month_only()), sc(8));
     SelectObject(dc, f_txt);
     text(dc, &clock_line(), cb, ink, DT_CENTER);
-    winrust_common::dwrite::finish_text_frame();
+    winforge_common::dwrite::finish_text_frame();
 }

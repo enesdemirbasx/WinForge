@@ -2,7 +2,7 @@
 //! The scrollbar of the left pane, for a pen or a mouse without a wheel (#3169). It stands between the rows, which end
 //! earlier while there is one, and the splitter at the pane's edge.
 use super::*;
-use winrust_common::scrollbar::{Bar, Press};
+use winforge_common::scrollbar::{Bar, Press};
 
 const STRIP_W: i32 = 12; // DIP
 

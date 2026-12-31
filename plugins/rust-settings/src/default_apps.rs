@@ -3,7 +3,7 @@
 //! and opens Windows Settings on the app's own page, where one click makes it the default.
 
 use super::*;
-use winrust_common::assoc::{PV_APP, PV_EXTS, PV_PROG, WT_REPLACES, WT_TYPES};
+use winforge_common::assoc::{PV_APP, PV_EXTS, PV_PROG, WT_REPLACES, WT_TYPES};
 
 /// True when `rel` is a file under Program Files, where the installer puts our tools.
 fn installed(rel: &str) -> bool {
@@ -59,9 +59,9 @@ fn status_text(installed: bool, ours: usize, total: usize) -> String {
 /// The display name of a handler; its registered name stays the same in every language.
 fn app_label(app: &str) -> String {
     match app {
-        "WinRust Notepad" => t!("Блокнот WinRust", "WinRust Notepad", ar: "مفكرة WinRust", ja: "WinRust メモ帳", pt: "WinRust Bloco de Notas", zh: "WinRust 记事本", es: "WinRust Bloc de notas", de: "WinRust Editor", fr: "WinRust Bloc-notes", tr: "WinRust Not Defteri", tw: "WinRust 記事本", ko: "WinRust 메모장", uk: "Блокнот WinRust", pl: "Notatnik WinRust").into(),
-        "WinRust Player" => t!("Плеер WinRust", "WinRust Player", ar: "مشغّل WinRust", ja: "WinRust プレーヤー", pt: "WinRust Reprodutor de Mídia", zh: "WinRust 媒体播放器", es: "WinRust Reproductor multimedia", de: "WinRust Medienwiedergabe", fr: "WinRust Lecteur multimédia", tr: "WinRust Medya Oynatıcı", tw: "WinRust 媒體播放器", ko: "WinRust 미디어 플레이어", uk: "Плеєр WinRust", pl: "Odtwarzacz WinRust").into(),
-        "WinRust Photo Viewer" => t!("Просмотр фотографий WinRust", "WinRust Photo Viewer", ar: "عارض صور WinRust", ja: "WinRust フォト ビューアー", pt: "WinRust Visualizador de Fotos", zh: "WinRust 照片查看器", es: "WinRust Visor de fotos", de: "WinRust Fotoanzeige", fr: "WinRust Visionneuse de photos", tr: "WinRust Fotoğraf Görüntüleyici", tw: "WinRust 相片檢視器", ko: "WinRust 사진 뷰어", uk: "Перегляд фотографій WinRust", pl: "Przeglądarka zdjęć WinRust").into(),
+        "WinForge Notepad" => t!("Блокнот WinForge", "WinForge Notepad", ar: "مفكرة WinForge", ja: "WinForge メモ帳", pt: "WinForge Bloco de Notas", zh: "WinForge 记事本", es: "WinForge Bloc de notas", de: "WinForge Editor", fr: "WinForge Bloc-notes", tr: "WinForge Not Defteri", tw: "WinForge 記事本", ko: "WinForge 메모장", uk: "Блокнот WinForge", pl: "Notatnik WinForge").into(),
+        "WinForge Player" => t!("Плеер WinForge", "WinForge Player", ar: "مشغّل WinForge", ja: "WinForge プレーヤー", pt: "WinForge Reprodutor de Mídia", zh: "WinForge 媒体播放器", es: "WinForge Reproductor multimedia", de: "WinForge Medienwiedergabe", fr: "WinForge Lecteur multimédia", tr: "WinForge Medya Oynatıcı", tw: "WinForge 媒體播放器", ko: "WinForge 미디어 플레이어", uk: "Плеєр WinForge", pl: "Odtwarzacz WinForge").into(),
+        "WinForge Photo Viewer" => t!("Просмотр фотографий WinForge", "WinForge Photo Viewer", ar: "عارض صور WinForge", ja: "WinForge フォト ビューアー", pt: "WinForge Visualizador de Fotos", zh: "WinForge 照片查看器", es: "WinForge Visor de fotos", de: "WinForge Fotoanzeige", fr: "WinForge Visionneuse de photos", tr: "WinForge Fotoğraf Görüntüleyici", tw: "WinForge 相片檢視器", ko: "WinForge 사진 뷰어", uk: "Перегляд фотографій WinForge", pl: "Przeglądarka zdjęć WinForge").into(),
         other => other.to_string(),
     }
 }
@@ -70,13 +70,13 @@ fn app_label(app: &str) -> String {
 /// for Explorer, and security::open_uri only lets Defender links through.
 pub(super) unsafe fn open(hwnd: HWND, app: &str) {
     use windows_sys::Win32::UI::Shell::ShellExecuteW;
-    let (op, uri) = (wide("open"), wide(&winrust_common::settings::default_apps_uri(app)));
+    let (op, uri) = (wide("open"), wide(&winforge_common::settings::default_apps_uri(app)));
     unsafe { ShellExecuteW(hwnd, op.as_ptr(), uri.as_ptr(), null(), null(), SW_SHOWNORMAL) };
 }
 
 /// Every handler goes to the group it needs: needing setup first, then not installed, then already done.
 pub(super) fn rows() -> Vec<Row> {
-    let wt = installed(r"wintools\wintools.exe"); // WinRust Notepad, WinRust Player and the redirects
+    let wt = installed(r"wintools\wintools.exe"); // WinForge Notepad, WinForge Player and the redirects
     let pv = installed(r"photoview\photoview.exe");
     let (mut todo, mut missing, mut good): (Vec<Row>, Vec<Row>, Vec<Row>) = (vec![], vec![], vec![]);
     let item = |label: String, status: String, app: Option<&'static str>, done: bool| match app {
@@ -103,10 +103,10 @@ pub(super) fn rows() -> Vec<Row> {
         add(exe.to_string(), status, wt, done, None);
     }
     let mut rows = vec![
-        Row::Header(t!("Нажмите на строку приложения WinRust, чтобы открыть её в параметрах Windows.", "Click a WinRust app row to open it in Windows Settings.", ja: "WinRust アプリの行をクリックすると Windows の設定で開きます。", pt: "Clique em uma linha de aplicativo WinRust para abri-la nas Configurações do Windows.", zh: "点击 WinRust 应用行可在 Windows 设置中打开。", es: "Haz clic en una fila de aplicación WinRust para abrirla en Configuración de Windows.", de: "Klicke auf eine Zeile einer WinRust-App, um sie in den Windows-Einstellungen zu öffnen.", fr: "Cliquez sur une application WinRust pour l’ouvrir dans les paramètres Windows.", tr: "Bir WinRust uygulama satırına tıklayarak Windows Ayarları'nda açın.", tw: "按一下 WinRust 應用程式列即可在 Windows 設定中開啟。", ko: "WinRust 앱 행을 클릭하면 Windows 설정에서 열립니다.", uk: "Натисніть на рядок програми WinRust, щоб відкрити її в параметрах Windows.", ar: "انقر صف تطبيق WinRust لفتحه في إعدادات Windows.", pl: "Kliknij wiersz aplikacji WinRust, aby otworzyć ją w Ustawieniach Windows.").into()),
+        Row::Header(t!("Нажмите на строку приложения WinForge, чтобы открыть её в параметрах Windows.", "Click a WinForge app row to open it in Windows Settings.", ja: "WinForge アプリの行をクリックすると Windows の設定で開きます。", pt: "Clique em uma linha de aplicativo WinForge para abri-la nas Configurações do Windows.", zh: "点击 WinForge 应用行可在 Windows 设置中打开。", es: "Haz clic en una fila de aplicación WinForge para abrirla en Configuración de Windows.", de: "Klicke auf eine Zeile einer WinForge-App, um sie in den Windows-Einstellungen zu öffnen.", fr: "Cliquez sur une application WinForge pour l’ouvrir dans les paramètres Windows.", tr: "Bir WinForge uygulama satırına tıklayarak Windows Ayarları'nda açın.", tw: "按一下 WinForge 應用程式列即可在 Windows 設定中開啟。", ko: "WinForge 앱 행을 클릭하면 Windows 설정에서 열립니다.", uk: "Натисніть на рядок програми WinForge, щоб відкрити її в параметрах Windows.", ar: "انقر صف تطبيق WinForge لفتحه في إعدادات Windows.", pl: "Kliknij wiersz aplikacji WinForge, aby otworzyć ją w Ustawieniach Windows.").into()),
         Row::Header(t!("В списке приложений выбирайте", "In the app list, choose", ja: "アプリの一覧で選ぶもの", pt: "Na lista de aplicativos, escolha", zh: "在应用列表中选择", es: "En la lista de aplicaciones, elige", de: "In der App-Liste auswählen", fr: "Dans la liste des applications, choisissez", tr: "Uygulama listesinde seçin", tw: "在應用程式清單中選擇", ko: "앱 목록에서 선택", uk: "У списку програм вибирайте", pl: "Na liście aplikacji wybierz").into()),
-        Row::Info(app_label("WinRust Notepad"), "wintools.exe".into()),
-        Row::Info(app_label("WinRust Player"), "wintools.exe".into()),
+        Row::Info(app_label("WinForge Notepad"), "wintools.exe".into()),
+        Row::Info(app_label("WinForge Player"), "wintools.exe".into()),
         Row::Info(app_label(PV_APP), "photoview.exe".into()),
     ];
     if !todo.is_empty() {
@@ -130,10 +130,10 @@ mod tests {
 
     #[test]
     fn choice_matches_our_progid_in_any_case() {
-        assert!(is_ours("WinRustText", Some("WinRustText")));
-        assert!(is_ours("WinRustText", Some("winrusttext")));
-        assert!(!is_ours("WinRustText", Some("AppX4ztfk9wxr86nxmzzq47px0nh0e58b8fw")));
-        assert!(!is_ours("WinRustText", None));
+        assert!(is_ours("WinForgeText", Some("WinForgeText")));
+        assert!(is_ours("WinForgeText", Some("winforgetext")));
+        assert!(!is_ours("WinForgeText", Some("AppX4ztfk9wxr86nxmzzq47px0nh0e58b8fw")));
+        assert!(!is_ours("WinForgeText", None));
     }
 
     #[test]

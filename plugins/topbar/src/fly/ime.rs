@@ -232,7 +232,7 @@ pub(super) unsafe fn paint(dc: HDC, query: &str, field: RECT) -> bool {
     let width = |n: usize| {
         if n == 0 { return 0 }
         let sub = String::from_utf16_lossy(&line[..n]);
-        winrust_common::dwrite::measure_text(dc, &sub, 0, DT_SINGLELINE | DT_NOPREFIX).0
+        winforge_common::dwrite::measure_text(dc, &sub, 0, DT_SINGLELINE | DT_NOPREFIX).0
     };
     let caret = width(cursor);
     let x = field.left.min(field.right - caret - sc(2));
@@ -240,7 +240,7 @@ pub(super) unsafe fn paint(dc: HDC, query: &str, field: RECT) -> bool {
         let saved = SaveDC(dc);
         IntersectClipRect(dc, field.left, field.top, field.right, field.bottom);
         let rc = RECT { left: x, ..field };
-        winrust_common::dwrite::draw_text_clipped(dc, &full_str, rc, field, pal().text, DT_SINGLELINE | DT_NOPREFIX | DT_VCENTER);
+        winforge_common::dwrite::draw_text_clipped(dc, &full_str, rc, field, pal().text, DT_SINGLELINE | DT_NOPREFIX | DT_VCENTER);
         if let Some((a, b)) = selected.filter(|_| preedit.is_empty()) {
             let clip = RECT {
                 left: (x + width(query[..a].encode_utf16().count())).max(field.left),
@@ -250,7 +250,7 @@ pub(super) unsafe fn paint(dc: HDC, query: &str, field: RECT) -> bool {
             if clip.left < clip.right {
                 let saved = SaveDC(dc);
                 IntersectClipRect(dc, clip.left, clip.top, clip.right, clip.bottom);
-                winrust_common::dwrite::draw_text_clipped(dc, &full_str, rc, clip, pal().accent, DT_SINGLELINE | DT_NOPREFIX | DT_VCENTER);
+                winforge_common::dwrite::draw_text_clipped(dc, &full_str, rc, clip, pal().accent, DT_SINGLELINE | DT_NOPREFIX | DT_VCENTER);
                 RestoreDC(dc, saved);
             }
         }

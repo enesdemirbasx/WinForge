@@ -204,7 +204,7 @@ fn edit_entry(from: HWND, dir: &Path, today: u32, edit: impl FnOnce(&mut [Folder
 
 pub(super) fn changed_msg() -> u32 {
     static MSG: OnceLock<u32> = OnceLock::new();
-    *MSG.get_or_init(|| unsafe { RegisterWindowMessageW(crate::w("WinRustFoldersChanged").as_ptr()) })
+    *MSG.get_or_init(|| unsafe { RegisterWindowMessageW(crate::w("WinForgeFoldersChanged").as_ptr()) })
 }
 
 /// A folder in a message to the other windows: each of them is a process of its own, so a path in memory does not reach it.

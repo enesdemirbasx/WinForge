@@ -2,7 +2,7 @@
 //! (split out of main.rs; shares its items through `super::*`).
 
 use super::*;
-use winrust_common::edits::{CTRL_BACKSPACE, delete_word};
+use winforge_common::edits::{CTRL_BACKSPACE, delete_word};
 
 /// F4 / Ctrl+L / Alt+D: the address box, its text selected.
 pub(super) fn address_focus() {

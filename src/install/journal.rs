@@ -66,7 +66,7 @@ impl Journal {
         static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         let ts = now_secs();
         let tx = crate::history::new_id(ts, SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed));
-        let path = program_files().join(r"WinRust\journal").join(format!("{plugin}.txt"));
+        let path = program_files().join(r"WinForge\journal").join(format!("{plugin}.txt"));
         match fs::metadata(&path) {
             Ok(_) => {
                 ops::entries_at(&path)?;

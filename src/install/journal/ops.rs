@@ -1,12 +1,12 @@
-//! File-backed journal operations and entry playback (also a test target, std + winrust-common only).
+//! File-backed journal operations and entry playback (also a test target, std + winforge-common only).
 use std::{fs, io::Write, path::Path};
-use winrust_common::journal::{Applied, Entry, Record, same, tx_line};
-use winrust_common::tf;
+use winforge_common::journal::{Applied, Entry, Record, same, tx_line};
+use winforge_common::tf;
 
 pub(crate) fn entries_at(file: &Path) -> Result<Vec<Record>, String> {
     let path = file.display();
     let text = fs::read_to_string(file).map_err(|e| format!("{path}: {e}"))?;
-    winrust_common::journal::parse_all(&text)
+    winforge_common::journal::parse_all(&text)
         .map_err(|line| tf!("{path}: повреждена строка журнала {line}", "{path}: invalid journal record on line {line}", ar: "{path}: سجل غير صالح في دفتر اليومية في السطر {line}", ja: "{path}: {line} 行目のジャーナル レコードが無効です", pt: "{path}: registro de diário inválido na linha {line}", zh: "{path}：第 {line} 行的日志记录无效", es: "{path}: registro del diario no válido en la línea {line}", de: "{path}: ungültiger Journaleintrag in Zeile {line}", fr: "{path} : enregistrement de journal invalide à la ligne {line}", tr: "{path}: {line} satırında geçersiz günlük kaydı", tw: "{path}：第 {line} 行的異動日誌記錄無效", uk: "{path}: пошкоджений рядок журналу {line}", pl: "{path}: nieprawidłowy wpis dziennika w wierszu {line}"))
 }
 
@@ -116,7 +116,7 @@ mod tests {
     fn temp_journal(content: &str) -> PathBuf {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         let id = NEXT.fetch_add(1, Ordering::Relaxed);
-        let path = std::env::temp_dir().join(format!("winrust-install-journal-{}-{id}.txt", std::process::id()));
+        let path = std::env::temp_dir().join(format!("winforge-install-journal-{}-{id}.txt", std::process::id()));
         fs::write(&path, content).unwrap();
         path
     }

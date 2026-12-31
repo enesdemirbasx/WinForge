@@ -6,7 +6,7 @@ use winapi::um::{
     winnt::{KEY_READ, KEY_SET_VALUE, REG_DWORD, REG_SZ},
     winreg::*,
 };
-use winrust_common::{reg, startup::{self, Scope}};
+use winforge_common::{reg, startup::{self, Scope}};
 
 mod apps;
 mod boot_log;
@@ -193,7 +193,7 @@ mod tests {
         let xml = events_xml("System", "*", 40); // more than one EvtNext batch
         assert_eq!(xml.matches("<Event ").count(), 40);
         assert!(xml.trim_end().ends_with("</Event>") && !xml.contains('\0'));
-        assert_eq!(events_xml("No-Such-Channel/winrust", "*", 5), "");
+        assert_eq!(events_xml("No-Such-Channel/winforge", "*", 5), "");
     }
 
     #[test]

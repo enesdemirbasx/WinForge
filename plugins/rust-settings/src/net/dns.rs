@@ -152,7 +152,7 @@ pub fn preset_config(preset: DnsPreset) -> Option<DnsConfig> {
 
 /// Trusted absolute path to Windows' `netsh.exe` in System32 (never bare `"netsh"` or `%SystemRoot%`).
 pub fn netsh_program() -> String {
-    winrust_common::launch::system_program("netsh.exe")
+    winforge_common::launch::system_program("netsh.exe")
 }
 
 fn plan_static(family: &str, iface: &str, primary: IpAddr, secondary: Option<IpAddr>) -> Vec<NetshStep> {

@@ -161,7 +161,7 @@ mod tests {
 
     #[test]
     fn prefs_round_trip_and_default_to_enabled() {
-        let p = std::env::temp_dir().join(format!("winrust-prefs-{}.txt", std::process::id()));
+        let p = std::env::temp_dir().join(format!("winforge-prefs-{}.txt", std::process::id()));
         let _ = fs::remove_file(&p);
         assert!(is_enabled(&p, "topbar"));
         set_enabled(&p, "TopBar", false).unwrap();

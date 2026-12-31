@@ -123,13 +123,13 @@ pub(crate) fn same_bytes(a: &Path, b: &Path) -> bool {
     }
 }
 
-/// Picks which installer exe should feed `WinRust Updater.exe`: when a newer installed `WinRust.exe`
-/// is kept on disk, keep using it so an older running installer never downgrades `WinRust Updater.exe`.
+/// Picks which installer exe should feed `WinForge Updater.exe`: when a newer installed `WinForge.exe`
+/// is kept on disk, keep using it so an older running installer never downgrades `WinForge Updater.exe`.
 pub(crate) fn updater_source<'a>(newer_installed: bool, installed_self: &'a Path, running: &'a Path) -> &'a Path {
     if newer_installed && installed_self.is_file() { installed_self } else { running }
 }
 
-/// Whether `WinRust Updater.exe` needs to be copied or swapped from `source_exe`.
+/// Whether `WinForge Updater.exe` needs to be copied or swapped from `source_exe`.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum BinarySync {
     Keep,
@@ -137,14 +137,14 @@ pub(crate) enum BinarySync {
     Swap,
 }
 
-/// Work `sync_updater_presence` needs to perform for `WinRust Updater.exe` and its Start Menu shortcut.
+/// Work `sync_updater_presence` needs to perform for `WinForge Updater.exe` and its Start Menu shortcut.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) struct UpdaterSyncPlan {
     pub(crate) binary: BinarySync,
     pub(crate) write_shortcut: bool,
 }
 
-/// Decides whether `WinRust Updater.exe` and its Start Menu shortcut need updating.
+/// Decides whether `WinForge Updater.exe` and its Start Menu shortcut need updating.
 /// Skips both the full-binary copy/swap and the PowerShell shortcut write when already in sync.
 pub(crate) fn plan_updater_sync(source_exe: &Path, upd_exe: &Path, lnk: &Path) -> UpdaterSyncPlan {
     let same_path = source_exe.canonicalize().ok().zip(upd_exe.canonicalize().ok()).is_some_and(|(a, b)| a == b);
@@ -191,7 +191,7 @@ mod tests {
         fn drop(&mut self) { let _ = fs::remove_dir_all(&self.0); }
     }
     fn dir(n: &str) -> Dir {
-        let d = std::env::temp_dir().join(format!("winrust-swap-{n}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("winforge-swap-{n}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(&d).unwrap();
         Dir(d)
@@ -267,7 +267,7 @@ mod tests {
     #[test]
     fn updater_source_keeps_newer_installed_copy_instead_of_downgrading() {
         let d = dir("source");
-        let (installed, running) = (d.join("WinRust.exe"), d.join("old-installer.exe"));
+        let (installed, running) = (d.join("WinForge.exe"), d.join("old-installer.exe"));
         fs::write(&running, b"v0.8.7").unwrap();
         // Without an installed copy on disk, fall back to the running installer even if newer_installed is true.
         assert_eq!(updater_source(true, &installed, &running), running.as_path());
@@ -301,7 +301,7 @@ mod tests {
     #[test]
     fn plan_updater_sync_skips_when_binary_and_shortcut_are_already_in_sync() {
         let d = dir("sync-noop");
-        let (src, upd, lnk) = (d.join("WinRust.exe"), d.join("WinRust Updater.exe"), d.join("WinRust Updater.lnk"));
+        let (src, upd, lnk) = (d.join("WinForge.exe"), d.join("WinForge Updater.exe"), d.join("WinForge Updater.lnk"));
         let payload = vec![0x33u8; 70_000];
         fs::write(&src, &payload).unwrap();
         fs::write(&upd, &payload).unwrap();
@@ -313,7 +313,7 @@ mod tests {
     #[test]
     fn plan_updater_sync_detects_missing_or_changed_binary_and_missing_shortcut() {
         let d = dir("sync-work");
-        let (src, upd, lnk) = (d.join("WinRust.exe"), d.join("WinRust Updater.exe"), d.join("WinRust Updater.lnk"));
+        let (src, upd, lnk) = (d.join("WinForge.exe"), d.join("WinForge Updater.exe"), d.join("WinForge Updater.lnk"));
         // Missing source: nothing to copy, only create shortcut if missing.
         assert_eq!(plan_updater_sync(&src, &upd, &lnk), UpdaterSyncPlan { binary: BinarySync::Keep, write_shortcut: true });
         fs::write(&src, b"v2").unwrap();

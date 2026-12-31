@@ -198,7 +198,7 @@ pub(crate) unsafe fn on_wheel(h: HWND, wp: WPARAM) -> bool {
         if s.last_at.is_none() { s.last_at = Some(Instant::now()); }
         s.is_active()
     });
-    if active { winrust_common::frames::next(h, SMOOTH_TIMER); }
+    if active { winforge_common::frames::next(h, SMOOTH_TIMER); }
     true
 }
 
@@ -223,7 +223,7 @@ pub(crate) unsafe fn on_timer(h: HWND) {
         SendMessageW(h, LVM_SCROLL, 0, step_px as isize);
     }
     if still_active {
-        winrust_common::frames::next(h, SMOOTH_TIMER);
+        winforge_common::frames::next(h, SMOOTH_TIMER);
     } else {
         KillTimer(h, SMOOTH_TIMER);
     }
@@ -326,7 +326,7 @@ mod tests {
 
     #[test]
     fn persistence_round_trips_in_temp_dir() {
-        let tmp = std::env::temp_dir().join(format!("winrust-smooth-test-{}", std::process::id()));
+        let tmp = std::env::temp_dir().join(format!("winforge-smooth-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&tmp);
         assert!(!load_in(&tmp), "defaults to off when missing");
         set_in(&tmp, true);

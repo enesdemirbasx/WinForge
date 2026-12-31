@@ -23,9 +23,9 @@ pub(crate) fn should_disable_thumbnails(
 }
 
 fn read_registry() -> (bool, bool) {
-    let user_pol = winrust_common::reg::get_dword(POLICY_USER, "DisableThumbnails");
-    let mach_pol = winrust_common::reg::get_dword(POLICY_MACHINE, "DisableThumbnails");
-    let icons = winrust_common::reg::get_dword(ADVANCED_KEY, "IconsOnly");
+    let user_pol = winforge_common::reg::get_dword(POLICY_USER, "DisableThumbnails");
+    let mach_pol = winforge_common::reg::get_dword(POLICY_MACHINE, "DisableThumbnails");
+    let icons = winforge_common::reg::get_dword(ADVANCED_KEY, "IconsOnly");
     let forced = user_pol == Some(1) || mach_pol == Some(1);
     (should_disable_thumbnails(icons, user_pol, mach_pol), forced)
 }
@@ -43,7 +43,7 @@ pub(crate) fn reload() -> bool {
 /// Registered broadcast message so every open rust-explorer window and `--desktop` sync immediately.
 pub(crate) fn msg() -> u32 {
     static MSG: OnceLock<u32> = OnceLock::new();
-    *MSG.get_or_init(|| unsafe { RegisterWindowMessageW(crate::w("WinRustIconsOnlyChanged").as_ptr()) })
+    *MSG.get_or_init(|| unsafe { RegisterWindowMessageW(crate::w("WinForgeIconsOnlyChanged").as_ptr()) })
 }
 
 fn broadcast() {
@@ -97,7 +97,7 @@ pub(crate) fn flip(h: HWND) {
         if ON.swap(cur, Relaxed) != cur { apply(h); }
         return;
     }
-    if !winrust_common::reg::set_dword(ADVANCED_KEY, "IconsOnly", u32::from(!cur)) { return; }
+    if !winforge_common::reg::set_dword(ADVANCED_KEY, "IconsOnly", u32::from(!cur)) { return; }
     if reload() { apply(h); }
     broadcast();
 }

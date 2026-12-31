@@ -29,7 +29,7 @@ impl ReleaseTransport for FakeTransport {
 }
 
 fn temp_root(tag: &str) -> PathBuf {
-    let d = std::env::temp_dir().join(format!("winrust-engine-{tag}-{}", std::process::id()));
+    let d = std::env::temp_dir().join(format!("winforge-engine-{tag}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&d);
     fs::create_dir_all(&d).unwrap();
     d
@@ -37,7 +37,7 @@ fn temp_root(tag: &str) -> PathBuf {
 
 fn build_release(base: &str, version: &str, assets: &[(&str, &[u8])]) -> (FakeTransport, String) {
     let key = SigningKey::from_bytes(&[11; 32]);
-    let mut manifest_text = format!("winrust-manifest 1\nversion {version}\n");
+    let mut manifest_text = format!("winforge-manifest 1\nversion {version}\n");
     let mut files = HashMap::new();
     for &(name, body) in assets {
         manifest_text.push_str(&format!("{} {name}\n", sha256_hex(body)));
@@ -91,7 +91,7 @@ fn swaps_outdated_exe_installs_companion_and_records_version() {
 #[test]
 fn the_installed_copy_is_replaced_while_it_runs() {
     let root = temp_root("running");
-    let (new, dst) = (root.join("new.exe"), root.join("WinRust.exe"));
+    let (new, dst) = (root.join("new.exe"), root.join("WinForge.exe"));
     let old_bytes = fs::read(r"C:\Windows\System32\ping.exe").unwrap();
     let new_bytes = [&old_bytes[..], b"new"].concat();
     fs::write(&dst, &old_bytes).unwrap();
@@ -108,7 +108,7 @@ fn the_installed_copy_is_replaced_while_it_runs() {
     assert!(copied.is_err(), "Windows does not let a plain copy overwrite a running exe");
     assert_eq!((placed, again), (Ok(()), Ok(())));
     assert!(fs::read(&dst).unwrap() == new_bytes);
-    assert!(fs::read(root.join("WinRust.exe.old")).unwrap() == old_bytes);
+    assert!(fs::read(root.join("WinForge.exe.old")).unwrap() == old_bytes);
     assert_eq!(fs::read_dir(&root).unwrap().count(), 3, "the second call leaves no further copy behind");
     let _ = fs::remove_dir_all(&root);
 }
@@ -116,7 +116,7 @@ fn the_installed_copy_is_replaced_while_it_runs() {
 #[test]
 fn a_missing_installed_copy_is_put_in_place() {
     let root = temp_root("first");
-    let (new, dst) = (root.join("new.exe"), root.join("WinRust.exe"));
+    let (new, dst) = (root.join("new.exe"), root.join("WinForge.exe"));
     fs::write(&new, b"new").unwrap();
     place_own(&new, &dst, &copy_place).unwrap();
     assert_eq!(fs::read(&dst).unwrap(), b"new");
@@ -184,10 +184,10 @@ fn unreadable_target_returns_error_and_does_not_advance_version_marker() {
 
 #[test]
 fn combine_outcomes_preserves_stage1_message_and_surfaces_stage2_errors() {
-    assert_eq!(combine_outcomes(Ok("v0.8.8: updated WinRust.exe".into()), Ok(String::new())), Ok("v0.8.8: updated WinRust.exe".into()));
-    assert_eq!(combine_outcomes(Ok("v0.8.8: updated WinRust.exe".into()), Ok("v0.8.8: updated topbar.exe".into())), Ok("v0.8.8: updated WinRust.exe; v0.8.8: updated topbar.exe".into()));
+    assert_eq!(combine_outcomes(Ok("v0.8.8: updated WinForge.exe".into()), Ok(String::new())), Ok("v0.8.8: updated WinForge.exe".into()));
+    assert_eq!(combine_outcomes(Ok("v0.8.8: updated WinForge.exe".into()), Ok("v0.8.8: updated topbar.exe".into())), Ok("v0.8.8: updated WinForge.exe; v0.8.8: updated topbar.exe".into()));
     assert_eq!(combine_outcomes(Ok(String::new()), Ok("v0.8.8: updated topbar.exe".into())), Ok("v0.8.8: updated topbar.exe".into()));
-    assert_eq!(combine_outcomes(Ok("v0.8.8: updated WinRust.exe".into()), Err("topbar.exe: busy".into())), Err("v0.8.8: updated WinRust.exe; topbar.exe: busy".into()));
+    assert_eq!(combine_outcomes(Ok("v0.8.8: updated WinForge.exe".into()), Err("topbar.exe: busy".into())), Err("v0.8.8: updated WinForge.exe; topbar.exe: busy".into()));
     assert_eq!(combine_outcomes(Err("curl failed".into()), Ok(String::new())), Err("curl failed".into()));
 }
 

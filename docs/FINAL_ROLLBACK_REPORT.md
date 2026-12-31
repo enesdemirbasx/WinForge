@@ -1,11 +1,11 @@
-# WinRust Ultimate — Son Geri Alma Raporu (M21 / FINAL_ROLLBACK_REPORT)
+# WinForge Ultimate — Son Geri Alma Raporu (M21 / FINAL_ROLLBACK_REPORT)
 
 Kaynak: `docs/M16_M17_AUDIT.md`, `src/install/journal.rs`, `src/tx.rs`, `src/install/mod.rs`, `src/history.rs`,
 `plugins/debloat/src/ours.rs`. Tarih: 30.12.2026. Kod okuması + birim test; canlı VM geri alma testi yapılmadı.
 
 ## 1. Mimari
 
-- **Merkezî günlük**: `winrust-common::journal` (`Journal::open`, `set_reg`, `set_svc`) — her kayıt eski değeri,
+- **Merkezî günlük**: `winforge-common::journal` (`Journal::open`, `set_reg`, `set_svc`) — her kayıt eski değeri,
   yazılanı (`applied|...`), türü ve opsiyonel `tx|<id>` satırını saklar.
 - **Transaction ID**: `history::new_id` (`<unix>-<sn>`) — hem `history.txt` (`%ProgramData%\plugin-launcher\history.txt`,
   50 kayıt) hem journal `tx` alanı; eklenti işlemleri aynı kimlik altında izlenir.

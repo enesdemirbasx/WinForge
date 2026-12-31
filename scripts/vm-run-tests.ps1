@@ -1,4 +1,4 @@
-﻿# WinRust M19 - VM'de tek komutla kurulum + otomatik testler + rapor toplama.
+﻿# WinForge M19 - VM'de tek komutla kurulum + otomatik testler + rapor toplama.
 #   Yonetici PowerShell'de:  powershell -ExecutionPolicy Bypass -File .\vm-run-tests.ps1
 # Kurucu exe'yi bulur (ya da -Installer ile verilir), kurar, dogrular, kaldirir, geri alir, kurtarmayi
 # dener ve her adimda vm-collect.ps1 ile rapor uretir. Raporlar -OutDir klasorune yazilir.
@@ -8,7 +8,7 @@
 #requires -Version 5.1
 param(
     [string]$Installer = '',
-    [string]$OutDir = 'C:\Users\Public\Desktop\winrust-reports',
+    [string]$OutDir = 'C:\Users\Public\Desktop\winforge-reports',
     [string]$Lang = 'tr',
     [int]$TrialMinutes = 1,
     [switch]$SkipShaCheck
@@ -36,16 +36,16 @@ $steps = Join-Path $OutDir 'steps.log'
 
 if (-not $Installer) {
     $candidates = @(
-        (Join-Path $PSScriptRoot 'WinRust Ultimate Installer.exe'),
-        'C:\Users\Public\Desktop\WinRust Ultimate Installer.exe',
-        (Join-Path $env:USERPROFILE 'Desktop\WinRust Ultimate Installer.exe'),
-        (Join-Path $env:USERPROFILE 'Downloads\WinRust Ultimate Installer.exe')
+        (Join-Path $PSScriptRoot 'WinForge Ultimate Installer.exe'),
+        'C:\Users\Public\Desktop\WinForge Ultimate Installer.exe',
+        (Join-Path $env:USERPROFILE 'Desktop\WinForge Ultimate Installer.exe'),
+        (Join-Path $env:USERPROFILE 'Downloads\WinForge Ultimate Installer.exe')
     )
     $Installer = $candidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
 }
 if (-not $Installer -or -not (Test-Path -LiteralPath $Installer -PathType Leaf)) {
-    Say 'HATA: WinRust Ultimate Installer.exe bulunamadi.' 'Red'
-    Say 'Dosyayi masaustune koyun ya da: -Installer "C:\yol\WinRust Ultimate Installer.exe"' 'Yellow'
+    Say 'HATA: WinForge Ultimate Installer.exe bulunamadi.' 'Red'
+    Say 'Dosyayi masaustune koyun ya da: -Installer "C:\yol\WinForge Ultimate Installer.exe"' 'Yellow'
     exit 1
 }
 $Installer = (Get-Item -LiteralPath $Installer).FullName
@@ -99,14 +99,14 @@ function Get-Report([string]$Label) {
 }
 
 function Copy-Evidence([string]$Suffix) {
-    foreach ($p in @('C:\ProgramData\plugin-launcher\install.log', 'C:\Program Files\WinRust\install.log')) {
+    foreach ($p in @('C:\ProgramData\plugin-launcher\install.log', 'C:\Program Files\WinForge\install.log')) {
         if (Test-Path -LiteralPath $p -PathType Leaf) {
             try { Copy-Item -LiteralPath $p -Destination (Join-Path $OutDir ("install-log-$Suffix.txt")) -Force -ErrorAction Stop; Say "kopyalandi: $p -> install-log-$Suffix.txt" }
             catch { Say "kopyalanamadi: $p : $($_.Exception.Message)" 'Yellow' }
         }
     }
-    if (Test-Path -LiteralPath 'C:\Program Files\WinRust\journal') {
-        try { Copy-Item -LiteralPath 'C:\Program Files\WinRust\journal' -Destination (Join-Path $OutDir 'journal') -Recurse -Force -ErrorAction Stop; Say 'kopyalandi: journal klasoru' }
+    if (Test-Path -LiteralPath 'C:\Program Files\WinForge\journal') {
+        try { Copy-Item -LiteralPath 'C:\Program Files\WinForge\journal' -Destination (Join-Path $OutDir 'journal') -Recurse -Force -ErrorAction Stop; Say 'kopyalandi: journal klasoru' }
         catch { Say "journal kopyalanamadi: $($_.Exception.Message)" 'Yellow' }
     }
 }
@@ -115,9 +115,9 @@ $pluginNames = @('debloat', 'purge', 'wintools', 'rust-shortcuts', 'rust-explore
 $failed = @()
 $verdict = @{}
 
-Say "==== WinRust M19 otomatik test ====" 'Green'
+Say "==== WinForge M19 otomatik test ====" 'Green'
 Say "Rapor klasoru: $OutDir" 'Green'
-Log "WinRust M19 otomatik test, kurucu=$Installer, sha256=$sha, dil=$Lang, trial=$TrialMinutes dk"
+Log "WinForge M19 otomatik test, kurucu=$Installer, sha256=$sha, dil=$Lang, trial=$TrialMinutes dk"
 
 try {
     # 1) Onceki durum
@@ -211,7 +211,7 @@ try {
 } finally {
     # 9) Ozet
     $summary = @()
-    $summary += 'WinRust M19 otomatik test ozeti'
+    $summary += 'WinForge M19 otomatik test ozeti'
     $summary += "zaman=$((Get-Date).ToString('yyyy-MM-dd HH:mm:ss'))"
     $summary += "kurucu=$Installer"
     $summary += "sha256=$sha"

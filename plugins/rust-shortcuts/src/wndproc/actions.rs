@@ -7,7 +7,7 @@ use windows_sys::Win32::{
     Graphics::Gdi::{ClientToScreen, InvalidateRect},
     UI::{Input::KeyboardAndMouse::VK_ESCAPE, WindowsAndMessaging::*},
 };
-use winrust_common::shortcuts::{self as sc, Action, Shortcut, Tool, TOOLS};
+use winforge_common::shortcuts::{self as sc, Action, Shortcut, Tool, TOOLS};
 
 pub(super) const TIMER_SEARCH_ANIM: usize = 1;
 pub(super) const TIMER_SEARCH_CARET: usize = 2;
@@ -111,7 +111,7 @@ pub(super) unsafe fn show_row_menu(hwnd: HWND, act: Action, x: i32, y: i32) {
     AppendMenuW(m, on(now != act.default()), 3, wide(t!("Сбросить по умолчанию", "Reset to default", ar: "إعادة التعيين إلى الافتراضي", ja: "既定に戻す", pt: "Restaurar padrão", zh: "恢复默认", es: "Restablecer predeterminado", tw: "重設為預設值", uk: "Скинути до типових", fr: "Rétablir le raccourci par défaut", de: "Auf Standard zurücksetzen", tr: "Varsayılana sıfırla", pl: "Przywróć domyślny")).as_ptr());
     let mut pt = POINT { x, y };
     ClientToScreen(hwnd, &mut pt);
-    winrust_common::style::menus();
+    winforge_common::style::menus();
     let cmd = TrackPopupMenu(m, TPM_RETURNCMD | TPM_RIGHTBUTTON, pt.x, pt.y, 0, hwnd, null());
     DestroyMenu(m);
     match cmd {

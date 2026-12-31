@@ -10,7 +10,7 @@ use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::*;
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 use windows_sys::w;
-use winrust_common::{fg, msg, style};
+use winforge_common::{fg, msg, style};
 
 // logical pixels
 const EDGE: i32 = 5; // around the rows

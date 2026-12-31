@@ -2,7 +2,7 @@
 
 use super::{ClockFormat, appdata_dir, clock_format, island_rest, read_opt};
 use crate::*;
-use winrust_common::style as st;
+use winforge_common::style as st;
 
 pub(super) fn has_battery() -> bool {
     use windows_sys::Win32::System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS};
@@ -98,7 +98,7 @@ unsafe extern "system" {
 
 fn sys_24h() -> bool {
     let Some(pd) = std::env::var_os("ProgramData") else { return false };
-    let rd = |n| std::fs::read_to_string(std::path::Path::new(&pd).join("WinRust").join(n)).unwrap_or_default();
+    let rd = |n| std::fs::read_to_string(std::path::Path::new(&pd).join("WinForge").join(n)).unwrap_or_default();
     match rd("clock-24h.txt").trim().to_ascii_lowercase().as_str() {
         "0" | "false" | "no" | "off" => false,
         "" => rd("clock-offset.txt").trim().trim_start_matches("UTC").trim_start_matches("GMT").trim().parse::<i32>().is_ok_and(|n| (-12..=14).contains(&n)),
@@ -147,7 +147,7 @@ pub(crate) unsafe fn paint(dc: HDC, ink: &mut Ink, r: RECT, kind: u8, t: &Theme,
 unsafe fn paint_clock(dc: HDC, ink: &mut Ink, b: RECT, t: &Theme, p: &dyn Fn(i32) -> i32, rd: &dyn Fn(i32) -> i32) {
     let hidden = read_opt("topbar-no-clock.txt") != 0;
     let f = clock_format();
-    let show_sec = if f.hour == 0 { winrust_common::reg::get_dword(r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowSecondsInSystemClock") == Some(1) } else { f.seconds };
+    let show_sec = if f.hour == 0 { winforge_common::reg::get_dword(r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowSecondsInSystemClock") == Some(1) } else { f.seconds };
     let (now, sys_t, sys_d) = local_clock(show_sec);
     let (top_s, bot_s) = format_clock(f, now.wYear, now.wMonth, now.wDay, now.wHour, now.wMinute, now.wSecond, (&sys_t, &sys_d));
     let pw = if hidden { p(190) } else if f.inline { p(290) } else { p(190) }.min((b.right - b.left) - p(40));
@@ -205,7 +205,7 @@ unsafe fn paint_island(dc: HDC, ink: &mut Ink, b: RECT, t: &Theme, p: &dyn Fn(i3
             }
             if on {
                 let dot = RECT { left: pill.left + p(10), top: top + ph / 2 - p(3), right: pill.left + p(16), bottom: top + ph / 2 + p(3) };
-                glass::fill_rounded_on(g, dot, winrust_common::style::GOOD, 1.0, rd(6));
+                glass::fill_rounded_on(g, dot, winforge_common::style::GOOD, 1.0, rd(6));
                 if rest == 0 {
                     let line = RECT { left: cx - p(18), top: top + ph / 2 - p(1), right: cx + p(18), bottom: top + ph / 2 + p(2) };
                     glass::fill_rounded_on(g, line, rgb(255, 255, 255), 0.78, rd(3));
@@ -265,7 +265,7 @@ unsafe fn paint_bar(dc: HDC, ink: &mut Ink, b: RECT, t: &Theme, p: &dyn Fn(i32) 
                         glass::fill_rounded_on(g, RECT { left: mx, top: bar.bottom - p(5), right: mx + mw, bottom: bar.bottom - p(5) + mh }, t.accent, 1.0, rd(4));
                     }
                 } else if i == 1 && attn != 2 {
-                    let ac = if attn == 1 { winrust_common::style::WARN } else { rgb(255, 168, 40) };
+                    let ac = if attn == 1 { winforge_common::style::WARN } else { rgb(255, 168, 40) };
                     glass::fill_rounded_on(g, RECT { left: x + p(2), top: bar.bottom - p(6), right: x + ic - p(2), bottom: bar.bottom - p(3) }, ac, 0.95, rd(3));
                 }
             }

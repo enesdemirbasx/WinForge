@@ -100,7 +100,7 @@ pub(super) unsafe fn explorer_gone(bar: HWND) {
     NOTIFY.set(null_mut());
     HOST_RECT.set(None);
     NOTIFY_RECT.set(None);
-    if !winrust_common::settings::explorer_comes() {
+    if !winforge_common::settings::explorer_comes() {
         create_host();
         announce();
         return;
@@ -117,7 +117,7 @@ pub(super) unsafe fn host_back(bar: HWND) {
         return;
     }
     let (due, was) = HOST_WAIT.get();
-    let ready = winrust_common::settings::explorer_ready();
+    let ready = winforge_common::settings::explorer_ready();
     HOST_WAIT.set((due, ready));
     if !(ready && was) && now_ms() < due {
         return;

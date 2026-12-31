@@ -2,7 +2,7 @@
 use crate::boost;
 use std::sync::Mutex;
 use std::time::Duration;
-use winrust_common::perf::{
+use winforge_common::perf::{
     compare::{self, Change},
     measure,
     metric::Snapshot,

@@ -42,7 +42,7 @@ pub(super) unsafe fn windows(r: Rt) -> (HWND, HWND) {
     let px = |v: i32| v * dpi / 96;
 
     let hi = GetModuleHandleW(null());
-    let (ring_cls, pill_cls) = (wide("WinRustRecFrame"), wide("WinRustRec"));
+    let (ring_cls, pill_cls) = (wide("WinForgeRecFrame"), wide("WinForgeRec"));
     let mut wc: WNDCLASSW = zeroed();
     wc.hInstance = hi;
     wc.lpfnWndProc = Some(DefWindowProcW);
@@ -139,7 +139,7 @@ unsafe fn draw_pill(dc: HDC, c: RECT, pill: Pill, time: i64, paused: bool, savin
         for (part, b) in [(Part::Pause, pill.pause), (Part::Stop, pill.stop)] {
             mac::fill_round(dc, b.left as f32, b.top as f32, (b.right - b.left) as f32, (b.bottom - b.top) as f32, rad as f32, if pill.hot == part { p.active } else { p.hover }, 1.0);
         }
-        let icons = CreateFontW(-px(12), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, wide(winrust_common::style::icon_face()).as_ptr());
+        let icons = CreateFontW(-px(12), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, wide(winforge_common::style::icon_face()).as_ptr());
         SelectObject(dc, icons);
         let mut tr = pill.pause;
         DrawTextW(dc, wide(if paused { "\u{E768}" } else { "\u{E769}" }).as_ptr(), -1, &mut tr, one | DT_CENTER);

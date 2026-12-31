@@ -4,7 +4,7 @@ use crate::bar::Area;
 use crate::draw::{Canvas, Font, Mask};
 use crate::options::{self, Opt};
 use crate::settings::Settings;
-use winrust_common::style;
+use winforge_common::style;
 
 // logical pixels
 pub const WIDE: i32 = 460;
@@ -133,7 +133,7 @@ mod tests {
     use crate::settings::tests::FIRST;
 
     #[test]
-    #[ignore = "writes pictures to look at into %SHOTS%, in the style of %WINRUST_STYLE%"]
+    #[ignore = "writes pictures to look at into %SHOTS%, in the style of %WINFORGE_STYLE%"]
     fn how_it_looks() {
         let dir = std::path::PathBuf::from(std::env::var_os("SHOTS").unwrap());
         let set = Settings { show: true, ..FIRST };

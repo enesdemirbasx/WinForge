@@ -1,10 +1,10 @@
 //! A `widget` block's result as its line in widgets.txt: a text as before, or a drawing the bar paints,
 //! `#{ draw: [ #{ graph: [..] }, "34%", #{ meter: 47 }, #{ ring: 60 }, #{ battery: 72, charging: true }, #{ icon: "cloud" } ] }`
-//! (the parts: `winrust_common::mods::parts`).
+//! (the parts: `winforge_common::mods::parts`).
 
 use super::Script;
 use rhai::{Array, Dynamic, Map};
-use winrust_common::mods::{MAX_WIDGET_CHARS, parts::{Icon, Part, encode}};
+use winforge_common::mods::{MAX_WIDGET_CHARS, parts::{Icon, Part, encode}};
 
 fn num(d: &Dynamic) -> Option<f64> {
     d.as_float().ok().or_else(|| d.as_int().ok().map(|i| i as f64))
@@ -47,7 +47,7 @@ pub fn widget_line(v: Dynamic) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use winrust_common::mods::parts::decode;
+    use winforge_common::mods::parts::decode;
 
     fn eval(src: &str) -> Dynamic {
         rhai::Engine::new().eval::<Dynamic>(src).unwrap()

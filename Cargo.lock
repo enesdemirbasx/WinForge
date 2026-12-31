@@ -806,7 +806,7 @@ name = "debloat"
 version = "0.1.0"
 dependencies = [
  "embed-resource",
- "winrust-common",
+ "winforge-common",
 ]
 
 [[package]]
@@ -2071,7 +2071,7 @@ dependencies = [
  "image",
  "rust-glass",
  "windows-sys 0.61.2",
- "winrust-common",
+ "winforge-common",
 ]
 
 [[package]]
@@ -2159,7 +2159,7 @@ dependencies = [
  "embed-resource",
  "windows 0.62.2",
  "windows-sys 0.61.2",
- "winrust-common",
+ "winforge-common",
 ]
 
 [[package]]
@@ -2226,7 +2226,7 @@ dependencies = [
  "sha2 0.10.9",
  "windows 0.62.2",
  "windows-sys 0.61.2",
- "winrust-common",
+ "winforge-common",
 ]
 
 [[package]]
@@ -2319,7 +2319,7 @@ version = "0.1.0"
 dependencies = [
  "embed-resource",
  "windows-sys 0.61.2",
- "winrust-common",
+ "winforge-common",
 ]
 
 [[package]]
@@ -2458,7 +2458,7 @@ version = "0.1.0"
 dependencies = [
  "embed-resource",
  "windows-sys 0.61.2",
- "winrust-common",
+ "winforge-common",
 ]
 
 [[package]]
@@ -2476,7 +2476,7 @@ version = "0.1.0"
 dependencies = [
  "embed-resource",
  "windows-sys 0.61.2",
- "winrust-common",
+ "winforge-common",
 ]
 
 [[package]]
@@ -2485,7 +2485,7 @@ version = "0.1.0"
 dependencies = [
  "embed-resource",
  "windows-sys 0.61.2",
- "winrust-common",
+ "winforge-common",
 ]
 
 [[package]]
@@ -2495,7 +2495,7 @@ dependencies = [
  "windows 0.62.2",
  "windows-core 0.62.2",
  "windows-sys 0.61.2",
- "winrust-common",
+ "winforge-common",
 ]
 
 [[package]]
@@ -2507,8 +2507,8 @@ dependencies = [
  "sysinfo",
  "winapi",
  "windows-sys 0.61.2",
- "winrust-common",
- "winrust-picker",
+ "winforge-common",
+ "winforge-picker",
 ]
 
 [[package]]
@@ -2520,8 +2520,8 @@ dependencies = [
  "windows 0.62.2",
  "windows-core 0.62.2",
  "windows-sys 0.61.2",
- "winrust-common",
- "winrust-picker",
+ "winforge-common",
+ "winforge-picker",
  "zip",
 ]
 
@@ -2549,8 +2549,8 @@ dependencies = [
  "embed-resource",
  "windows 0.62.2",
  "windows-sys 0.61.2",
- "winrust-common",
- "winrust-picker",
+ "winforge-common",
+ "winforge-picker",
 ]
 
 [[package]]
@@ -2559,7 +2559,7 @@ version = "0.1.0"
 dependencies = [
  "embed-resource",
  "windows-sys 0.61.2",
- "winrust-common",
+ "winforge-common",
 ]
 
 [[package]]
@@ -2628,7 +2628,7 @@ dependencies = [
  "embed-resource",
  "windows 0.62.2",
  "windows-sys 0.61.2",
- "winrust-common",
+ "winforge-common",
 ]
 
 [[package]]
@@ -3166,7 +3166,7 @@ dependencies = [
  "windows 0.62.2",
  "windows-core 0.62.2",
  "windows-sys 0.61.2",
- "winrust-common",
+ "winforge-common",
 ]
 
 [[package]]
@@ -4030,6 +4030,35 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
 
 [[package]]
+name = "winforge-common"
+version = "0.1.0"
+dependencies = [
+ "miniz_oxide 0.9.1",
+ "quick-xml",
+ "sha2 0.10.9",
+ "windows 0.62.2",
+ "windows-core 0.62.2",
+ "windows-sys 0.61.2",
+ "zip",
+]
+
+[[package]]
+name = "winforge-picker"
+version = "0.1.0"
+dependencies = [
+ "windows-sys 0.61.2",
+ "winforge-common",
+]
+
+[[package]]
+name = "winforge-sign"
+version = "0.1.0"
+dependencies = [
+ "ed25519-dalek",
+ "getrandom 0.2.17",
+]
+
+[[package]]
 name = "winit"
 version = "0.30.13"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4101,43 +4130,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "winrust-common"
-version = "0.1.0"
-dependencies = [
- "miniz_oxide 0.9.1",
- "quick-xml",
- "sha2 0.10.9",
- "windows 0.62.2",
- "windows-core 0.62.2",
- "windows-sys 0.61.2",
- "zip",
-]
-
-[[package]]
-name = "winrust-picker"
-version = "0.1.0"
-dependencies = [
- "windows-sys 0.61.2",
- "winrust-common",
-]
-
-[[package]]
-name = "winrust-sign"
-version = "0.1.0"
-dependencies = [
- "ed25519-dalek",
- "getrandom 0.2.17",
-]
-
-[[package]]
 name = "wintools"
 version = "0.1.0"
 dependencies = [
  "embed-resource",
  "windows 0.62.2",
  "windows-sys 0.61.2",
- "winrust-common",
- "winrust-picker",
+ "winforge-common",
+ "winforge-picker",
 ]
 
 [[package]]
@@ -4146,7 +4146,7 @@ version = "0.1.0"
 dependencies = [
  "embed-resource",
  "windows-sys 0.61.2",
- "winrust-common",
+ "winforge-common",
 ]
 
 [[package]]

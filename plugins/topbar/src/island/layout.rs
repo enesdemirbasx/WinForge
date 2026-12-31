@@ -71,7 +71,7 @@ pub(super) fn now() -> u64 {
 /// Asked at most twice a second (it is not free, and every animation frame wants it).
 unsafe fn fullscreen_app() -> bool {
     // the bar's own look at the window in front comes first: Windows' answer below needs Explorer's taskbar, which is
-    // not there under WinRust (it then says nothing at all, and the island stood over videos and games)
+    // not there under WinForge (it then says nothing at all, and the island stood over videos and games)
     if FULLSCREEN.load(Relaxed) {
         return true;
     }

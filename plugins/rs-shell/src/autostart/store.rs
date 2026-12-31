@@ -3,7 +3,7 @@ use super::{launch, same_session};
 use crate::shell::log;
 use std::{path::Path, thread, time::Duration};
 use windows_sys::Win32::Foundation::REGDB_E_CLASSNOTREG;
-use winrust_common::{apps, launch::executable_cmdline, proc, reg, startup::apps::{Task, is_on, tasks}};
+use winforge_common::{apps, launch::executable_cmdline, proc, reg, startup::apps::{Task, is_on, tasks}};
 
 const SPACING: Duration = Duration::from_millis(800);
 

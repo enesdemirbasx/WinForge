@@ -16,7 +16,7 @@ Durumlar: ✅ tamamlandı · 🟡 sürüyor · ⬜ başlanmadı.
 | M6 | rtaskmgr-win32 | 7 sekme (+4 ek), Speed profilleri, `rs-du`, `debloat` | M1 | IFEO Debugger | Win32 | crash.log, gerçek Taskmgr geri dönüşü | rtaskmgr 205 passed / 2 ignored (M1) | 🟡 |
 | M7 | rust-settings | 18 bölüm (Sistem ve Gizlilik eklendi) | M1 | Win+I, `ms-settings:` | GDI/GDI+ (macOS görünümü) | Belgesiz çağrı envanteri | rust-settings 238 passed / 7 ignored; ekran görüntüsü `target/shots/settings-latest.png` | 🟡 (18/18 bölüm; belgesiz çağrı envanteri açık) |
 | M8 | Ek araçlar | wiztree, photoview, wintools, rust-shortcuts, mod mağazası, Wallpaper Engine, terminal teması, Spotify (Fences rust-explorer içinde, M4'te) | M1 | Kısayol, "Birlikte aç", kayıt yönlendirme | Win32 | `purge`/`debloat` açık onay | birim testler (wiztree 12, photoview 41, wintools 116, rust-shortcuts 10, view-bar-spotify 8, rusty-lyrics 42+2 ignored, rs-wallpaper 1) | 🟡 |
-| M9 | Temalar | 13 görünümün doğrulanması (kodda 14 stil) | M3+ | `style.txt` | tümü | — | `winrust-common` stil testleri | 🟡 |
+| M9 | Temalar | 13 görünümün doğrulanması (kodda 14 stil) | M3+ | `style.txt` | tümü | — | `winforge-common` stil testleri | 🟡 |
 | M10 | Diller | 15/15 dil (`pl` eklendi), Türkçe eksiksizlik (55 bilinçli atlama), **RTL kısmi** (`WS_EX_LAYOUTRTL`, topbar D2D hariç), fallback | M1 | `lang.txt` | tümü | — | `check-zh-tw.py` 0 hata, `pl` taraması 0 eksik, `rtl.rs` testleri, toplu testler | 🟡 |
 | M11 | Görsel/etkileşimsel eşdeğerlik | Yer tutucu yok, ekran görüntüsü kıyası | M3–M9 | — | — | — | ekran görüntüleri (`target/shots/`, 18 PNG) | 🟡 |
 | M12 | Windows entegrasyonu ve geri alma | Tüm değişikliklerin denetimi ve geri yükleme testi | M2–M8 | Registry/IFEO/Tasks/Services/Shell/ilişkiler/kısayollar | — | Journal tamlığı | VM'de E2E (VM yok) | 🟡 |
@@ -66,9 +66,9 @@ olarak `stable-x86_64-pc-windows-gnu` host toolchain + WinLibs MinGW-w64 UCRT gc
   | rust-explorer | 601 passed, 6 ignored |
   | rust-shortcuts | 10 passed |
   | rusty-lyrics | 42 passed, 2 ignored |
-  | winrust-common | 356 passed, 5 ignored + dil testleri (ar/uk/zh_tw …) 1 passed, 1 ignored |
-  | winrust-picker | 6 + 6 passed, 1 ignored; desktop.rs 1 ignored |
-  | winrust-sign | test yok |
+  | winforge-common | 356 passed, 5 ignored + dil testleri (ar/uk/zh_tw …) 1 passed, 1 ignored |
+  | winforge-picker | 6 + 6 passed, 1 ignored; desktop.rs 1 ignored |
+  | winforge-sign | test yok |
   | wiztree | 12 passed |
   | `plugins/rust-search` (ayrı proje) | 54 passed/5 ignored + 96 passed/1 ignored + 1 doctest |
 
@@ -112,13 +112,13 @@ Kaynak: `src/main.rs` (12 eklentilik `PLUGINS` tablosu: 8 `bulk` — `rust-searc
 | Bağımlılık sırası | `selection.rs::install_order` tablo sırası (girdi sırasından bağımsız), `plan` ters sırada kaldırır, `linked` (rust-explorer ↔ topbar), `cli.rs` `uninstall` bağımlıyı önce kaldırmayı zorunlu kılar | ✅ `install_selection` testleri (sıra, ters kaldırma, bağlantı, geri alma hafızası) |
 | `--yes` / güvenlik onayı | `--yes` yoksa yalnız uyarı yazdırır, değişiklik yapmaz; `bulk=false` (debloat/purge/wintools/rust-explorer-app) asla `all`'a girmez; `update_all` yalnız `bulk` kurulu bileşenleri günceller | ✅ `cli.rs` kodu; `update_all_skips_non_bulk_extras_and_single_extra_needs_yes`, `explicit_cleanup_updates_never_apply_cleanup`; `--yes` E2E canlıda koşulmadı |
 | Dry-run / önizleme | `install ... --dry-run --json`: salt okunur JSON önizleme (`cli/preview.rs`); `--dry-run` veya `--json` tek başına geçersizse komut kuruluma düşmez (`PreviewError::Usage`, çıkış 2) | ✅ `install_preview` 2 test; ikili doğrudan çalıştırılmadı (yönetici değil → UAC açardı) |
-| Journal / rollback | `install/journal.rs` (`Journal::set_reg`, `set_svc`, `give_back`, `undo`) + `common/src/journal.rs` + `journal/ops.rs`: her değişiklikten önce eski değer Program Files altındaki `WinRust\journal\<eklenti>.txt`'e yazılır; kurulum hatası → `install_plugin` otomatik `uninst()`; `rollback --yes` tüm eklentileri ters tablo sırasıyla kaldırır; `leftovers` kalan artıkları da kaldırılabilir sayar; geri yükleme noktası denemesi (`soft`) | ✅ `install_journal` 10, `install_sid` 12, `install_shell` 3, `explorer_folder_backups` 8, `explorer_guests` 2, `explorer_service_settings` 15, `explorer_service_state` 13, `installer_desktop` 2, `install_task` 3 (1 ignored), `install_lyrics` 5, `install_put` 3 |
+| Journal / rollback | `install/journal.rs` (`Journal::set_reg`, `set_svc`, `give_back`, `undo`) + `common/src/journal.rs` + `journal/ops.rs`: her değişiklikten önce eski değer Program Files altındaki `WinForge\journal\<eklenti>.txt`'e yazılır; kurulum hatası → `install_plugin` otomatik `uninst()`; `rollback --yes` tüm eklentileri ters tablo sırasıyla kaldırır; `leftovers` kalan artıkları da kaldırılabilir sayar; geri yükleme noktası denemesi (`soft`) | ✅ `install_journal` 10, `install_sid` 12, `install_shell` 3, `explorer_folder_backups` 8, `explorer_guests` 2, `explorer_service_settings` 15, `explorer_service_state` 13, `installer_desktop` 2, `install_task` 3 (1 ignored), `install_lyrics` 5, `install_put` 3 |
 | 15 dk `try` modu | `install/trial.rs`: `try [dakika]`, varsayılan **15**, 1..=120; `with_payload` geçici klasörden (Program Files altında) `topbar.exe` çalışır, hiçbir görev/kayıt/servis bırakmaz; süre dolunca veya kullanıcı bitirince `taskkill` + `topbar --restore`; deneme sırasında topbar kurulduysa dokunmaz; kaçak Enter/Esc çıkışı engellenir (`MB_DEFBUTTON2`) | ✅ kod incelemesi (`minutes`: `None => 15`); birim testi yok; canlıda koşulmadı |
-| İmzalı manifest'li otomatik güncelleme | `update/manifest.rs`: `verify` **önce Ed25519 imzası** (`update-key.pub`, 32 bayt açık anahtar gömülü; özel anahtar depoda yok), sonra içerik; ad güvenliği (`safe_name`), SHA-256; `engine.rs` yalnız hash'i farklı exe'leri indirir (`fetch_manifest` → `verify` → dosya başına `needs_update`); `BASE = https://github.com/HuhDept/WinRust/releases` (resmî depo); SYSTEM zamanlanmış görev `WinRust-update` `autoupdate watch` **saatlik** (dakika PC'ye göre rastgele); `AutoUpdate` kayıt değeri ≠ 0 ise açık (varsayılan açık), `AutoUpdateNotifyOnly` yalnız bildirir; manuel güncellemede `approved` sürüm eşleşmesi (`check_release`); çalışan exe `.exe.old` olarak yeniden adlandırılır; `--notify`, `--apply-uri`, `--updater` bildirim/PH güncelleyici | ✅ `update_manifest` 8, `update_engine` 27 (Ed25519 `FakeTransport` saldırıları, değişen bayt/yanlış anahtar/tehlikeli ad reddi), `update_stage2` 4, `update_swap` 10, `update_schedule` 1; `notify_ui`/`updater_ui` ayrı birim testi yok |
+| İmzalı manifest'li otomatik güncelleme | `update/manifest.rs`: `verify` **önce Ed25519 imzası** (`update-key.pub`, 32 bayt açık anahtar gömülü; özel anahtar depoda yok), sonra içerik; ad güvenliği (`safe_name`), SHA-256; `engine.rs` yalnız hash'i farklı exe'leri indirir (`fetch_manifest` → `verify` → dosya başına `needs_update`); `BASE = https://github.com/HuhDept/WinRust/releases` (resmî depo); SYSTEM zamanlanmış görev `WinForge-update` `autoupdate watch` **saatlik** (dakika PC'ye göre rastgele); `AutoUpdate` kayıt değeri ≠ 0 ise açık (varsayılan açık), `AutoUpdateNotifyOnly` yalnız bildirir; manuel güncellemede `approved` sürüm eşleşmesi (`check_release`); çalışan exe `.exe.old` olarak yeniden adlandırılır; `--notify`, `--apply-uri`, `--updater` bildirim/PH güncelleyici | ✅ `update_manifest` 8, `update_engine` 27 (Ed25519 `FakeTransport` saldırıları, değişen bayt/yanlış anahtar/tehlikeli ad reddi), `update_stage2` 4, `update_swap` 10, `update_schedule` 1; `notify_ui`/`updater_ui` ayrı birim testi yok |
 
 - ✅ **Kök testler (gnu)** — `cargo test --locked` 22 hedef: 146 passed, 1 ignored (`install-task`), 0 failed (M1 kaydında ayrıntı).
 - ✅ **`tests/moderation/*.mjs` (node v22.23.4)** — `node --test tests/moderation/*.test.mjs`: **34 passed, 0 failed**
-  (`analyzer`, `deobfuscator`, `github-moderator`, `normalizer`, `winrust`). `scripts/check.ps1` bu testleri çalıştırmıyor.
+  (`analyzer`, `deobfuscator`, `github-moderator`, `normalizer`, `winforge`). `scripts/check.ps1` bu testleri çalıştırmıyor.
 - ⚠️ **Canlı E2E yok** (yönetici değil, VM yok; kurulum/kaldırma/rollback/try canlı sistemde koşulmadı, UAC açmamak için
   `plugin-launcher.exe` hiç çalıştırılmadı). `install/uninstall/update/rollback/try` uçtan uca M12'de VM'de doğrulanacak.
 - ⚠️ **`try` modunun süre testi yok** (yalnız kod incelemesiyle 15 dk varsayılanı doğrulandı).
@@ -209,7 +209,7 @@ klavye, arama, gezinme, satır eylemleri), `data/` (`gather.rs`, `cpu.rs`, `pool
 
 Kaynak: `plugins/rust-settings/src/` — **110 dosya, 22 482 satır**: `main.rs` (`page_for`, `ms-settings:` ayrıştırma, Win+I
 girişi, süreç başlatma/single-instance), `sidebar.rs`, `chrome.rs`, `state.rs`, `handlers.rs`, `events.rs`, `frame.rs`,
-`rows/` (`pages.rs`, `system.rs`, `devices.rs`, `layout.rs`, `winrust_apply.rs`, `winrust_updates.rs`, `app_meta.rs`,
+`rows/` (`pages.rs`, `system.rs`, `devices.rs`, `layout.rs`, `winforge_apply.rs`, `winforge_updates.rs`, `app_meta.rs`,
 `mod.rs`), `display/` (`arrange.rs`, `config.rs`, `refresh.rs`), `audio/`+`audio.rs`, `bt/`, `net/`+`netdata.rs`,
 `security/`, `overview/`, `topbar_opts/`, `labels/` (`picker.rs`), `input/`, `live/`, `menu.rs`+`menu/`, `glass/`,
 `draw/`, `ext/`, `fields.rs`, `find.rs`, `fx.rs`, `hotspot.rs`, `keys.rs`, `pick_keys.rs`, `power.rs`, `power_mode.rs`,
@@ -217,10 +217,10 @@ girişi, süreç başlatma/single-instance), `sidebar.rs`, `chrome.rs`, `state.r
 
 | Talimat §7/değişiklik maddesi | Depodaki karşılık | Doğrulama |
 |---|---|---|
-| Bölümler (talimat: 18) | `state.rs:52` `PAGE_KEYS: [&[&str]; 18]` = **18 sayfa**: Görüntü, Ses, Güç/Pil/Depolama, Ağ, Bluetooth, Uygulamalar, Varsayılan uygulamalar, Windows Update, Kişiselleştirme, Duvar kağıdı/Kilit ekranı, Topbar, Sağ tık menüsü, Güvenlik, Kısayollar, WinRust güncelleme, **Sistem** (`SYSTEM_PAGE = 15`), **Gizlilik** (`PRIVACY_PAGE = 16`), Hakkında (`ABOUT_PAGE = 17`) | ✅ kod incelemesi (`state.rs:52-68`); Sistem ve Gizlilik sayfaları eklendi |
-| Win+I ve `ms-settings:` | `main.rs:9,95-98,137,297-333` (`page_for`, `page_for_with`, `ms-settings:` eşlemesi, `TOPBAR_PAGE`/`PERSONAL_PAGE`/`WALL_PAGE`/`WU_PAGE`/`WINRUST_UPDATE_PAGE`) | ✅ birim testleri içinde; canlı Win+I yönlendirmesi M12'de |
+| Bölümler (talimat: 18) | `state.rs:52` `PAGE_KEYS: [&[&str]; 18]` = **18 sayfa**: Görüntü, Ses, Güç/Pil/Depolama, Ağ, Bluetooth, Uygulamalar, Varsayılan uygulamalar, Windows Update, Kişiselleştirme, Duvar kağıdı/Kilit ekranı, Topbar, Sağ tık menüsü, Güvenlik, Kısayollar, WinForge güncelleme, **Sistem** (`SYSTEM_PAGE = 15`), **Gizlilik** (`PRIVACY_PAGE = 16`), Hakkında (`ABOUT_PAGE = 17`) | ✅ kod incelemesi (`state.rs:52-68`); Sistem ve Gizlilik sayfaları eklendi |
+| Win+I ve `ms-settings:` | `main.rs:9,95-98,137,297-333` (`page_for`, `page_for_with`, `ms-settings:` eşlemesi, `TOPBAR_PAGE`/`PERSONAL_PAGE`/`WALL_PAGE`/`WU_PAGE`/`WINFORGE_UPDATE_PAGE`) | ✅ birim testleri içinde; canlı Win+I yönlendirmesi M12'de |
 | Görünüm | `draw/`, `glass/`, `look.rs`, `fx.rs`, `backdrop.rs`, `bright.rs`, `chrome.rs` — GDI/GDI+ (macOS görünümü), `/DELAYLOAD`'lar `build.rs`'ta | ✅ clippy + testler (gnu, sarmalayıcıyla) |
-| Belgesiz çağrı envanteri | Kurulum/kaldırma davranışı `src/install/` içinde; uygulama içi sistem çağrıları `rows/winrust_apply.rs`, `rows/winrust_updates.rs`, `power.rs`, `security/` | ⚠️ `docs/SECURITY_AUDIT.md` ile karşılaştırma M7 ayrıntı denetiminde |
+| Belgesiz çağrı envanteri | Kurulum/kaldırma davranışı `src/install/` içinde; uygulama içi sistem çağrıları `rows/winforge_apply.rs`, `rows/winforge_updates.rs`, `power.rs`, `security/` | ⚠️ `docs/SECURITY_AUDIT.md` ile karşılaştırma M7 ayrıntı denetiminde |
 | Testler | `cargo test --locked -p rust-settings` | ✅ **238 passed, 7 ignored** |
 | Ekran görüntüsü | `scripts/shot-window.ps1` (`rust-settings` penceresi) | ✅ `target/shots/settings-latest.png` |
 
@@ -235,13 +235,13 @@ girişi, süreç başlatma/single-instance), `sidebar.rs`, `chrome.rs`, `state.r
 | photoview | `plugins/photoview/src/` (`decode.rs`, `render.rs`, `album.rs`, `anim.rs`, `cache.rs`, `full.rs`, `menu.rs`) | 2 541 satır | 41 passed | 🟡 |
 | wintools | `plugins/wintools/src/`: `notepad/` (19 dosya: sekmeler, codec, oturum, yazdırma, çakışma), `calc/` (7 dosya), `player/` (8 dosya: gdip, medya, oynatma listesi), `regedit/`+`regsearch.rs`+`regperm.rs`, `disks/` (`map.rs`, `ops.rs`, `menu.rs`), `devices/` (`guard.rs`, `menu.rs`), `gui/`, `theme/`, `notify/`, `anim.rs`, `redirect.rs`, `look_order.rs` | 65 dosya, 12 450 satır | 116 passed | 🟡 |
 | rust-shortcuts | `plugins/rust-shortcuts/src/` (`rows.rs`, `state.rs`, `paint/sections.rs`, `wndproc/actions.rs, input.rs`); ayar deposu `common::shortcuts` | 8 dosya, 1 778 satır | 10 passed | 🟡 |
-| Mod mağazası | `plugins/rust-search/src/store_win/`+`store_win.rs`, `mods_rt/`, `signed.rs` (Ed25519), `scripts/sign-mods.ps1`, `check-store-manifest.py`; `mods/` dizini ve imzalı liste | — | M5: birim testler | 🟡 `check-store-manifest.py` exit 0 (`.\\docs\\examples\\winrust.toml: OK`) |
+| Mod mağazası | `plugins/rust-search/src/store_win/`+`store_win.rs`, `mods_rt/`, `signed.rs` (Ed25519), `scripts/sign-mods.ps1`, `check-store-manifest.py`; `mods/` dizini ve imzalı liste | — | M5: birim testler | 🟡 `check-store-manifest.py` exit 0 (`.\\docs\\examples\\winforge.toml: OK`) |
 | Wallpaper Engine / canlı duvar kağıdı | `plugins/rs-wallpaper/src/` (2 dosya), `common/src/live_wallpaper.rs` (184 satır), rust-settings duvar kağıdı sayfası | 320 + 184 satır | 1 passed | 🟡 canlı duvar kağıdı motoru için Wallpaper Engine gerekir, bu makinede yok |
 | Terminal teması | `common/src/terminal.rs` (236 satır: `enabled`, `enable`, `disable`, `fetch`) — Windows Terminal şeması | 236 satır | birim testleri içinde | 🟡 canlı uygulanmadı |
 | Spotify parçacığı / sözler | `plugins/view-bar-spotify/` (19 dosya, `README.md`, `install.ps1`, `pack.ps1`, 3D arka plan), `plugins/rusty-lyrics/` (17 dosya, `docs/`), `src/install/lyrics.rs` | 4 795 + 3 050 satır | 8 + 42 passed, 2 ignored | 🟡 |
 | Oxid (Mac görünümü) | `plugins/oxid-settings/` (`accent.rs`, `preview.rs`, `settings.rs`, `welcome.rs`) + `vendor/rust-glass` | 879 satır | 6 passed | 🟡 |
 | Fences | rust-explorer içinde (`fences/`, 19 dosya) | — | M4: 601 passed | 🟡 M4'te sayıldı |
-| `reshell`, `rs-du`, `rs-shell`, `debloat`, `purge`, `winrust-picker` | `ReShell/` (reshell), `plugins/rust-explorer/picker/` (winrust-picker), `plugins/rs-du`, `rs-shell`, `debloat`, `purge` | rs-du 1 032, rs-shell 2 118, oxid-settings 879, debloat 1 224, purge 408 satır | 9 / 24 / 32+1 ignored / 21 / 6 / 6+6 passed | 🟡 |
+| `reshell`, `rs-du`, `rs-shell`, `debloat`, `purge`, `winforge-picker` | `ReShell/` (reshell), `plugins/rust-explorer/picker/` (winforge-picker), `plugins/rs-du`, `rs-shell`, `debloat`, `purge` | rs-du 1 032, rs-shell 2 118, oxid-settings 879, debloat 1 224, purge 408 satır | 9 / 24 / 32+1 ignored / 21 / 6 / 6+6 passed | 🟡 |
 
 - ⬜ **Açık**: M8 araçlarının hiçbiri bu oturumda canlı çalıştırılıp GUI E2E ile doğrulanmadı (VM yok); mod mağazası
   manifest kontrol betiği; Wallpaper Engine entegrasyonu bu makinede denenecek.
@@ -250,7 +250,7 @@ girişi, süreç başlatma/single-instance), `sidebar.rs`, `chrome.rs`, `state.r
 
 | Talimat M9 öğesi | Depodaki karşılık | Test | Durum |
 |---|---|---|---|
-| 13 tema | `common/src/style/mod.rs:66` `enum Style`; `ALL: [Style; 14]` = `Normal`, `Terminal`, `Dock`, `Tiling`, `Road`, `Ruby`, `Win98`, `Win7`, `Win7Dark`, `Win11Light`, `Win11Dark`, `Mac` ("oxid"), `Sakura`, `Lagoon` | `winrust-common` birim testleri: `names_round_trip_and_junk_is_normal`, `PALS.len() == ALL.len()` (351 passed / 5 ignored) | 🟡 **talimat 13 diyor, kodda 14 stil var**; her stil için palet (`PALS`) ve isim gidiş-dönüşü testli |
+| 13 tema | `common/src/style/mod.rs:66` `enum Style`; `ALL: [Style; 14]` = `Normal`, `Terminal`, `Dock`, `Tiling`, `Road`, `Ruby`, `Win98`, `Win7`, `Win7Dark`, `Win11Light`, `Win11Dark`, `Mac` ("oxid"), `Sakura`, `Lagoon` | `winforge-common` birim testleri: `names_round_trip_and_junk_is_normal`, `PALS.len() == ALL.len()` (351 passed / 5 ignored) | 🟡 **talimat 13 diyor, kodda 14 stil var**; her stil için palet (`PALS`) ve isim gidiş-dönüşü testli |
 | Stil seçimi / `style.txt` | `style.txt` okuma-yazma (`Style::from_name` / `name()`; Türkçe `title()`: "Yüzen dock", "Döşeme", "Beyaz yol", "Yakut", "Sakura", "Lagün") | birim testler | 🟡 |
 | Ekran görüntüsü (`shot-all.ps1` / `shot-window.ps1`) | `scripts/shot-all.ps1`, `scripts/shot-window.ps1` | — | ⬜ canlı GUI oturumu ve stillerin gerçekten çizilmesi gerekir; M11'de |
 
@@ -260,8 +260,8 @@ girişi, süreç başlatma/single-instance), `sidebar.rs`, `chrome.rs`, `state.r
 
 | Talimat M10 öğesi | Depodaki karşılık | Test | Durum |
 |---|---|---|---|
-| 15 dil | `common/src/i18n.rs:9` `enum Lang`: `En`, `Ru`, `Ja`, `Pt`, `Zh`, `Cs`, `Es`, `De`, `Fr`, `Tr`, `ZhTw`, `Ko`, `Uk`, `Ar`, **`Pl`** = **15**; `pl` için `tables.rs` 165 anahtar (`Lang::Pl => match en`), `shortcuts/catalog.rs` 87 kısayol, `rust-search` `KNOWN` 56 + `SETTINGS` 2, tüm literal `t!`/`tf!` çağrılarında `pl:` kolu; eksik anahtar İngilizceye düşer; `README.pl.md`/`ROADMAP.pl.md` | `check-zh-tw.py`: 0 translation errors; `pl` taraması 0 eksik; `winrust-common` 359 passed / 5 ignored (ar/uk/zh_tw testleri dahil) | ✅ **15/15** |
-| Türkçe eksiksizlik | `t!`/`tf!` çağrılarında `tr:` kolu. 1251 `.rs` dosyasında (test modülleri hariç) 3801 çağrı: 275 eksikti → `oxid-settings` `settings.rs` 76 + `welcome.rs` 33 + 42 dosyada 166 eklendi → **55 bilinçli atlanan** | `cargo check --workspace --offline` exit 0; `plugins/rust-search` `cargo check --offline` exit 0; gnu toplu testler: rs-shell 32/1 ignored, wiztree, purge 6, reshell 9, winrust-picker 6+6, winrust-common 351/5, oxid-settings 6, plugin-launcher 22 hedef (146), topbar, rtaskmgr-win32 205/2 ignored, rust-explorer 601/6 ignored, rust-settings 236/7 ignored; `plugins/rust-search` 54/5 + 96/1 + 1 doctest | 🟡 kullanıcıya görünen metinlerin tamamı çevrildi; kalan 55: `?` yer tutucuları, birim/format şablonları (`{} MB`, `CPU %`, `Disk {} ({})`, `S: {} R: {}` …), marka adları (`Adobe Genuine Monitor`, `Yandex Browser`), değişmeyen kısaltmalar (`CPU`, `Disk`, `SYSTEM`, `Program`, `Emoji`, `Bluetooth`, `Mbps`), komut kullanım satırları (`wintools notepad | calc | ...`, `runonce: {} = {}`) |
+| 15 dil | `common/src/i18n.rs:9` `enum Lang`: `En`, `Ru`, `Ja`, `Pt`, `Zh`, `Cs`, `Es`, `De`, `Fr`, `Tr`, `ZhTw`, `Ko`, `Uk`, `Ar`, **`Pl`** = **15**; `pl` için `tables.rs` 165 anahtar (`Lang::Pl => match en`), `shortcuts/catalog.rs` 87 kısayol, `rust-search` `KNOWN` 56 + `SETTINGS` 2, tüm literal `t!`/`tf!` çağrılarında `pl:` kolu; eksik anahtar İngilizceye düşer; `README.pl.md`/`ROADMAP.pl.md` | `check-zh-tw.py`: 0 translation errors; `pl` taraması 0 eksik; `winforge-common` 359 passed / 5 ignored (ar/uk/zh_tw testleri dahil) | ✅ **15/15** |
+| Türkçe eksiksizlik | `t!`/`tf!` çağrılarında `tr:` kolu. 1251 `.rs` dosyasında (test modülleri hariç) 3801 çağrı: 275 eksikti → `oxid-settings` `settings.rs` 76 + `welcome.rs` 33 + 42 dosyada 166 eklendi → **55 bilinçli atlanan** | `cargo check --workspace --offline` exit 0; `plugins/rust-search` `cargo check --offline` exit 0; gnu toplu testler: rs-shell 32/1 ignored, wiztree, purge 6, reshell 9, winforge-picker 6+6, winforge-common 351/5, oxid-settings 6, plugin-launcher 22 hedef (146), topbar, rtaskmgr-win32 205/2 ignored, rust-explorer 601/6 ignored, rust-settings 236/7 ignored; `plugins/rust-search` 54/5 + 96/1 + 1 doctest | 🟡 kullanıcıya görünen metinlerin tamamı çevrildi; kalan 55: `?` yer tutucuları, birim/format şablonları (`{} MB`, `CPU %`, `Disk {} ({})`, `S: {} R: {}` …), marka adları (`Adobe Genuine Monitor`, `Yandex Browser`), değişmeyen kısaltmalar (`CPU`, `Disk`, `SYSTEM`, `Program`, `Emoji`, `Bluetooth`, `Mbps`), komut kullanım satırları (`wintools notepad | calc | ...`, `runonce: {} = {}`) |
 | Fallback | Adlandırılmış kol yoksa Rusça (`Ru`) ya da diğer diller için İngilizce'ye düşer (`t!`/`tf!` makroları `common/src/lib.rs:177-214`) | birim testleri | ✅ |
 | RTL (`ar`) | `common/src/rtl.rs` (yeni): `ex_style(current, rtl)` (`WS_EX_LAYOUTRTL = 0x0040_0000`), `apply_with(hwnd, rtl)`, `apply(hwnd)` (`lang().is_rtl()`); GUI pencerelerinde çağrılıyor. `common/src/i18n.rs:24-25` yorumu güncellendi. topbar D2D/BitBlt yüzeyi bilinçli hariç | `rtl.rs` birim testleri (`sets_and_clears_layout_rtl`) ✅ | 🟡 **kısmi**: pencere düzeni aynalanıyor; özel çizimli metin hizaları tümüyle gözden geçirilmedi |
 
@@ -272,7 +272,7 @@ girişi, süreç başlatma/single-instance), `sidebar.rs`, `chrome.rs`, `state.r
 ## M11 durum kaydı (29.12.2026, sürüyor)
 
 Canlı GUI oturumunda `scripts/shot-window.ps1` ile pencere görüntüleri alındı (`target/shots/`, depo kaynağı değil).
-`WINRUST_STYLE` yalnızca alt sürecin ortam değişkeni olarak verildi; kullanıcının kalıcı stili değiştirilmedi,
+`WINFORGE_STYLE` yalnızca alt sürecin ortam değişkeni olarak verildi; kullanıcının kalıcı stili değiştirilmedi,
 `topbar`/`rs`/`wiztree`/`plugin-launcher` çalıştırılmadı. Görüntüler görsel olarak incelendi:
 
 | Pencere / stil | Dosya | Gözlem | Durum |
@@ -305,7 +305,7 @@ yapılmadı (yönetici + VM yok); aşağıdakiler **kaynak denetimi + birim test
 | rtaskmgr-win32 | `taskmgr.exe` IFEO `Debugger`, `rs-du.exe`, Başlat kısayolu | `Journal::set_reg` (`taskmgr.rs`) | Journal + dosya/kısayol silme (`taskmgr.rs:46-94`) | `install-journal` | ✅ |
 | rust-explorer | Kabuk değişimi: `AutoRestartShell`, Winlogon kabuk, klasör bağlamaları (HKCU\…\shell), `RX_STATE`, `rs-overlay` görevi, servis ayarları (`Trim`) | Kendi yedek mekanizmaları: `dword_snapshot` (`RX_STATE` içinde), `folder_backup` (`exports_*`), `service_state` | `rx_uninstall`: yedeği geri yaz, dışa aktarılan bağlamaları içe al, görevi sil; başarısızlıkta dosya ve yedekler **silinmez** (tekrar denenebilir) | `explorer-folder-backups` (8), `explorer-service-settings`, `explorer-service-state` (13), `explorer-guests` (2); `dword_snapshot` 15 | ✅ kod + test; canlı E2E ⬜ |
 | wiztree, photoview, rust-settings, debloat, purge, wintools | Program dosyaları, Başlat kısayolu, `apps.rs` `.reg` geçici dosyası | Dosyalar eklenti dizinine kopyalanır; kaldırmada dizin silinir (`tools/mod.rs:91-112`, `tools/apps.rs:101-103`) | Dizin + kısayol silme | `install-put` (3), `wintools-links` (1) | ✅ |
-| Güncelleyici | `WinRust` görevi + installer kopyası | — (kaldırmada silinir) | `updater_sync()` (`install/mod.rs:203`) | `update-schedule`, `update-swap` | ✅ |
+| Güncelleyici | `WinForge` görevi + installer kopyası | — (kaldırmada silinir) | `updater_sync()` (`install/mod.rs:203`) | `update-schedule`, `update-swap` | ✅ |
 | Geri alma sırası | `rollback()` (`src/install/mod.rs:198`): eklentileri ters sırada kaldırır; rust-explorer (Explorer'ı kapatan) topbar'dan **önce** | — | `rx_uninstall` + `rollback()`; canlı sıra testi VM'de | — | ⬜ VM |
 
 ### Journal güvenceleri (kod + test)
@@ -314,7 +314,7 @@ yapılmadı (yönetici + VM yok); aşağıdakiler **kaynak denetimi + birim test
   uzunluğuna kesilir; aynı değer ikinci kez yazılmaz (ilk özgün değer korunur); bozuk journal veya serileştirilemeyen
   değer varsa komut **hiç çalışmaz**. Geri oynatma yeni satırdan eskiye; bir satır başarısız olursa uyarı üretir ve
   journal'ı silmez, yeniden denemeye izin verir.
-- Journal, kullanıcı tarafından yazılabilen yerde değil: `Program Files\WinRust\journal\<eklenti>.txt`.
+- Journal, kullanıcı tarafından yazılabilen yerde değil: `Program Files\WinForge\journal\<eklenti>.txt`.
 - Bilinmeyen değişiklik (journal dışı kayıt defteri yazımı) taraması: `src/install/` içinde `reg add` yalnızca
   `journal.rs` ve rust-explorer'ın kendi yedekli yazımlarında (`explorer/mod.rs`, `service_trim.rs` — `dword_snapshot`
   / `service_state` yedeğiyle); başka yerde doğrudan yazım yok.

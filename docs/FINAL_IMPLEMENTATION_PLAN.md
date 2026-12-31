@@ -1,4 +1,4 @@
-# WinRust Ultimate — Son Uygulama Planı (M0)
+# WinForge Ultimate — Son Uygulama Planı (M0)
 
 Tarih: 29.12.2026. Bu plan `docs/CURRENT_PROJECT_AUDIT.md` §5'teki boşlukları öncelik sırasına koyar.
 Her adımda: kod → birim testi → `scripts\check.ps1` → `python -X utf8 scripts\check-adr-lines.py` →
@@ -44,7 +44,7 @@ Bileşen başına eksikler (hepsi mevcut kodun üzerine eklenir; yeniden yazılm
 - Tüm kontroller GUI'de; gizli PowerShell/CMD yok.
 - M19 gerçek Windows testleri: VM + yönetici gerektirir; sonuçlar `docs/FINAL_INSTALLER_TESTS.md`'ye
   gerçek çıktıyla yazılır, başarısızlar gizlenmez.
-- M20: `WinRust Ultimate Installer.exe` adıyla tek EXE; imza yoksa "imzasız" denir.
+- M20: `WinForge Ultimate Installer.exe` adıyla tek EXE; imza yoksa "imzasız" denir.
 - M21: 6 final raporu ve karşılaştırma tablosu; sınıflar: Tamamlandı ve test edildi / Tamamlandı, canlı
   sistem testi eksik / Kısmen / Eksik / Desteklenmiyor.
 

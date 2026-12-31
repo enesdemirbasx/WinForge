@@ -16,7 +16,7 @@
 - **Workspace** (kök `Cargo.toml`): 20 üye + kök paket `plugin-launcher`.
   Üyeler: `common`, `ReShell`, `plugins/{topbar, rtaskmgr-win32, rs-du, rust-explorer, rust-explorer/picker,
   rs-shell, rs-wallpaper, wiztree, photoview, view-bar-spotify, rusty-lyrics, debloat, purge, rust-settings,
-  rust-shortcuts, wintools, oxid-settings}`, `tools/winrust-sign`.
+  rust-shortcuts, wintools, oxid-settings}`, `tools/winforge-sign`.
 - **Ayrı projeler**: `plugins/rust-search` (`panic = "unwind"`), `vendor/rust-glass` (wgpu/winit).
 
 ## 3. Dış crate'ler (Cargo.toml taraması)
@@ -29,14 +29,14 @@
 | `winapi` | 0.3 | rtaskmgr-win32 | eski Win32 sabitleri/çağrıları (64-bit maske notu var) |
 | `native-windows-gui` | 1.0.13 | rtaskmgr-win32 | pencere/tepsi/DPI |
 | `sysinfo` | 0.40.3 | rtaskmgr-win32 | süreç/sistem/disk bilgisi (Rust 1.95 zorlayıcısı) |
-| `ed25519-dalek` | 3.0.0 | kök (update), winrust-sign | imzalı manifest |
-| `sha2` | 0.10.8 | kök, common, winrust-sign | SHA-256 |
+| `ed25519-dalek` | 3.0.0 | kök (update), winforge-sign | imzalı manifest |
+| `sha2` | 0.10.8 | kök, common, winforge-sign | SHA-256 |
 | `embed-resource` | 3 (build) | kök ve eklentiler | exe gömme, bildirim, ikon |
 | `miniz_oxide`, `zip` 9.8.1, `quick-xml` 0.41 | — | common | sıkıştırma, arşiv, XML (Office) |
 | `image` | 0.25 | oxid-settings | jpeg/png/bmp/webp |
 | `rust-glass` (yerel) | 0.4.0 | oxid-settings, topbar | Liquid Glass renderer |
 | `wgpu` 30, `winit` 0.30.13, `accesskit` 0.25, `cosmic-text` 0.19, `zeno` 0.3.3, `bytemuck` 1.25, `pollster` 1, `arboard` 3, `unicode-segmentation` 1, `log` 0.4 | — | vendor/rust-glass | GPU arayüz, metin, erişilebilirlik |
-| `getrandom` | 0.2.15 | winrust-sign | anahtar üretimi |
+| `getrandom` | 0.2.15 | winforge-sign | anahtar üretimi |
 | `rhai` | 1.27.0 (`default-features=false`: std, sync, no_module, no_custom_syntax) | rust-search | mod sistemi betik sandbox'ı |
 | `sevenz-rust2` | 0.25.0 (`util, ppmd, bzip2, deflate`) | rust-explorer (dev-dep de) | 7z arşiv okuma/yazma |
 | `zip` | 9.8.1 (deflate) | common; rust-explorer dev-dep | ZIP yardımcı (kendi motor `zipx/` yanında) |
@@ -49,7 +49,7 @@
 | `regex-lite` | 0.1 | view-bar-spotify | mini oynatıcı düğmesini 74 dilde bulma |
 | `windows` | 0.101 | view-bar-spotify | WinRT Media, D2D, DWrite, MFPlay |
 
-Tüm workspace `Cargo.toml` dosyaları bu turda okundu (`common`, `ReShell`, `tools/winrust-sign`, kök ve 17
+Tüm workspace `Cargo.toml` dosyaları bu turda okundu (`common`, `ReShell`, `tools/winforge-sign`, kök ve 17
 eklenti); `plugins/rust-search` ve `plugins/rust-glass` ayrı proje olarak okundu. Kalan iş: M1'de
 `cargo tree` ile geçişli (transitive) crate listesi ve lisanslarının çıkarılması.
 `view-bar-spotify` `publish=false` ve lisans alanı yok (birinci taraf).

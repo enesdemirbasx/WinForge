@@ -81,7 +81,7 @@ impl Drop for Client { fn drop(&mut self) { unsafe { WlanCloseHandle(self.0, nul
 /// A WLAN handle and the GUIDs of all Wi-Fi adapters (None without any).
 pub(super) fn open_all() -> Option<(Client, Vec<GUID>)> {
     let (mut ver, mut h) = (0u32, null_mut());
-    if !winrust_common::wlan_api() || unsafe { WlanOpenHandle(WLAN_API_VERSION_2_0, null(), &mut ver, &mut h) } != 0 {
+    if !winforge_common::wlan_api() || unsafe { WlanOpenHandle(WLAN_API_VERSION_2_0, null(), &mut ver, &mut h) } != 0 {
         return None;
     }
     let c = Client(h);
@@ -222,7 +222,7 @@ pub fn set_radio(on: bool) {
         let _ = Radio::RequestAccessAsync().and_then(|a| a.join());
         let Ok(radios) = Radio::GetRadiosAsync().and_then(|a| a.join()) else { return };
         let wifi: Vec<Radio> = radios.into_iter().filter(|r| r.Kind().is_ok_and(|k| k == RadioKind::WiFi)).collect();
-        if winrust_common::radios::switch(&wifi, state) == Some(false) {
+        if winforge_common::radios::switch(&wifi, state) == Some(false) {
             crate::note(crate::bt::denied_note());
         }
     });
@@ -249,7 +249,7 @@ pub fn forget(profile: &str) -> bool {
 /// Windows' own (localized) text for a WLAN reason code.
 pub fn reason_text(code: u32) -> String {
     let mut buf = [0u16; 512];
-    if winrust_common::wlan_api() && unsafe { WlanReasonCodeToString(code, buf.len() as u32, buf.as_mut_ptr(), null()) } == 0 {
+    if winforge_common::wlan_api() && unsafe { WlanReasonCodeToString(code, buf.len() as u32, buf.as_mut_ptr(), null()) } == 0 {
         let s = utf16(&buf);
         if !s.is_empty() {
             return s;
@@ -280,7 +280,7 @@ unsafe extern "system" fn on_event(d: *mut L2_NOTIFICATION_DATA, ctx: *mut core:
 /// Sends the window WLAN events for as long as the process lives (the handle is kept open on purpose).
 pub fn watch(hwnd: HWND) {
     let (mut ver, mut h) = (0u32, null_mut());
-    if winrust_common::wlan_api() && unsafe { WlanOpenHandle(WLAN_API_VERSION_2_0, null(), &mut ver, &mut h) } == 0 {
+    if winforge_common::wlan_api() && unsafe { WlanOpenHandle(WLAN_API_VERSION_2_0, null(), &mut ver, &mut h) } == 0 {
         unsafe { WlanRegisterNotification(h, WLAN_NOTIFICATION_SOURCE_ACM, 1, Some(on_event), hwnd as _, null(), null_mut()) };
     }
 }

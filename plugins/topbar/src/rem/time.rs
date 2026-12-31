@@ -6,7 +6,7 @@ pub(super) fn clock(first: &str) -> Option<(i32, i32)> {
 
 /// French and Portuguese write 15h30 and 15h. Elsewhere `2h` is how long something takes.
 fn h_language() -> bool {
-    use winrust_common::Lang;
+    use winforge_common::Lang;
     matches!(lang!(), Lang::Fr | Lang::Pt)
 }
 

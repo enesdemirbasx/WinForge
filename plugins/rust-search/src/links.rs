@@ -2,7 +2,7 @@
 //! from the file table itself, and later from the file whenever the journal says that its links changed.
 use crate::*;
 use windows_sys::Win32::System::IO::IO_STATUS_BLOCK;
-use winrust_common::mft_read::{Table, linked_names};
+use winforge_common::mft_read::{Table, linked_names};
 
 /// Adds every further name on the drive to an index made by the USN enumeration. When that cannot be done the index is
 /// usable, but says that it is not complete.

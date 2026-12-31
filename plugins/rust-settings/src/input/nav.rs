@@ -95,7 +95,7 @@ pub(crate) unsafe fn goto(hwnd: HWND, i: usize) {
             }
             BT_PAGE => bt::refresh(ping),
             WALL_PAGE => wall::lock::refresh(ping),
-            WINRUST_UPDATE_PAGE => maybe_auto_check_winrust(),
+            WINFORGE_UPDATE_PAGE => maybe_auto_check_winforge(),
             2 => {
                 ext::measure_temp(ping);
                 ext::measure_bin(ping);

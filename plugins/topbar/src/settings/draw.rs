@@ -15,12 +15,12 @@ pub(super) unsafe fn paint(h: HWND) {
         return;
     }
     let dc = canvas.dc;
-    winrust_common::dwrite::begin_text_frame(dc, cw, ch);
+    winforge_common::dwrite::begin_text_frame(dc, cw, ch);
     SetBkMode(dc, TRANSPARENT as i32);
     let p = pal();
     let (card, side, line) = (card(), mix(p.bg, p.text, 0.03), mix(p.bg, p.text, 0.1));
     let hover_c = mix(card, p.text, 0.06);
-    let (face, gface) = (ui_face(), winrust_common::style::icon_face());
+    let (face, gface) = (ui_face(), winforge_common::style::icon_face());
     let mut font = |f, px, wt| canvas.font(f, sc(px), wt);
     let (f_body, f_title, f_small, f_head, f_glyph, f_menu) = (font(face, 14, 400), font(face, 24, 600), font(face, 12, 400), font(face, 13, 600), font(gface, 15, 400), font(face, 13, 400));
     let f_gs = font(gface, 11, 400); // the menu rows' own glyph size (the flyout draws its × and chevrons at 11)
@@ -30,7 +30,7 @@ pub(super) unsafe fn paint(h: HWND) {
     let mut hits = Vec::new();
     ANIM.set(false);
     fill(dc, cr, p.bg, 0);
-    winrust_common::style::backdrop(dc, RECT { left: sc(SIDE_W), ..cr }, SCALE.get());
+    winforge_common::style::backdrop(dc, RECT { left: sc(SIDE_W), ..cr }, SCALE.get());
     fill(dc, RECT { right: sc(SIDE_W), ..cr }, side, 0);
     fill(dc, RECT { left: sc(SIDE_W), right: sc(SIDE_W) + 1, ..cr }, line, 0);
 
@@ -163,7 +163,7 @@ pub(super) unsafe fn paint(h: HWND) {
     // The wheel can put a different row under the same pointer without a WM_MOUSEMOVE.
     HOVER.set(hov.and_then(|(x, y)| pick(&hits, x, y)));
     // the autoscroll's mark: where the middle click anchored, its chevrons light in the direction it moves
-    winrust_common::dwrite::finish_text_frame();
+    winforge_common::dwrite::finish_text_frame();
     scroll::paint(dc, cw, ch, tops[rs.len()]);
     if MID_ON.get() {
         let (ax, ay) = MIDS.get();
@@ -180,7 +180,7 @@ pub(super) unsafe fn paint(h: HWND) {
     if ANIM.get() != SLIDE_T.replace(ANIM.get()) {
         if ANIM.get() {
             SLIDE_AT.set(crate::now_ms());
-            winrust_common::frames::next(h, SLIDE_TIMER);
+            winforge_common::frames::next(h, SLIDE_TIMER);
         } else {
             KillTimer(h, SLIDE_TIMER);
         }

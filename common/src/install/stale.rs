@@ -3,7 +3,7 @@ use super::{component_label, installed_components};
 use crate::tf;
 use std::{fs, path::{Path, PathBuf}};
 
-/// Runtime status of an installed WinRust component relative to the latest check and running processes.
+/// Runtime status of an installed WinForge component relative to the latest check and running processes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CompState {
     UpToDate,
@@ -17,13 +17,13 @@ pub fn component_exe_paths(id: &str) -> Vec<PathBuf> {
     match id {
         "topbar" => vec![pf.join(r"topbar\topbar.exe"), pf.join(r"topbar\reshell.exe"), pf.join(r"topbar\oxid-settings.exe"), pf.join(r"topbar\rusty-lyrics.exe")],
         "rust-explorer" => vec![pf.join(r"rust-explorer\rs-shell.exe"), pf.join(r"rust-explorer\rust-explorer.exe")],
-        "rust-explorer-app" => vec![pf.join(r"winrust-files\rs-files.exe")],
+        "rust-explorer-app" => vec![pf.join(r"winforge-files\rs-files.exe")],
         "rust-search" => vec![pf.join(r"rs-search\rs-launcher.exe"), pf.join(r"rs-search\rs.exe")],
         "rtaskmgr-win32" => vec![pf.join(r"rtaskmgr\rtaskmgr-win32.exe")],
         "rust-settings" => vec![pf.join(r"rust-settings\rust-settings.exe"), pf.join(r"rust-settings\rs-wallpaper.exe")],
         "rust-shortcuts" => vec![pf.join(r"rust-shortcuts\rust-shortcuts.exe")],
         "photoview" => vec![pf.join(r"photoview\photoview.exe")],
-        "wiztree" => vec![pf.join(r"winrust-disk\wiztree.exe")],
+        "wiztree" => vec![pf.join(r"winforge-disk\wiztree.exe")],
         "wintools" => vec![pf.join(r"wintools\wintools.exe")],
         "debloat" => vec![pf.join(r"debloat\debloat.exe")],
         "purge" => vec![pf.join(r"purge\purge.exe")],
@@ -181,7 +181,7 @@ pub fn restart_stale_component(
                 "rs-launcher.exe" => (Some("rs-launcher"), true),
                 "rust-settings.exe" => {
                     // the night light is a hidden helper of the same exe; without it the filter goes at the next game or sleep
-                    night_light = crate::reg::get_dword(r"HKCU\Software\WinRust\NightLight", "Kelvin").is_some_and(|k| k > 0).then(|| path.clone());
+                    night_light = crate::reg::get_dword(r"HKCU\Software\WinForge\NightLight", "Kelvin").is_some_and(|k| k > 0).then(|| path.clone());
                     (None, !windows.is_empty())
                 }
                 "oxid-settings.exe" | "photoview.exe" | "debloat.exe" | "purge.exe" => (None, false),
@@ -202,7 +202,7 @@ pub fn restart_stale_component(
         let pf = PathBuf::from(crate::launch::program_files_dir());
         let sh = pf.join(r"rust-explorer\rs-shell.exe");
         // Prefer starting rs-shell directly with the desktop user's normal token: `explorer.exe <shortcut>`
-        // shows error -2147219195 when Explorer is replaced by WinRust.
+        // shows error -2147219195 when Explorer is replaced by WinForge.
         if !(sh.is_file() && crate::launch::executable_args(&sh, &["--overlay"])) {
             let pd = crate::launch::program_data_dir();
             let lnk = PathBuf::from(pd).join(r"plugin-launcher\rs-overlay.lnk");

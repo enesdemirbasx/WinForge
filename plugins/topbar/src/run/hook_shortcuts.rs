@@ -111,7 +111,7 @@ pub(super) unsafe fn handle_shortcuts(k: &KBDLLHOOKSTRUCT, down0: bool) -> bool 
         down0,
     );
     // ShareX owns PrtSc while it runs (#1079); the process list is read only on that key press
-    if let Some(capture) = capture.filter(|_| k.vkCode != VK_SNAPSHOT as u32 || !winrust_common::proc::list().iter().any(|(_, n)| n.eq_ignore_ascii_case("ShareX.exe"))) {
+    if let Some(capture) = capture.filter(|_| k.vkCode != VK_SNAPSHOT as u32 || !winforge_common::proc::list().iter().any(|(_, n)| n.eq_ignore_ascii_case("ShareX.exe"))) {
         if down0 && WIN_HELD.swap(k.vkCode, Relaxed) != k.vkCode {
             if cur & sc::MOD_WIN != 0 {
                 // a key between Win down and up, so Windows does not open Start on release (the same key keeps a
@@ -182,8 +182,8 @@ pub(super) unsafe fn handle_shortcuts(k: &KBDLLHOOKSTRUCT, down0: bool) -> bool 
                     match act {
                         ShellHook::Files => { crate::shared::spawn(|| unsafe { open_files_shortcut(); }); }
                         // Show desktop: the shortcut alone may be primary-only (setting read on each press)
-                        ShellHook::Desktop => { crate::shared::spawn(winrust_common::desktop::toggle_shortcut); }
-                        ShellHook::Settings => { crate::shared::spawn(|| winrust_common::settings::open("ms-settings:")); }
+                        ShellHook::Desktop => { crate::shared::spawn(winforge_common::desktop::toggle_shortcut); }
+                        ShellHook::Settings => { crate::shared::spawn(|| winforge_common::settings::open("ms-settings:")); }
                         ShellHook::Terminal => { crate::shared::spawn(|| unsafe { open_terminal(); }); }
                     }
                 }

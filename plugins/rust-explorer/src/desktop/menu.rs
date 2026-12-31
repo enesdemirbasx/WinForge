@@ -2,9 +2,9 @@
 use crate::*;
 use super::{bin_hidden, desktop_label_size, desktop_scale, icons_hidden, set_desktop_label_size, set_desktop_scale, set_icons_hidden, toggle_bin_hidden, desktop_menu_theme, DESKTOP_SIZES, LABEL_SIZES};
 
-/// "Show the full Windows menu on right-click" replaces WinRust's background menu with Windows'
+/// "Show the full Windows menu on right-click" replaces WinForge's background menu with Windows'
 /// on the desktop (#2584) and on right-clicked real folders (#2882); the 3-lines toolbar button
-/// (`!from_right_click`) always opens WinRust's own folder settings menu.
+/// (`!from_right_click`) always opens WinForge's own folder settings menu.
 fn use_shell_bg(desktop: bool, full_menu: bool, from_right_click: bool, real_dir: bool) -> bool {
     if desktop { full_menu } else { full_menu && from_right_click && real_dir }
 }
@@ -15,8 +15,8 @@ fn is_real_folder_bg(dir: &Path, searching: bool) -> bool {
         && !sh::is_portable(&dir.to_path_buf()) && dir.is_absolute() && dir.is_dir()
 }
 
-/// Opens Windows' native background Shell context menu (desktop or real directory) and handles WinRust actions.
-/// Returns `true` if the Shell menu ran, or `false` if busy/refused so the caller falls back to WinRust's menu.
+/// Opens Windows' native background Shell context menu (desktop or real directory) and handles WinForge actions.
+/// Returns `true` if the Shell menu ran, or `false` if busy/refused so the caller falls back to WinForge's menu.
 #[allow(unsafe_op_in_unsafe_fn)]
 unsafe fn try_shell_bg(h: HWND, dir: &Path, desktop: bool, at: Option<POINT>) -> bool {
     if sh::is_busy() { return false; }
@@ -67,7 +67,7 @@ pub(crate) unsafe fn bg_menu(h: HWND, at: Option<POINT>) {
     let mut apps = super::app_menu::Menu::default();
     // One row per family: two kinds of "new", five ways to open a terminal here, six switches of how the desktop looks.
     // A column of nineteen equal rows is read from the top every time; each family is a submenu now.
-    let disk = env::var_os("ProgramFiles").map(|p| PathBuf::from(p).join(r"winrust-disk\wiztree.exe")).filter(|p| p.is_file());
+    let disk = env::var_os("ProgramFiles").map(|p| PathBuf::from(p).join(r"winforge-disk\wiztree.exe")).filter(|p| p.is_file());
     let paste_lbl = t!("Вставить", "Paste", ar: "لصق", ja: "貼り付け", pt: "Colar", zh: "粘贴", es: "Pegar", de: "Einfügen", fr: "Coller", tr: "Yapıştır", tw: "貼上", uk: "Вставити", pl: "Wklej");
     let new = CreatePopupMenu();
     let choices = newfile::populate(new);
@@ -129,7 +129,7 @@ pub(crate) unsafe fn bg_menu(h: HWND, at: Option<POINT>) {
             menu::item(m, 46, "\u{E9D9}", calc_all_sizes_label(), false);
         }
         menu::item(m, 4, "\u{E72C}", t!("Обновить", "Refresh", ar: "التحديث", ja: "最新の情報に更新", pt: "Atualizar", zh: "刷新", es: "Actualizar", de: "Aktualisieren", fr: "Actualiser", tr: "Yenile", tw: "重新整理", uk: "Оновити", pl: "Odśwież"), false);
-        if disk.is_some() { menu::item(m, 6, "\u{EDA2}", t!("Занятое место (WinRust Disk)", "Disk usage (WinRust Disk)", ar: "استخدام القرص (WinRust Disk)", ja: "ディスク使用量 (WinRust Disk)", pt: "Uso do disco (WinRust Disk)", zh: "磁盘占用（WinRust Disk）", es: "Uso del disco (WinRust Disk)", de: "Speicherbelegung (WinRust Disk)", fr: "Utilisation du disque (WinRust Disk)", tr: "Disk kullanımı (WinRust Disk)", tw: "磁碟使用量（WinRust Disk）", uk: "Зайняте місце (WinRust Disk)", pl: "Użycie dysku (WinRust Disk)"), false); }
+        if disk.is_some() { menu::item(m, 6, "\u{EDA2}", t!("Занятое место (WinForge Disk)", "Disk usage (WinForge Disk)", ar: "استخدام القرص (WinForge Disk)", ja: "ディスク使用量 (WinForge Disk)", pt: "Uso do disco (WinForge Disk)", zh: "磁盘占用（WinForge Disk）", es: "Uso del disco (WinForge Disk)", de: "Speicherbelegung (WinForge Disk)", fr: "Utilisation du disque (WinForge Disk)", tr: "Disk kullanımı (WinForge Disk)", tw: "磁碟使用量（WinForge Disk）", uk: "Зайняте місце (WinForge Disk)", pl: "Użycie dysku (WinForge Disk)"), false); }
         menu::item(m, 5, "\u{E946}", t!("Свойства", "Properties", ar: "خصائص", ja: "プロパティ", pt: "Propriedades", zh: "属性", es: "Propiedades", de: "Eigenschaften", fr: "Propriétés", tr: "Özellikler", tw: "內容", uk: "Властивості", pl: "Właściwości"), false);
         if real_dir { menu::item(m, MENU_MORE as usize, "\u{E712}", more_label(), false); }
     } else {
@@ -162,12 +162,12 @@ pub(crate) unsafe fn bg_menu(h: HWND, at: Option<POINT>) {
         menu::item(view, 45, "\u{E74D}", t!("Показать корзину", "Show Recycle Bin", ar: "إظهار سلة المحذوفات", ja: "ごみ箱を表示", pt: "Mostrar Lixeira", zh: "显示回收站", es: "Mostrar Papelera de reciclaje", de: "Papierkorb anzeigen", fr: "Afficher la Corbeille", tr: "Geri Dönüşüm Kutusu'nu göster", tw: "顯示資源回收筒", ko: "휴지통 표시", uk: "Показати Кошик", pl: "Pokaż kosz"), !bin_hidden());
         menu::item(view, 63, "\u{E74D}", ask_delete::label(), ask_delete::on());
         menu::item(view, viewmode::ICONS_ONLY, "\u{E8A5}", icons_only::label(), icons_only::on());
-        menu::item(view, 44, "\u{E790}", t!("Стиль WinRust для меню значков", "Use WinRust theme for icon menus", ar: "استخدام سمة WinRust لقوائم الرموز",
-            ja: "アイコンのメニューに WinRust テーマを使う", pt: "Usar o tema WinRust nos menus dos ícones",
-            zh: "图标右键菜单使用 WinRust 主题", es: "Usar el tema de WinRust para los menús de iconos",
-            de: "WinRust-Design für Symbolmenüs verwenden", fr: "Utiliser le thème WinRust pour les menus d’icônes",
-            tr: "Simge menüleri için WinRust temasını kullan", tw: "圖示選單使用 WinRust 佈景主題",
-            ko: "아이콘 메뉴에 WinRust 테마 사용", uk: "Стиль WinRust для меню значків", pl: "Używaj motywu WinRust dla menu ikon"), desktop_menu_theme().exists());
+        menu::item(view, 44, "\u{E790}", t!("Стиль WinForge для меню значков", "Use WinForge theme for icon menus", ar: "استخدام سمة WinForge لقوائم الرموز",
+            ja: "アイコンのメニューに WinForge テーマを使う", pt: "Usar o tema WinForge nos menus dos ícones",
+            zh: "图标右键菜单使用 WinForge 主题", es: "Usar el tema de WinForge para los menús de iconos",
+            de: "WinForge-Design für Symbolmenüs verwenden", fr: "Utiliser le thème WinForge pour les menus d’icônes",
+            tr: "Simge menüleri için WinForge temasını kullan", tw: "圖示選單使用 WinForge 佈景主題",
+            ko: "아이콘 메뉴에 WinForge 테마 사용", uk: "Стиль WinForge для меню значків", pl: "Używaj motywu WinForge dla menu ikon"), desktop_menu_theme().exists());
         let program = folder_program();
         menu::item(view, 64, "\u{E8B7}", &folder_program_label(program.as_deref()), program.is_some());
         menu::item(view, 57, "\u{E712}", full_menu_label(), full_menu_marker().exists());
@@ -176,7 +176,7 @@ pub(crate) unsafe fn bg_menu(h: HWND, at: Option<POINT>) {
         apps.append(m);
         menu::sep(m);
         menu::item(m, 4, "\u{E72C}", t!("Обновить", "Refresh", ar: "التحديث", ja: "最新の情報に更新", pt: "Atualizar", zh: "刷新", es: "Actualizar", de: "Aktualisieren", fr: "Actualiser", tr: "Yenile", tw: "重新整理", uk: "Оновити", pl: "Odśwież"), false);
-        if disk.is_some() { menu::item(m, 6, "\u{EDA2}", t!("Занятое место (WinRust Disk)", "Disk usage (WinRust Disk)", ar: "استخدام القرص (WinRust Disk)", ja: "ディスク使用量 (WinRust Disk)", pt: "Uso do disco (WinRust Disk)", zh: "磁盘占用（WinRust Disk）", es: "Uso del disco (WinRust Disk)", de: "Speicherbelegung (WinRust Disk)", fr: "Utilisation du disque (WinRust Disk)", tr: "Disk kullanımı (WinRust Disk)", tw: "磁碟使用量（WinRust Disk）", uk: "Зайняте місце (WinRust Disk)", pl: "Użycie dysku (WinRust Disk)"), false); }
+        if disk.is_some() { menu::item(m, 6, "\u{EDA2}", t!("Занятое место (WinForge Disk)", "Disk usage (WinForge Disk)", ar: "استخدام القرص (WinForge Disk)", ja: "ディスク使用量 (WinForge Disk)", pt: "Uso do disco (WinForge Disk)", zh: "磁盘占用（WinForge Disk）", es: "Uso del disco (WinForge Disk)", de: "Speicherbelegung (WinForge Disk)", fr: "Utilisation du disque (WinForge Disk)", tr: "Disk kullanımı (WinForge Disk)", tw: "磁碟使用量（WinForge Disk）", uk: "Зайняте місце (WinForge Disk)", pl: "Użycie dysku (WinForge Disk)"), false); }
         menu::item(m, 5, "\u{E946}", t!("Свойства", "Properties", ar: "خصائص", ja: "プロパティ", pt: "Propriedades", zh: "属性", es: "Propiedades", de: "Eigenschaften", fr: "Propriétés", tr: "Özellikler", tw: "內容", uk: "Властивості", pl: "Właściwości"), false);
         menu::sep(m);
         menu::item(m, 56, "\u{E710}", t!("Новый фенс", "New fence", ja: "フェンスを新規作成", pt: "Nova cerca", zh: "新建收纳格", es: "Nueva valla", de: "Neuer Fence", fr: "Nouvelle fence", tr: "Yeni çit", tw: "新建收納格", ko: "새 펜스", uk: "Новий фенс", pl: "Nowe ogrodzenie"), false);
@@ -214,8 +214,8 @@ pub(crate) unsafe fn bg_menu(h: HWND, at: Option<POINT>) {
         66 => toggle_show_system(),
         17 => open_cmd(&dir),
         33 | 34 => return open_admin(h, &dir, id == 34),
-        35 => return winrust_common::settings::open("ms-settings:display"),
-        36 => return winrust_common::settings::open("ms-settings:personalization"),
+        35 => return winforge_common::settings::open("ms-settings:display"),
+        36 => return winforge_common::settings::open("ms-settings:personalization"),
         20..=23 | 30 | 31 if !desk() && ui::searching() => { // the hits in place: a reload would close the search
             let (col, asc) = if id < 30 { (id as usize - 20, SORT_ASC.load(Relaxed)) } else { (SORT_COL.load(Relaxed), id == 30) };
             return sort_column(h, ST.with_borrow(|st| st.list), col, asc);
@@ -281,8 +281,8 @@ mod tests {
         // Folder background (#2882): requires full_menu, right-click (not 3-lines toolbar button), and a real directory.
         assert!(use_shell_bg(false, true, true, true));
         assert!(!use_shell_bg(false, false, true, true));
-        assert!(!use_shell_bg(false, true, false, true)); // 3-lines button keeps WinRust's own folder settings menu
-        assert!(!use_shell_bg(false, true, true, false)); // virtual / zip / This PC / search view stays on WinRust's menu
+        assert!(!use_shell_bg(false, true, false, true)); // 3-lines button keeps WinForge's own folder settings menu
+        assert!(!use_shell_bg(false, true, true, false)); // virtual / zip / This PC / search view stays on WinForge's menu
         assert!(!use_shell_bg(false, false, false, false));
     }
 

@@ -84,7 +84,7 @@ fn wait_exit(pids: &[u32], max: std::time::Duration) {
 }
 
 fn stop_with_arg(exe: &str, arg: &'static str) -> Vec<SavedProc> {
-    use winrust_common::proc;
+    use winforge_common::proc;
     let pids: Vec<u32> = proc::pids(exe).into_iter().filter(|&p| proc::cmdline(p).is_some_and(|c| c.contains(arg))).collect();
     let mut saved: Vec<SavedProc> = Vec::new();
     for &p in &pids {
@@ -105,7 +105,7 @@ struct RealCloseEnv {
 
 impl CloseEnv for RealCloseEnv {
     fn explorer_ready(&mut self) -> bool {
-        winrust_common::settings::explorer_ready()
+        winforge_common::settings::explorer_ready()
     }
     fn stop_overlay(&mut self) -> Vec<SavedProc> {
         stop_with_arg("rs-shell.exe", "--overlay")
@@ -117,7 +117,7 @@ impl CloseEnv for RealCloseEnv {
         stop_with_arg("rust-explorer.exe", "--desktop")
     }
     fn start_explorer(&mut self) -> bool {
-        use winrust_common::{proc, settings};
+        use winforge_common::{proc, settings};
         let mut stale = proc::pids("ShellAppRuntime.exe");
         stale.extend(proc::shell_explorers());
         stale.iter().copied().for_each(proc::kill);
@@ -129,14 +129,14 @@ impl CloseEnv for RealCloseEnv {
         thread::sleep(std::time::Duration::from_millis(100));
     }
     fn cleanup_failed_explorer(&mut self) {
-        use winrust_common::proc;
+        use winforge_common::proc;
         let stale = proc::shell_explorers();
         stale.iter().copied().for_each(proc::kill);
         wait_exit(&stale, std::time::Duration::from_secs(2));
     }
     fn respawn(&mut self, procs: &[SavedProc]) {
         for p in procs {
-            let _ = winrust_common::launch::executable_args(&p.exe, &[p.arg]);
+            let _ = winforge_common::launch::executable_args(&p.exe, &[p.arg]);
         }
     }
     fn restore_host(&mut self) {
@@ -149,7 +149,7 @@ impl CloseEnv for RealCloseEnv {
 }
 
 /// "Close the bar" (#302): releases our tray host and desktop so Explorer can take over the shell,
-/// verifies Explorer is actually ready, and rolls back to WinRust if starting Explorer fails or times out.
+/// verifies Explorer is actually ready, and rolls back to WinForge if starting Explorer fails or times out.
 pub(crate) fn close_bar() {
     if CLOSING.swap(true, std::sync::atomic::Ordering::AcqRel) {
         return;
@@ -157,9 +157,9 @@ pub(crate) fn close_bar() {
     let bar = BAR.load(Relaxed);
     // Only an explicit Yes may hand the shell back. No is the default even
     // when the user confirms a menu selection with a repeated Enter key.
-    let prompt = t!("Закрыть панель WinRust и вернуть панель задач Windows?", "Close the WinRust bar and restore the Windows taskbar?", ar: "هل تريد إغلاق شريط WinRust واستعادة شريط مهام Windows؟", ja: "WinRust バーを閉じて Windows のタスクバーに戻しますか？", pt: "Fechar a barra do WinRust e restaurar a barra de tarefas do Windows?", zh: "关闭 WinRust 栏并恢复 Windows 任务栏吗？", es: "¿Cerrar la barra de WinRust y restaurar la barra de tareas de Windows?", de: "WinRust-Leiste schließen und die Windows-Taskleiste wiederherstellen?", fr: "Fermer la barre WinRust et rétablir la barre des tâches Windows ?", tr: "WinRust çubuğu kapatılsın ve Windows görev çubuğu geri yüklensin mi?", tw: "關閉 WinRust 列並還原 Windows 工作列嗎？", uk: "Закрити панель WinRust і повернути панель завдань Windows?", pl: "Zamknąć pasek WinRust i przywrócić pasek zadań systemu Windows?");
+    let prompt = t!("Закрыть панель WinForge и вернуть панель задач Windows?", "Close the WinForge bar and restore the Windows taskbar?", ar: "هل تريد إغلاق شريط WinForge واستعادة شريط مهام Windows؟", ja: "WinForge バーを閉じて Windows のタスクバーに戻しますか？", pt: "Fechar a barra do WinForge e restaurar a barra de tarefas do Windows?", zh: "关闭 WinForge 栏并恢复 Windows 任务栏吗？", es: "¿Cerrar la barra de WinForge y restaurar la barra de tareas de Windows?", de: "WinForge-Leiste schließen und die Windows-Taskleiste wiederherstellen?", fr: "Fermer la barre WinForge et rétablir la barre des tâches Windows ?", tr: "WinForge çubuğu kapatılsın ve Windows görev çubuğu geri yüklensin mi?", tw: "關閉 WinForge 列並還原 Windows 工作列嗎？", uk: "Закрити панель WinForge і повернути панель завдань Windows?", pl: "Zamknąć pasek WinForge i przywrócić pasek zadań systemu Windows?");
     let answer = unsafe {
-        MessageBoxW(bar as HWND, wide(prompt).as_ptr(), wide("WinRust").as_ptr(),
+        MessageBoxW(bar as HWND, wide(prompt).as_ptr(), wide("WinForge").as_ptr(),
             MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2 | MB_SETFOREGROUND)
     };
     if answer != IDYES || crate::fly::PREVIEW.load(Relaxed) {

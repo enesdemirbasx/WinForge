@@ -1,6 +1,6 @@
 //! The `wintools` tile customize pill and 8-app sub-selection overlay panel.
 use super::*;
-use winrust_common::wintools::WtTool;
+use winforge_common::wintools::WtTool;
 
 pub(crate) const ID_WT_TOOL: usize = 200; // + 0..8: individual app checkbox in the wintools panel
 pub(crate) const ID_WT_TOGGLE_ALL: usize = 210; // "Select all" / "Clear all" in the wintools panel
@@ -214,7 +214,7 @@ pub(crate) unsafe fn paint_wt_panel(ui: &Ui, w: f32, i: usize, hover: Option<usi
         let cb = [cell[0] + 14.0, cy - 9.0, cell[0] + 32.0, cy + 9.0];
         if checked {
             ui.round(cb, 3.0, ACCENT, ACCENT);
-            ui.text_in("\u{E73E}", cb, 11.0, 600, ON_ACCENT, DT_CENTER | DT_VCENTER | DT_SINGLELINE, winrust_common::style::icon_face());
+            ui.text_in("\u{E73E}", cb, 11.0, 600, ON_ACCENT, DT_CENTER | DT_VCENTER | DT_SINGLELINE, winforge_common::style::icon_face());
         } else {
             ui.round(cb, 3.0, rgb(34, 34, 36), rgb(108, 108, 114));
         }

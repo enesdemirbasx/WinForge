@@ -5,7 +5,7 @@ use windows_sys::Win32::System::{DataExchange::*, Memory::*};
 
 fn enabled(key: &str) -> bool {
     let default = u32::from(matches!(key, "DetectFormat" | "RenamePasted"));
-    winrust_common::reg::get_dword(r"HKCU\Software\WinRust\Enhancements", key).unwrap_or(default) != 0
+    winforge_common::reg::get_dword(r"HKCU\Software\WinForge\Enhancements", key).unwrap_or(default) != 0
 }
 
 const BITMAP: u32 = 2;

@@ -10,7 +10,7 @@ Talimatın bölümleri ile depodaki karşılıkları. "Durum" yalnızca **kanıt
 | 1 | Kaynaktan derlenebilir | Cargo workspace + `scripts\build-all.ps1` | kaynakta var; derleme M1'de |
 | 2 | Tek yükleyici / bileşen seçimi / sıra | `src/main.rs` PLUGINS (4 grup, `bulk` bayrağı), `selection.rs`, kurulum sırası topbar→rust-explorer | kaynakta var |
 | 3 | Journal / rollback / 15 dk try | `src/install/journal*`, `rollback()`, `trial.rs`, `cli.rs` `try` | kaynakta var |
-| 4 | İmzalı manifest otomatik güncelleme | `src/update/` + ed25519 + `update-key.pub` + `tools/winrust-sign` | kaynakta var |
+| 4 | İmzalı manifest otomatik güncelleme | `src/update/` + ed25519 + `update-key.pub` + `tools/winforge-sign` | kaynakta var |
 | 5 | 15 dil, Türkçe eksiksiz, RTL, fallback | `common/src/i18n.rs` `Lang` **15 dil**: en, ru, ja, pt, zh, cs, es, de, fr, tr, zh-TW, ko, uk, ar, **pl**; `pl` için `tables.rs` 165 anahtar, `shortcuts/catalog.rs` 87 kısayol, `rust-search` `KNOWN` 56 + `SETTINGS` 2, `t!` çağrılarında `pl:` kolları | 15 dil tamamlandı; eksik kol İngilizceye düşer; `ar` için **RTL kısmi**: `common/src/rtl.rs::apply` (`WS_EX_LAYOUTRTL`) tüm GUI pencerelerinde çağrılıyor, topbar D2D yüzeyi bilinçli hariç; Türkçe kol tamam; `README.pl.md`/`ROADMAP.pl.md` mevcut |
 | 6 | 13 tema | `common/src/style/mod.rs` (Normal, Terminal, Dock, Tiling, White Road, Ruby, Sakura, Lagoon, Win98, Win7, Oxid = Mac, + açık/koyu) | kaynakta var; görsel doğrulama M12'de |
 | 7 | Win32/MSVC/Rust stable | rustc 1.101 kuruldu, edition 2024, `windows`/`windows-sys` | araç hazır, MSVC linker M1'de doğrulanacak |

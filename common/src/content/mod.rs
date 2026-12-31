@@ -194,7 +194,7 @@ mod tests {
 
     fn temp_dir(tag: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "winrust-{tag}-{}-{}",
+            "winforge-{tag}-{}-{}",
             std::process::id(),
             SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()
         ));
@@ -319,7 +319,7 @@ mod tests {
         let mut book = ZipWriter::new(Cursor::new(Vec::new()));
         let shared = r#"<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><si><t>SharedValue</t></si></sst>"#;
         let sheet = r#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row>
-          <c r="A1" t="inlineStr"><is><t>WinRustQ729</t></is></c>
+          <c r="A1" t="inlineStr"><is><t>WinForgeQ729</t></is></c>
           <c r="B1" t="inlineStr"><is><r><t>Rich</t></r><r><t>&#x4E2D;&#x6587;&amp;Text</t></r><rPh sb="0" eb="1"><t>phonetic</t></rPh></is></c>
           <c r="C1" t="s"><v>12345</v></c><c r="D1"><f>FORMULAONLY()</f><v>987654</v></c>
           <c r="E1" t="inlineStr"><is><t xml:space="preserve">end </t></is></c>
@@ -329,7 +329,7 @@ mod tests {
             book.start_file(name, SimpleFileOptions::default()).unwrap();
             book.write_all(part.as_bytes()).unwrap();
         }
-        let dir = std::env::temp_dir().join(format!("winrust-inline-xlsx-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("winforge-inline-xlsx-{}", std::process::id()));
         fs::create_dir(&dir).unwrap();
         let path = dir.join("inline.xlsx");
         fs::write(&path, book.finish().unwrap().into_inner()).unwrap();
@@ -338,7 +338,7 @@ mod tests {
         let cache = Mutex::new(Cache::default());
         let mut results = Vec::new();
         for _ in 0..2 {
-            for (phrase, expected) in [("winrustq729", true), ("rich\u{4e2d}\u{6587}&text", true), ("sharedvalue", true), ("othersheet", true), ("end ", true), ("winrustq729rich", false), ("12345", false), ("formulaonly", false), ("987654", false), ("phonetic", false)] {
+            for (phrase, expected) in [("winforgeq729", true), ("rich\u{4e2d}\u{6587}&text", true), ("sharedvalue", true), ("othersheet", true), ("end ", true), ("winforgeq729rich", false), ("12345", false), ("formulaonly", false), ("987654", false), ("phonetic", false)] {
                 results.push((phrase, expected, !grep(&files, phrase, &cache, || true, |_| ()).is_empty()));
             }
         }

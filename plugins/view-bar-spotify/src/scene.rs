@@ -176,7 +176,7 @@ impl Scene {
         let wide = self.w as u32;
         let img = match o.scenery {
             Scenery::Image => Pic::file(&o.file, wide),
-            // como o WinRust: destaque do Windows, slides ou arquivo apagado
+            // como o WinForge: destaque do Windows, slides ou arquivo apagado
             Scenery::Original => reg(w!("Control Panel\\Desktop"), w!("WallPaper")).and_then(|f| Pic::file(&f, wide)).or_else(|| Pic::file(&format!("{}\\Microsoft\\Windows\\Themes\\TranscodedWallpaper", std::env::var("APPDATA").unwrap_or_default()), wide)),
             Scenery::Cover => self.m.cover.as_ref().map(|c| c.small(64).blur()),
             Scenery::Land => None,

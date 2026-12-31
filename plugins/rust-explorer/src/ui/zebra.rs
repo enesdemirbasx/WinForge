@@ -101,7 +101,7 @@ mod tests {
 
     #[test]
     fn persistence_round_trips_in_temp_dir() {
-        let tmp = std::env::temp_dir().join(format!("winrust-zebra-test-{}", std::process::id()));
+        let tmp = std::env::temp_dir().join(format!("winforge-zebra-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&tmp);
         assert!(!load_in(&tmp), "defaults to off when missing");
         set_in(&tmp, true);

@@ -104,7 +104,7 @@ mod tests {
         struct Guard(PathBuf, PathBuf);
         impl Drop for Guard {
             fn drop(&mut self) {
-                let _ = std::process::Command::new(winrust_common::launch::system_program("icacls"))
+                let _ = std::process::Command::new(winforge_common::launch::system_program("icacls"))
                     .arg(&self.1).args(["/remove:d", "*S-1-1-0", "/Q"]).output();
                 let _ = fs::remove_dir_all(&self.0);
             }
@@ -117,7 +117,7 @@ mod tests {
         set_times(&locked, SystemTime::now() - Duration::from_secs(60 * 86400));
         assert!(!idle(&d.join("missing"), 30));
         assert!(idle(&locked, 30));
-        assert!(std::process::Command::new(winrust_common::launch::system_program("icacls"))
+        assert!(std::process::Command::new(winforge_common::launch::system_program("icacls"))
             .arg(&locked).args(["/deny", "*S-1-1-0:(RD)", "/Q"]).output().unwrap().status.success());
         assert!(locked.symlink_metadata().is_ok() && fs::read_dir(&locked).is_err());
         assert!(!idle(&locked, 30));

@@ -1,7 +1,7 @@
 //! M16 recovery: `plugin-launcher recover --yes` (also reachable from the Task Manager's Center page).
 //! What it does, in order:
 //! 1. rolls back every installed plugin (the journals give Windows back its old values; a value the user changed stays);
-//! 2. removes a WinRust shell left in Winlogon and makes sure Explorer is the shell with its taskbar again, so the
+//! 2. removes a WinForge shell left in Winlogon and makes sure Explorer is the shell with its taskbar again, so the
 //!    desktop is never left unreachable;
 //! 3. reports Defender / SmartScreen switches that someone turned off — read only, recovery never disables security.
 use crate::*;
@@ -22,7 +22,7 @@ fn save_report(text: &str) {
 }
 
 fn security_note() -> String {
-    let vals: Vec<(&'static str, Option<u32>)> = SECURITY.iter().map(|(key, name, label)| (*label, winrust_common::reg::get_dword(key, name))).collect();
+    let vals: Vec<(&'static str, Option<u32>)> = SECURITY.iter().map(|(key, name, label)| (*label, winforge_common::reg::get_dword(key, name))).collect();
     let off = disabled_switches(&vals);
     if off.is_empty() {
         t!("Безопасность Windows: переключатели не тронуты.", "Windows security: the switches are untouched.", ar: "أمان Windows: لم تُمسّ المفاتيح.", ja: "Windows のセキュリティ: スイッチは変更されていません。", pt: "Segurança do Windows: as opções não foram alteradas.", zh: "Windows 安全：开关未被改动。", es: "Seguridad de Windows: los interruptores no se tocaron.", de: "Windows-Sicherheit: Die Schalter sind unverändert.", fr: "Sécurité Windows : les interrupteurs sont intacts.", tr: "Windows güvenliği: anahtarlara dokunulmadı.", tw: "Windows 安全性：開關未被改動。", uk: "Безпека Windows: перемикачі не змінено.", pl: "Zabezpieczenia Windows: przełączniki są nietknięte.").to_string()
@@ -31,17 +31,17 @@ fn security_note() -> String {
     }
 }
 
-/// Drops a WinRust shell from HKCU/HKLM Winlogon and starts Explorer if no shell is up.
+/// Drops a WinForge shell from HKCU/HKLM Winlogon and starts Explorer if no shell is up.
 fn fix_shell() -> Result<(), String> {
     for root in ["HKCU", "HKLM"] {
         let key = format!(r"{root}\{WINLOGON}");
-        if let Some(v) = winrust_common::reg::get_text(&key, "Shell") {
-            if shell_is_ours(&v) && !winrust_common::reg::delete_value(&key, "Shell") {
+        if let Some(v) = winforge_common::reg::get_text(&key, "Shell") {
+            if shell_is_ours(&v) && !winforge_common::reg::delete_value(&key, "Shell") {
                 return Err(format!("{key}\\Shell"));
             }
         }
     }
-    winrust_common::settings::ensure_explorer_shell();
+    winforge_common::settings::ensure_explorer_shell();
     Ok(())
 }
 

@@ -182,7 +182,7 @@ pub(super) fn set_vol(v: f32) {
 }
 
 fn volume_file() -> Option<PathBuf> {
-    Some(PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join(r"WinRust\player-volume.txt"))
+    Some(PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join(r"WinForge\player-volume.txt"))
 }
 
 /// The volume of the last time, in percent; a missing or damaged file leaves the usual one.

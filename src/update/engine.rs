@@ -4,7 +4,7 @@ use std::{
     io::ErrorKind,
     path::{Path, PathBuf},
 };
-use winrust_common::tf;
+use winforge_common::tf;
 
 use super::{manifest, swap};
 use manifest::{Manifest, VersionAction, sha256_hex, ver, version_action, verify};
@@ -140,7 +140,7 @@ pub(crate) fn check_release(
 ) -> Result<String, String> {
     let m = fetch_manifest(cfg.base, cfg.work, cfg.key, cfg.tag, transport)?;
     if cfg.approved.is_some_and(|v| v != m.version) {
-        return Err(winrust_common::t!("Версия изменилась. Проверьте снова.", "Release changed. Check again.", ar: "تغيّر الإصدار. تحقق مرة أخرى.", tw: "可用的版本已變更，請重新檢查更新。", uk: "Версія змінилася. Перевірте ще раз.", es: "La versión publicada cambió. Compruebe de nuevo.", tr: "Sürüm değişti. Yeniden denetleyin.", pl: "Wydanie się zmieniło. Sprawdź ponownie.").into());
+        return Err(winforge_common::t!("Версия изменилась. Проверьте снова.", "Release changed. Check again.", ar: "تغيّر الإصدار. تحقق مرة أخرى.", tw: "可用的版本已變更，請重新檢查更新。", uk: "Версія змінилася. Перевірте ще раз.", es: "La versión publicada cambió. Compruebe de nuevo.", tr: "Sürüm değişti. Yeniden denetleyin.", pl: "Wydanie się zmieniło. Sprawdź ponownie.").into());
     }
     // Only a newer release replaces anything: an older signed manifest is a rollback attack, an equal one would
     // overwrite a local build of the same version.
@@ -152,7 +152,7 @@ pub(crate) fn check_release(
             return Err(tf!("{}: релиз старше установленного, отказ", "{}: older than the installed release, refused", ar: "{}: أقدم من الإصدار المثبّت، رُفض", ja: "{}: インストール済みのリリースより古いため拒否しました", pt: "{}: mais antiga que a versão instalada, recusada", zh: "{}：比已安装的版本旧，已拒绝", es: "{}: es anterior a la versión instalada, rechazada", de: "{}: Version älter als die installierte, abgelehnt", fr: "{} : version antérieure à celle installée, mise à jour refusée", tr: "{}: kurulu sürümden eski; reddedildi", tw: "{}：版本舊於目前已安裝的發行版本，已拒絕", uk: "{}: реліз старіший за встановлений, відмова", pl: "{}: starsze niż zainstalowane wydanie, odrzucono", m.version));
         }
         VersionAction::UpToDate => {
-            return Ok(winrust_common::install::up_to_date(&m.version));
+            return Ok(winforge_common::install::up_to_date(&m.version));
         }
         VersionAction::Proceed => {}
     }
@@ -184,7 +184,7 @@ pub(crate) fn check_release(
             Err(e) => errs.push(e),
         }
     }
-    let msg = if done.is_empty() { winrust_common::install::up_to_date(&m.version) } else { tf!("{}: обновлено {}", "{}: updated {}", ar: "{}: حُدّث {}", ja: "{}: {} を更新しました", pt: "{}: atualizado {}", zh: "{}：已更新 {}", es: "{}: actualizado {}", de: "{}: {} aktualisiert", fr: "{} : {} mis à jour", tr: "{}: {} güncellendi", tw: "{}：已更新 {}", uk: "{}: оновлено {}", pl: "{}: zaktualizowano {}", m.version, done.join(", ")) };
+    let msg = if done.is_empty() { winforge_common::install::up_to_date(&m.version) } else { tf!("{}: обновлено {}", "{}: updated {}", ar: "{}: حُدّث {}", ja: "{}: {} を更新しました", pt: "{}: atualizado {}", zh: "{}：已更新 {}", es: "{}: actualizado {}", de: "{}: {} aktualisiert", fr: "{} : {} mis à jour", tr: "{}: {} güncellendi", tw: "{}：已更新 {}", uk: "{}: оновлено {}", pl: "{}: zaktualizowano {}", m.version, done.join(", ")) };
     if errs.is_empty() {
         if cfg.only.is_none() {
             fs::write(&vfile, &m.version).map_err(|e| format!("{msg}; version.txt: {e}"))?; // failed files are retried: the version is recorded only when all went through

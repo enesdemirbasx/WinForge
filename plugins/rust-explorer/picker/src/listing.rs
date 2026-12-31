@@ -28,7 +28,7 @@ pub fn matches(name: &str, spec: &str) -> bool {
 }
 
 fn sort_rows(rows: &mut [Row]) {
-    rows.sort_by_cached_key(|r| (!r.dir, winrust_common::files::name_key(&r.name)));
+    rows.sort_by_cached_key(|r| (!r.dir, winforge_common::files::name_key(&r.name)));
 }
 
 fn scan(path: &Path, stale: impl Fn() -> bool) -> io::Result<Vec<Row>> {
@@ -194,7 +194,7 @@ mod tests {
 
     #[test]
     fn scan_sorts_folder_with_superscript_names() {
-        let dir = std::env::temp_dir().join(format!("winrust-picker-sort-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("winforge-picker-sort-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         for name in ["dir10", "Dir2", "²dir", "11dir", "9dir"] {

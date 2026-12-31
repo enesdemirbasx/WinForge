@@ -139,7 +139,7 @@ mod tests {
         let b = solid_bmp([0x12, 0x34, 0x56]);
         assert_eq!((b.len(), &b[..2]), (54 + 8 * 8 * 3, &b"BM"[..]));
         assert_eq!(u32::from_le_bytes(b[2..6].try_into().unwrap()) as usize, b.len());
-        let file = std::env::temp_dir().join(format!("winrust-solid-{}.bmp", std::process::id()));
+        let file = std::env::temp_dir().join(format!("winforge-solid-{}.bmp", std::process::id()));
         std::fs::write(&file, &b).unwrap();
         // GDI reads it, as rust-explorer's desktop does
         unsafe {
@@ -157,7 +157,7 @@ mod tests {
     #[test]
     fn the_preview_of_a_solid_color_is_even() {
         use windows_sys::Win32::Graphics::GdiPlus::{GdiplusShutdown, GdiplusStartup, GdiplusStartupInput};
-        let file = std::env::temp_dir().join(format!("winrust-solid-preview-{}.bmp", std::process::id()));
+        let file = std::env::temp_dir().join(format!("winforge-solid-preview-{}.bmp", std::process::id()));
         std::fs::write(&file, solid_bmp([0x2F, 0x6F, 0xA8])).unwrap();
         unsafe {
             let (mut token, mut input): (usize, GdiplusStartupInput) = (0, std::mem::zeroed());
@@ -189,7 +189,7 @@ mod tests {
 
     #[test]
     fn a_refused_picture_leaves_no_file_and_an_older_one_stays() {
-        let dir = std::env::temp_dir().join(format!("winrust-wall-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("winforge-wall-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let files = || std::fs::read_dir(&dir).unwrap().count();

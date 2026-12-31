@@ -31,7 +31,7 @@ fn name() -> String {
     let mut session = 0;
     unsafe { ProcessIdToSessionId(GetCurrentProcessId(), &mut session) };
     let test = if cfg!(test) { "-test" } else { "" };
-    format!(r"\\.\pipe\winrust-topbar-agent-{session}{test}")
+    format!(r"\\.\pipe\winforge-topbar-agent-{session}{test}")
 }
 
 /// `topbar --hook`: the event from stdin to the bar; for a permission request its answer to stdout. Always quiet on

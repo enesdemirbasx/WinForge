@@ -5,7 +5,7 @@
 use super::*;
 use super::parts::layout;
 use windows_sys::Win32::Graphics::GdiPlus as gp;
-use winrust_common::mods::parts::{Icon, Part};
+use winforge_common::mods::parts::{Icon, Part};
 
 /// The parts' content width at this scale (the pill adds its padding).
 pub(super) unsafe fn content_width(dc: HDC, f: HFONT, parts: &[Part]) -> i32 {

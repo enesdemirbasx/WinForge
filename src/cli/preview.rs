@@ -1,6 +1,6 @@
 //! Read-only install preview arguments and JSON output.
 use std::fmt::Write;
-use winrust_common::wintools::WtSelection;
+use winforge_common::wintools::WtSelection;
 
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) struct PreviewArgs<'a> {
@@ -120,7 +120,7 @@ fn json_string(out: &mut String, value: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use winrust_common::wintools::WtTool;
+    use winforge_common::wintools::WtTool;
 
     #[test]
     fn preview_flags_never_fall_through_to_normal_commands() {

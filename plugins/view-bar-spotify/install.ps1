@@ -1,11 +1,11 @@
 # View Bar Spotify, by jefimdev
-# Installs the mod into WinRust and starts it. Run it again to update; -Uninstall removes everything.
+# Installs the mod into WinForge and starts it. Run it again to update; -Uninstall removes everything.
 # Uses the ready "app" folder of the release zip. Without it, builds from src (needs Rust).
 param([switch]$Uninstall)
 $ErrorActionPreference = 'Stop'
 $programs = if ($env:ProgramW6432) { $env:ProgramW6432 } else { $env:ProgramFiles }
-$mods = "$env:APPDATA\WinRust\mods"
-$dest = "$env:LOCALAPPDATA\WinRust\spotify-widget"
+$mods = "$env:APPDATA\WinForge\mods"
+$dest = "$env:LOCALAPPDATA\WinForge\spotify-widget"
 $bin = "$env:LOCALAPPDATA\Microsoft\WindowsApps"
 $releases = 'https://github.com/jefimdev/view-bar-spotify/releases'
 
@@ -53,7 +53,7 @@ if (-not [Environment]::Is64BitOperatingSystem -or [Environment]::OSVersion.Vers
     Fail 'View Bar Spotify needs 64-bit Windows 10 version 2004 or later, or Windows 11.'
 }
 if (-not (Test-Path "$programs\rs-search\rs-launcher.exe")) {
-    Fail 'WinRust was not found. Install it first: https://github.com/HuhDept/WinRust'
+    Fail 'WinForge was not found. Install it first: https://github.com/enesdemirbasx/WinForge'
 }
 
 # everything is ready before the running widget closes: a failed build changes nothing

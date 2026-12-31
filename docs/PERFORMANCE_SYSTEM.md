@@ -1,4 +1,4 @@
-# WinRust Ultimate — Performans Sistemi Tasarımı (M0)
+# WinForge Ultimate — Performans Sistemi Tasarımı (M0)
 
 Tarih: 29.12.2026. Kaynak: `docs/CURRENT_PROJECT_AUDIT.md` §3.
 
@@ -16,7 +16,7 @@ bayrak dosyası (MemAuto/Calm). Altı satır `debloat.exe --apply|--undo <grup>`
 | Öğe | İşlev | Geri alma |
 |---|---|---|
 | `Measure` | Baseline: boşta CPU (`GetSystemTimes` 2 sn aralık), RAM (`GlobalMemoryStatusEx`), standby (`GetPerformanceInfo` / `NtQuerySystemInformation`), arka plan proses sayısı, disk boşta IO (`IOCTL_DISK_PERFORMANCE`), açılış süresi (`GetTickCount64` – `GetLocaleInfo` değil: kayıttan `HKLM\...\Diagnosis\BootTime` / Event 100), arama süresi (rs-exe ile, yönetici gerekir → "ölçülemedi" yazılır). | — |
-| `Profile` | `Default, Gaming, CompetitiveGaming, Work, Development, PowerSaving, Custom`; her biri `Vec<Action>`; kayıt `%ProgramData%\WinRust\profiles.json`; geçiş öncesi mevcut durum `before-<ts>.json`; tek tıkla uygula/geri dön. | `before-*.json` |
+| `Profile` | `Default, Gaming, CompetitiveGaming, Work, Development, PowerSaving, Custom`; her biri `Vec<Action>`; kayıt `%ProgramData%\WinForge\profiles.json`; geçiş öncesi mevcut durum `before-<ts>.json`; tek tıkla uygula/geri dön. | `before-*.json` |
 | `Trigger` | İsteğe bağlı: oyun süreci başlayınca Gaming (süreç adı listesi), pilde PowerSaving; kapalı varsayılan. | Profil geri dönüşü |
 | `Actions` | 9.1–9.15 tek tek: Game Mode (servis durdur, launcher/sync kapat, EcoQoS + idle priority, izleme, oyun kapanınca geri dön), Work Mode (kullanıcı seçtiği uygulamalar), Memory Optimization (tek seferlik + otomatik + minimize önceliği + tüketici listesi + dosya önbelleği uyarısı), Quiet Background, Start/Widgets/Phone Link (IFEO öncesi yedek), Updater Optimization (üçüncü taraf analiz + winget haftalık görev seçeneği), Defender exclusions (ayrı ayrı + kapsam uyarısı), NTFS (sürücü uygunluk, mevcut değer, yedek, doğrulama), DNS/hosts (preset/custom/flush/ad-block + izin listesi), Background Optimization, VBS/HVCI (ayrı onay + yeniden başlatma), Debloat (kategori bazlı + değişiklik önizleme + Undo), Purge (dry-run + öğe seçimi + Advanced + açık onay), Startup Manager (Logon/Boot Tasks, süreler), What's Slow (DPC/interrupt/hung/disk/boot/standby). | Her eylem `JournalEntry` üretir |
 | `Compare` | `Measure` önce/sonra; **yüzde uydurulmaz**: ham değer + fark; artırmayan eylem "iyileştirme yok" diye işaretlenir. | — |

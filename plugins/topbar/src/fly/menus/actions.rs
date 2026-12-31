@@ -78,7 +78,7 @@ unsafe fn app_menu_path_inner(hw: HWND, path: &str, app_idx: Option<usize>, x: i
             return;
         }
         3 => {
-            winrust_common::reveal(path);
+            winforge_common::reveal(path);
         }
         4 => {
             start_toggle(path);
@@ -98,10 +98,10 @@ pub(in crate::fly) fn output_title() -> &'static str {
     t!("Вывод звука", "Audio output", ar: "إخراج الصوت", ja: "音声出力", pt: "Saída de áudio", zh: "音频输出", es: "Salida de audio", tw: "音訊輸出", uk: "Вивід звуку", fr: "Sortie audio", de: "Audioausgabe", tr: "Ses çıkışı", pl: "Wyjście audio")
 }
 
-pub(in crate::fly) fn output_items(devices: &[winrust_common::audio::Dev]) -> Vec<MItem> {
+pub(in crate::fly) fn output_items(devices: &[winforge_common::audio::Dev]) -> Vec<MItem> {
     devices.iter().enumerate().map(|(i, dev)| {
         // Prefix duplicates so the number survives truncation on a narrow menu.
-        let same = |d: &&winrust_common::audio::Dev| d.name == dev.name;
+        let same = |d: &&winforge_common::audio::Dev| d.name == dev.name;
         let label = if devices.iter().filter(same).nth(1).is_some() {
             format!("{}. {}", devices[..i].iter().filter(same).count() + 1, dev.name)
         } else {
@@ -113,7 +113,7 @@ pub(in crate::fly) fn output_items(devices: &[winrust_common::audio::Dev]) -> Ve
 
 /// The sound outputs to pick from. `back`: opened from the quick settings, which return once a device is picked.
 pub(crate) unsafe fn output_menu(back: bool) {
-    use winrust_common::audio;
+    use winforge_common::audio;
     let devices = audio::devices(false);
     if devices.is_empty() {
         let msg = t!("Нет доступных устройств вывода", "No audio outputs available", ar: "لا توجد مخارج صوت متاحة", ja: "使用可能な出力デバイスがありません", pt: "Nenhuma saída disponível", zh: "没有可用的音频输出设备", es: "No hay salidas de audio disponibles", tw: "沒有可用的音訊輸出裝置", uk: "Немає доступних пристроїв виведення", fr: "Aucune sortie audio disponible", de: "Keine Audioausgabe verfügbar", tr: "Kullanılabilir ses çıkışı yok", pl: "Brak dostępnych urządzeń wyjściowych dźwięku");

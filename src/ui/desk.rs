@@ -8,7 +8,7 @@ pub(crate) const GREY: u32 = rgb(154, 163, 173);
 
 /// How a component looks now.
 pub(crate) struct Look {
-    pub(crate) on: bool,                                // the WinRust part, not the grey Windows one
+    pub(crate) on: bool,                                // the WinForge part, not the grey Windows one
     pub(crate) word: Option<(&'static str, bool)>,      // its state, true = something goes away or failed
     pub(crate) faded: bool,                             // cannot be clicked in this mode
     pub(crate) now: bool,                               // the running step
@@ -140,7 +140,7 @@ pub(super) unsafe fn paint(ui: &Ui, hover: Option<usize>) {
                 (false, true) => ACCENT,
                 _ => INK,
             };
-            ui.text_in("\u{E713}", gear_box(PLUGINS[i].name), 12.0, 400, fg, DT_CENTER | DT_VCENTER | DT_SINGLELINE, winrust_common::style::icon_face());
+            ui.text_in("\u{E713}", gear_box(PLUGINS[i].name), 12.0, 400, fg, DT_CENTER | DT_VCENTER | DT_SINGLELINE, winforge_common::style::icon_face());
         }
     }
     paint_group_headings(ui);
@@ -187,7 +187,7 @@ pub(crate) unsafe fn window(ui: &Ui, i: usize, l: &Look, hot: bool) {
     let one_line = if cap_h > 30.0 { DT_WORDBREAK | DT_EDITCONTROL } else { DT_SINGLELINE | DT_VCENTER };
     let top = if cap_h > 30.0 { 3.0 } else { 0.0 };
     ui.text(name, [b[0] + 9.0, b[1] + top, cap_r, b[1] + cap_h], 12.0, 600, fg, DT_LEFT | DT_END_ELLIPSIS | one_line);
-    ui.text_in(mark(l), [b[2] - 25.0, b[1], b[2] - 7.0, b[1] + 25.0], 11.0, 400, fg, DT_CENTER | DT_VCENTER | DT_SINGLELINE, winrust_common::style::icon_face());
+    ui.text_in(mark(l), [b[2] - 25.0, b[1], b[2] - 7.0, b[1] + 25.0], 11.0, 400, fg, DT_CENTER | DT_VCENTER | DT_SINGLELINE, winforge_common::style::icon_face());
     let foot = if p.name == "wintools" && PAGE.get() == 0 && !UPD_ONLY.get() { 46.0 } else if l.word.is_some() { 22.0 } else { 8.0 };
     art(ui, p, [b[0] + 8.0, b[1] + cap_h + 6.0, b[2] - 8.0, b[3] - foot], l.on);
     if let Some((word, bad)) = l.word {
@@ -212,7 +212,7 @@ pub(crate) fn word_color(on: bool, bad: bool) -> u32 {
 }
 
 pub(crate) unsafe fn taskbar(ui: &Ui, i: usize, s: &State, hover: Option<usize>) {
-    let (l, b, icons) = (s.look(i), part_box("topbar"), winrust_common::style::icon_face());
+    let (l, b, icons) = (s.look(i), part_box("topbar"), winforge_common::style::icon_face());
     let hot = hover == Some(ID_CHECK + i);
     let (bg, fg) = if l.on { (rgb(21, 24, 27), LIT) } else { (rgb(227, 232, 238), INK) };
     ui.shape(b, 0.0, argb(if hot { lerp(bg, GREY, 0.25) } else { bg }, 255));
@@ -220,7 +220,7 @@ pub(crate) unsafe fn taskbar(ui: &Ui, i: usize, s: &State, hover: Option<usize>)
         ui.shape([b[0], b[1], b[2], b[1] + 3.0], 0.0, argb(rgb(255, 255, 255), 90 + (165.0 * pulse()) as u8));
     }
     ui.text_in(mark(&l), [14.0, b[1], 32.0, b[3]], 12.0, 400, fg, DT_CENTER | DT_VCENTER | DT_SINGLELINE, icons);
-    let name = format!("{} · {}", PLUGINS[i].title.get(), if l.on { "WinRust" } else { "Windows" });
+    let name = format!("{} · {}", PLUGINS[i].title.get(), if l.on { "WinForge" } else { "Windows" });
     ui.text(&name, [40.0, b[1], 390.0, b[3]], 13.0, 600, fg, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
     for (k, g) in ["\u{E80A}", "\u{E721}", "\u{E8B7}", "\u{E774}", "\u{E715}"].into_iter().enumerate() {
         let x = DESK_W / 2.0 + (k as f32 - 2.0) * 36.0;
@@ -251,7 +251,7 @@ pub(crate) unsafe fn headline(ui: &Ui, s: &State, over: Option<usize>) {
                 (d, SOFT)
             } else if !msg.is_empty() {
                 (msg, if ok { SOFT } else { red })
-            } else if !winrust_common::proc::elevated() {
+            } else if !winforge_common::proc::elevated() {
                 (t!("Нет прав администратора: запустите от имени администратора", "Not an administrator: run the installer as administrator", ar: "لست مسؤولًا: شغّل المثبّت كمسؤول", ja: "管理者ではありません: 管理者として実行してください", pt: "Sem direitos de administrador: execute como administrador", zh: "没有管理员权限：请以管理员身份运行", es: "Sin permisos de administrador: ejecuta el instalador como administrador", de: "Kein Administrator: Starten Sie das Setup als Administrator", fr: "Vous n’êtes pas administrateur : relancez l’installeur en tant qu’administrateur", tr: "Yönetici izni yok: kurucuyu yönetici olarak aç", tw: "沒有系統管理員權限：請以系統管理員身分執行安裝程式", ko: "관리자 권한이 없습니다. 설치 프로그램을 관리자 권한으로 실행하세요.", uk: "Немає прав адміністратора: запустіть від імені адміністратора", pl: "Brak uprawnień administratora: uruchom instalator jako administrator").into(), red)
             } else if s.upd {
                 (t!("Отмеченное обновится из этой версии установщика. Настройки сохраняются.", "The ticked components are updated from this installer. Settings are kept.", ar: "تُحدّث المكونات المحددة من هذا المثبّت. وتبقى الإعدادات كما هي.", ja: "チェックしたものをこのインストーラーから更新します。設定は保持されます。", pt: "Os marcados são atualizados a partir deste instalador. As configurações são mantidas.", zh: "勾选的组件将用此安装程序更新，设置会保留。", es: "Los componentes marcados se actualizan desde este instalador. La configuración se conserva.", tw: "已勾選的元件將由此安裝程式進行更新，設定將會保留。", uk: "Позначені компоненти оновляться з цієї версії інсталятора. Параметри зберігаються.", tr: "İşaretli bileşenler bu yükleyici sürümünden güncellenir. Ayarlar korunur.", pl: "Zaznaczone komponenty zostaną zaktualizowane z tego instalatora. Ustawienia są zachowywane.").into(), SOFT)
@@ -267,7 +267,7 @@ pub(crate) unsafe fn headline(ui: &Ui, s: &State, over: Option<usize>) {
             (head, sub, fg)
         }
         2 => {
-            let head = if all { t!("Удаление WinRust", "Removing WinRust", ar: "جارٍ إزالة WinRust", ja: "WinRust を削除しています", pt: "Removendo a WinRust", zh: "正在移除 WinRust", es: "Quitando WinRust", de: "WinRust wird entfernt", fr: "Désinstallation de WinRust", tr: "WinRust kaldırılıyor", tw: "正在移除 WinRust", uk: "Видалення WinRust", pl: "Usuwanie WinRust") } else { t!("Установка WinRust", "Installing WinRust", ar: "جارٍ تثبيت WinRust", ja: "WinRust をインストールしています", pt: "Instalando a WinRust", zh: "正在安装 WinRust", es: "Instalando WinRust", de: "WinRust wird installiert", fr: "Installation de WinRust", tr: "WinRust yükleniyor", tw: "正在安裝 WinRust", uk: "Установлення WinRust", pl: "Instalowanie WinRust") };
+            let head = if all { t!("Удаление WinForge", "Removing WinForge", ar: "جارٍ إزالة WinForge", ja: "WinForge を削除しています", pt: "Removendo a WinForge", zh: "正在移除 WinForge", es: "Quitando WinForge", de: "WinForge wird entfernt", fr: "Désinstallation de WinForge", tr: "WinForge kaldırılıyor", tw: "正在移除 WinForge", uk: "Видалення WinForge", pl: "Usuwanie WinForge") } else { t!("Установка WinForge", "Installing WinForge", ar: "جارٍ تثبيت WinForge", ja: "WinForge をインストールしています", pt: "Instalando a WinForge", zh: "正在安装 WinForge", es: "Instalando WinForge", de: "WinForge wird installiert", fr: "Installation de WinForge", tr: "WinForge yükleniyor", tw: "正在安裝 WinForge", uk: "Установлення WinForge", pl: "Instalowanie WinForge") };
             let now = match s.steps.iter().position(|&(i, _)| i == s.job) {
                 _ if all => t!("Возвращаются стандартные части Windows…", "Bringing the stock Windows parts back…", ar: "جارٍ إعادة أجزاء Windows الأصلية…", ja: "Windows 標準の部品を戻しています…", pt: "Trazendo de volta as partes originais do Windows…", zh: "正在恢复系统自带的 Windows 部件…", es: "Devolviendo las partes originales de Windows…", de: "Die Standardteile von Windows werden wiederhergestellt …", fr: "Restauration des composants Windows d’origine…", tr: "Windows'un kendi bileşenleri geri getiriliyor…", tw: "正在還原 Windows 原廠元件…", uk: "Повертаються стандартні компоненти Windows…", pl: "Przywracanie wbudowanych części Windows…").to_string(),
                 Some(q) => format!("{}: {}  ({} / {})", if s.steps[q].1 { t!("Устанавливается", "Installing", ar: "جارٍ التثبيت", ja: "インストール中", pt: "Instalando", zh: "正在安装", es: "Instalando", de: "Wird installiert", fr: "Installation en cours", tr: "Yükleniyor", tw: "正在安裝", uk: "Встановлюється", pl: "Instalowanie") } else { t!("Удаляется", "Removing", ar: "جارٍ الإزالة", ja: "削除中", pt: "Removendo", zh: "正在移除", es: "Quitando", de: "Wird entfernt", fr: "Suppression", tr: "Kaldırılıyor", tw: "正在移除", uk: "Видаляється", pl: "Usuwanie") }, PLUGINS[s.job].title.get(), q + 1, s.steps.len()),
@@ -277,8 +277,8 @@ pub(crate) unsafe fn headline(ui: &Ui, s: &State, over: Option<usize>) {
         }
         _ => {
             let head = match (ok, all) {
-                (true, true) => t!("WinRust удалён", "WinRust has been removed", ar: "أُزيل WinRust", ja: "WinRust を削除しました", pt: "A WinRust foi removida", zh: "WinRust 已移除", es: "WinRust se ha quitado", de: "WinRust wurde entfernt", fr: "WinRust a été désinstallé", tr: "WinRust kaldırıldı", tw: "WinRust 已移除", uk: "WinRust видалено", pl: "WinRust został usunięty"),
-                (true, false) => t!("Установка WinRust завершена", "WinRust setup has finished", ar: "انتهى إعداد WinRust", ja: "WinRust のセットアップが完了しました", pt: "A instalação da WinRust terminou", zh: "WinRust 安装已完成", es: "La instalación de WinRust ha terminado", de: "Das WinRust-Setup ist abgeschlossen", fr: "L’installation de WinRust est terminée", tr: "WinRust kurulumu tamamlandı", tw: "WinRust 安裝已完成", uk: "Установлення WinRust завершено", pl: "Instalator WinRust zakończył pracę"),
+                (true, true) => t!("WinForge удалён", "WinForge has been removed", ar: "أُزيل WinForge", ja: "WinForge を削除しました", pt: "A WinForge foi removida", zh: "WinForge 已移除", es: "WinForge se ha quitado", de: "WinForge wurde entfernt", fr: "WinForge a été désinstallé", tr: "WinForge kaldırıldı", tw: "WinForge 已移除", uk: "WinForge видалено", pl: "WinForge został usunięty"),
+                (true, false) => t!("Установка WinForge завершена", "WinForge setup has finished", ar: "انتهى إعداد WinForge", ja: "WinForge のセットアップが完了しました", pt: "A instalação da WinForge terminou", zh: "WinForge 安装已完成", es: "La instalación de WinForge ha terminado", de: "Das WinForge-Setup ist abgeschlossen", fr: "L’installation de WinForge est terminée", tr: "WinForge kurulumu tamamlandı", tw: "WinForge 安裝已完成", uk: "Установлення WinForge завершено", pl: "Instalator WinForge zakończył pracę"),
                 (false, _) => t!("Готово, но не всё получилось", "Finished, but not everything worked", ar: "انتهى، لكن لم ينجح كل شيء", ja: "完了しましたが、一部失敗しました", pt: "Concluído, mas nem tudo funcionou", zh: "已完成，但有部分失败", es: "Terminó, pero no todo funcionó", de: "Abgeschlossen, aber nicht alles hat funktioniert", fr: "Terminé, mais certaines opérations ont échoué", tr: "Bitti ama bazı şeyler yolunda gitmedi", tw: "已完成，但部分項目發生問題", uk: "Завершено, але не все вдалося", pl: "Zakończono, ale nie wszystko się udało"),
             };
             let sub = if !ok {

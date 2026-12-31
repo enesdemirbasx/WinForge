@@ -9,7 +9,7 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 use windows_sys::Win32::{Foundation::SYSTEMTIME, System::SystemInformation::GetLocalTime};
-use winrust_common::t;
+use winforge_common::t;
 
 pub(super) const LIMIT: usize = 20;
 const MAX: u64 = 8 * 1024 * 1024;
@@ -160,7 +160,7 @@ impl Store {
         let local = env::var_os("LOCALAPPDATA").map(PathBuf::from).filter(|p| p.is_absolute()).ok_or_else(bad)?;
         let live = desk::pos_file();
         if !live.is_absolute() { return Err(bad()); }
-        Ok(Self { live, root: local.join(r"WinRust\IconLayouts") })
+        Ok(Self { live, root: local.join(r"WinForge\IconLayouts") })
     }
 
     pub(super) fn current(&self) -> io::Result<Option<String>> {

@@ -171,7 +171,7 @@ mod tests {
     }
 
     fn folder(tag: &str, n: usize) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("winrust-jump-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("winforge-jump-{tag}-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         for i in 0..n { std::fs::write(dir.join(format!("{i:05}.customDestinations-ms")), utf16(&format!("C:\\p\\app{i}.exe"))).unwrap(); }
         std::fs::write(dir.join("half.TMP"), "x").unwrap();

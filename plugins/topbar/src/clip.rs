@@ -66,7 +66,7 @@ use windows_sys::Win32::{
     System::LibraryLoader::GetModuleHandleW,
     UI::{Input::KeyboardAndMouse::*, WindowsAndMessaging::*},
 };
-use winrust_common::style::{icon_face, on_accent, pal, rgb, ui_face};
+use winforge_common::style::{icon_face, on_accent, pal, rgb, ui_face};
 
 /// The file of the last saved region ("": clipboard only), for the bar's notice (taken by `clip_notice`).
 pub static DONE: Mutex<Option<String>> = Mutex::new(None);

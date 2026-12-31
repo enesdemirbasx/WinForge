@@ -2,7 +2,7 @@
 //! (split out of fly.rs; shares its items through `super::*`).
 
 use super::*;
-use winrust_common::bt::{format_mac, matches_bt_endpoint};
+use winforge_common::bt::{format_mac, matches_bt_endpoint};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct BtDev {

@@ -123,7 +123,7 @@ pub(crate) fn keep_on_screen(before: Vec<isize>) {
         for _ in 0..40 {
             std::thread::sleep(std::time::Duration::from_millis(150));
             for h in top_windows().into_iter().filter(|h| !before.contains(h)) {
-                let _ = winrust_common::place::reposition_dialog(h as _, false);
+                let _ = winforge_common::place::reposition_dialog(h as _, false);
             }
         }
     });
@@ -171,7 +171,7 @@ pub(super) unsafe extern "system" fn menu_host_proc(h: windows_sys::Win32::Found
     }
 }
 
-/// Adds custom WinRust entries to a Shell menu, either prepended at the top or appended at the bottom.
+/// Adds custom WinForge entries to a Shell menu, either prepended at the top or appended at the bottom.
 pub(super) unsafe fn insert_extra_items<T: AsRef<str>>(menu: HMENU, extra: &[(u32, T)], at_bottom: bool) {
     if extra.is_empty() { return; }
     let full_checked = crate::full_menu_marker().exists();

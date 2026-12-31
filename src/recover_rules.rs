@@ -1,4 +1,4 @@
-//! Pure rules for `recover` (M16): which Winlogon `Shell` values are WinRust's own, and which security policy
+//! Pure rules for `recover` (M16): which Winlogon `Shell` values are WinForge's own, and which security policy
 //! switches count as turned off. `std` only, so the test target `installer-recover` runs without elevation.
 
 /// Defender real-time protection policy, Defender itself, and SmartScreen's policy switch (0 = off). Recovery only
@@ -15,9 +15,9 @@ pub(crate) fn shell_is_ours(v: &str) -> bool {
     l.ends_with("rs-shell.exe") || l.ends_with("rust-explorer.exe")
 }
 
-/// Where the last recovery report is kept, so the task manager can show it: `%ProgramData%\WinRust\recover-report.txt`.
+/// Where the last recovery report is kept, so the task manager can show it: `%ProgramData%\WinForge\recover-report.txt`.
 pub(crate) fn report_path(program_data: &str) -> String {
-    format!(r"{program_data}\WinRust\recover-report.txt")
+    format!(r"{program_data}\WinForge\recover-report.txt")
 }
 
 /// Labels of the security switches found turned off (SmartScreen's value 0 means off; Defender's 1 means disabled).
@@ -37,7 +37,7 @@ mod tests {
 
     #[test]
     fn only_our_shells_are_replaced() {
-        assert!(shell_is_ours(r#""C:\Program Files\WinRust\rs-shell\rs-shell.exe""#));
+        assert!(shell_is_ours(r#""C:\Program Files\WinForge\rs-shell\rs-shell.exe""#));
         assert!(shell_is_ours("rust-explorer.exe"));
         assert!(!shell_is_ours("explorer.exe"));
         assert!(!shell_is_ours(""));
@@ -46,7 +46,7 @@ mod tests {
 
     #[test]
     fn the_report_lives_under_program_data() {
-        assert_eq!(report_path(r"C:\ProgramData"), r"C:\ProgramData\WinRust\recover-report.txt");
+        assert_eq!(report_path(r"C:\ProgramData"), r"C:\ProgramData\WinForge\recover-report.txt");
     }
 
     #[test]

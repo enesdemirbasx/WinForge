@@ -13,7 +13,7 @@ pub(crate) const M_RENAME: usize = 22;
 pub(crate) const M_SORT_NAME: usize = 30;
 pub(crate) const M_SORT_DATE: usize = 31;
 pub(crate) const M_SORT_SIZE: usize = 32;
-/// Top entry added to the Shell's own file menu for members of a WinRust item sheet (not a mirrored folder).
+/// Top entry added to the Shell's own file menu for members of a WinForge item sheet (not a mirrored folder).
 pub(crate) const SHELL_RELEASE_ID: u32 = 0x901C;
 
 /// The icon size menu ids in desktop preset order (7..=10).
@@ -33,7 +33,7 @@ pub(crate) fn selected_item_paths(i: usize, selected: &[usize]) -> (Vec<PathBuf>
 /// Right-click on one or more fence items opens the real Shell context menu for those exact filesystem paths, so the
 /// registered verbs of each file type (7-Zip, Office, Open with, Send to, Properties, …) are available. Multiple
 /// selected items are passed together, as Explorer does. The owner desktop window hosts the menu and post-menu
-/// work, exactly like the desktop's own item menu. Ordinary item sheets also get one WinRust entry on top to release
+/// work, exactly like the desktop's own item menu. Ordinary item sheets also get one WinForge entry on top to release
 /// the selected icons back to the desktop; mirrored files stay in their folder and have no such entry.
 pub(crate) unsafe fn item_menu(h: HWND, i: usize, k: usize, at: POINT) {
     unsafe {

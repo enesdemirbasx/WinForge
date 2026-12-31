@@ -21,9 +21,9 @@ use std::{
     sync::atomic::{AtomicBool, AtomicIsize, Ordering::Relaxed},
 };
 #[macro_use]
-extern crate winrust_common;
-use winrust_common as i18n;
-use winrust_common::style::{Style, card, on_accent, pal, rgb, style, ui_face};
+extern crate winforge_common;
+use winforge_common as i18n;
+use winforge_common::style::{Style, card, on_accent, pal, rgb, style, ui_face};
 mod app_icon; // the app-icon size rule, pure so it can be tested on any host
 mod clip;
 mod rec; // screen recording into an MP4 file
@@ -218,9 +218,9 @@ const WINX_POWER: [(&str, &str, &str, &str, &str, &str); 5] = [
 const WINX_KEYS: [&str; 21] = ["b", "f", "o", "v", "y", "m", "w", "k", "g", "i", "t", "n", "e", "r", "d", "", "", "us", "uh", "ur", "uu"];
 
 fn main() {
-    winrust_common::launch::trust_env();
-    winrust_common::crash::log_panics("topbar");
-    if std::env::args().len() == 1 && winrust_common::launch::leave_job() {
+    winforge_common::launch::trust_env();
+    winforge_common::crash::log_panics("topbar");
+    if std::env::args().len() == 1 && winforge_common::launch::leave_job() {
         return; // the bar of an account without admin rights, from its logon task
     }
     startup::run();

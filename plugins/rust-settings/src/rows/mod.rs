@@ -10,8 +10,8 @@ mod layout;
 mod pages;
 mod privacy;
 mod system;
-mod winrust_apply;
-mod winrust_updates;
+mod winforge_apply;
+mod winforge_updates;
 
 pub(super) use layout::{max_scroll, reveal_open_menu, row_at, row_height, row_top, row_tops};
 
@@ -22,11 +22,11 @@ pub(super) use pages::{drive_used_text, page_visible, page_visible_with, pages, 
 #[cfg(test)]
 pub(super) use system::apps_rows;
 pub(super) use system::{dynamic, filter_apps, menu_rows, shortcuts_rows, wu_rows, wu_status};
-pub(super) use winrust_apply::{run_winrust, run_winrust_apply, run_winrust_restart};
-pub(super) use winrust_updates::{
-    check_winrust_unelevated, maybe_auto_check_winrust, set_winrust_autoupdate,
-    set_winrust_notify_only, winrust_autoupdate_on, winrust_notify_only_on, winrust_update_rows,
-    winrust_version,
+pub(super) use winforge_apply::{run_winforge, run_winforge_apply, run_winforge_restart};
+pub(super) use winforge_updates::{
+    check_winforge_unelevated, maybe_auto_check_winforge, set_winforge_autoupdate,
+    set_winforge_notify_only, winforge_autoupdate_on, winforge_notify_only_on, winforge_update_rows,
+    winforge_version,
 };
 
 #[cfg(test)]

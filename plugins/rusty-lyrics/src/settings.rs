@@ -1,7 +1,7 @@
-//! `%APPDATA%\WinRust\mods\settings\rusty-lyrics.ini`: `key = word` lines, read again and again while the program runs. The
+//! `%APPDATA%\WinForge\mods\settings\rusty-lyrics.ini`: `key = word` lines, read again and again while the program runs. The
 //! menu and the settings window write what the user picks into the same file: there is only this one place for a setting.
 use std::path::PathBuf;
-use winrust_common::style::{read_or_missing, write_atomic_bytes};
+use winforge_common::style::{read_or_missing, write_atomic_bytes};
 
 // a setting and its comment make a paragraph: a file that lacks one gets it as it stands here
 const DEFAULTS: &str = "\
@@ -110,7 +110,7 @@ impl Settings {
 }
 
 pub fn file() -> Option<PathBuf> {
-    winrust_common::mods::dir().map(|d| d.join(r"settings\rusty-lyrics.ini"))
+    winforge_common::mods::dir().map(|d| d.join(r"settings\rusty-lyrics.ini"))
 }
 
 fn is(line: &str, key: &str) -> bool {

@@ -3,7 +3,7 @@
 use super::{RUN, RUN_NAME, SCREEN, Video, is_video, own, own_dir, screen_text};
 use crate::*;
 use std::path::{Path, PathBuf};
-use winrust_common::live_wallpaper::{Live, displays};
+use winforge_common::live_wallpaper::{Live, displays};
 
 /// Wallpaper Engine's Steam app id.
 const APP_ID: &str = "431960";
@@ -140,7 +140,7 @@ pub(super) fn engine_play(exe: &Path, video: Option<&str>) {
     let (exe, video) = (exe.to_path_buf(), video.map(str::to_string));
     std::thread::spawn(move || {
         const NO_WINDOW: u32 = 0x0800_0000;
-        let running = || ["wallpaper64.exe", "wallpaper32.exe"].iter().any(|n| !winrust_common::proc::pids(n).is_empty());
+        let running = || ["wallpaper64.exe", "wallpaper32.exe"].iter().any(|n| !winforge_common::proc::pids(n).is_empty());
         if !running() {
             if video.is_none() {
                 return; // nothing shows: nothing to take away
@@ -181,7 +181,7 @@ pub(crate) fn engine_stop_if(exe: &Path, target: &Path) -> bool {
         return false;
     }
     const NO_WINDOW: u32 = 0x0800_0000;
-    if ["wallpaper64.exe", "wallpaper32.exe"].iter().any(|n| !winrust_common::proc::pids(n).is_empty()) {
+    if ["wallpaper64.exe", "wallpaper32.exe"].iter().any(|n| !winforge_common::proc::pids(n).is_empty()) {
         for m in monitors {
             let _ = std::process::Command::new(exe)
                 .args(["-control", "closeWallpaper", "-monitor", &m.to_string()])
@@ -195,7 +195,7 @@ pub(crate) fn engine_stop_if(exe: &Path, target: &Path) -> bool {
 /// Wallpaper Engine's own window, to browse the Workshop or change a wallpaper's settings.
 pub fn open_engine() {
     if let Some(exe) = engine() {
-        winrust_common::launch::executable_args(&exe, &[]);
+        winforge_common::launch::executable_args(&exe, &[]);
     }
 }
 

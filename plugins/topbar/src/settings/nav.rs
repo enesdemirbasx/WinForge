@@ -11,7 +11,7 @@ pub(super) unsafe fn autoscroll(h: HWND, on: bool, x: i32, y: i32) {
         MID_V.set(0);
         SetCapture(h);
         MID_AT.set((crate::now_ms(), 0.0));
-        winrust_common::frames::next(h, MID_TIMER);
+        winforge_common::frames::next(h, MID_TIMER);
         InvalidateRect(h, null(), 0);
     } else if !on && MID_ON.get() {
         MID_ON.set(false);
@@ -38,10 +38,10 @@ pub(super) unsafe fn wheel(h: HWND, delta: i32) {
     // notches add up while the rows still move, and do not hold up the next frame
     let (last, from) = GLIDE.get().filter(|g| g.1 == at).map_or((crate::now_ms(), at), |g| (g.0, g.2));
     let to = (from + turned / 120).clamp(0, max_scroll(total, content_h(h)));
-    if !winrust_common::motion::enabled() {
+    if !winforge_common::motion::enabled() {
         SCROLL.set(to);
     } else if GLIDE.replace(Some((last, at, to))).is_none() {
-        winrust_common::frames::next(h, GLIDE_TIMER);
+        winforge_common::frames::next(h, GLIDE_TIMER);
     }
 }
 
@@ -54,7 +54,7 @@ pub(super) unsafe fn glide(h: HWND) {
             SCROLL.set(next);
             GLIDE.set(Some((now, next, to)));
             InvalidateRect(h, null(), 0);
-            winrust_common::frames::next(h, GLIDE_TIMER);
+            winforge_common::frames::next(h, GLIDE_TIMER);
         }
         _ => stop_glide(h),
     }

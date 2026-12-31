@@ -532,7 +532,7 @@ dependencies = [
  "rhai",
  "sha2 0.10.9",
  "windows-sys",
- "winrust-common",
+ "winforge-common",
 ]
 
 [[package]]
@@ -969,6 +969,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "winforge-common"
+version = "0.1.0"
+dependencies = [
+ "miniz_oxide",
+ "quick-xml",
+ "sha2 0.10.9",
+ "windows",
+ "windows-core",
+ "windows-sys",
+ "zip",
+]
+
+[[package]]
 name = "winnow"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -982,19 +995,6 @@ checksum = "7d6f32a0ff4a9f6f01231eb2059cc85479330739333e0e58cadf03b6af2cca10"
 dependencies = [
  "cfg-if",
  "windows-sys",
-]
-
-[[package]]
-name = "winrust-common"
-version = "0.1.0"
-dependencies = [
- "miniz_oxide",
- "quick-xml",
- "sha2 0.10.9",
- "windows",
- "windows-core",
- "windows-sys",
- "zip",
 ]
 
 [[package]]

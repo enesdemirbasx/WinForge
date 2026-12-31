@@ -75,7 +75,7 @@ unsafe fn on_paint(hw: HWND) {
 }
 
 unsafe fn draw(dc: HDC, rc: RECT, d: &Dlg, focus: bool) {
-    use winrust_common::style::{mix, on_accent};
+    use winforge_common::style::{mix, on_accent};
     let p = ui::pal();
     ui::fill(dc, rc, p.bg, 0);
     let l = lay(rc.right, rc.bottom, d.replace);
@@ -188,7 +188,7 @@ unsafe extern "system" fn edit_proc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM, _id
         WM_KEYDOWN if wp as u16 == VK_RETURN && lp & (1 << 30) != 0 => return 0, // still held from the menu that opened this window: not an answer
         WM_KEYDOWN if matches!(wp as u16, VK_RETURN | VK_ESCAPE | VK_TAB | VK_PRIOR | VK_NEXT) => { SendMessageW(GetParent(h), WM_KEYSTEP, wp, h as isize); return 0; }
         WM_CHAR if wp == 9 || wp == 13 || wp == 27 => return 0, // no beep; the parent handles the key
-        WM_CHAR if wp == winrust_common::edits::CTRL_BACKSPACE => { winrust_common::edits::delete_word(h); return 0; }
+        WM_CHAR if wp == winforge_common::edits::CTRL_BACKSPACE => { winforge_common::edits::delete_word(h); return 0; }
         _ => {}
     }
     DefSubclassProc(h, m, wp, lp)
@@ -279,7 +279,7 @@ pub(super) unsafe fn ask(h: HWND, items: Vec<Item>, taken: HashSet<String>) -> O
     SetFocus(edits[0]);
     let mut msg: MSG = std::mem::zeroed();
     while with(|d| !d.done).unwrap_or(false) {
-        if !winrust_common::msg::next(&mut msg) { PostQuitMessage(msg.wParam as i32); break; } // not ours: the program is quitting
+        if !winforge_common::msg::next(&mut msg) { PostQuitMessage(msg.wParam as i32); break; } // not ours: the program is quitting
         TranslateMessage(&msg);
         DispatchMessageW(&msg);
     }

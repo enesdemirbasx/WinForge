@@ -3,11 +3,11 @@
 use super::*;
 
 /// GitHub's releases list, newest first (public, unauthenticated; low rate limit, so only asked on the developer channel).
-const RELEASES_API: &str = "https://api.github.com/repos/HuhDept/WinRust/releases?per_page=30";
+const RELEASES_API: &str = "https://api.github.com/repos/enesdemirbasx/WinForge/releases?per_page=30";
 
 /// `"developer"` when the user chose the developer channel, else `"stable"`.
 pub(crate) fn update_channel() -> &'static str {
-    if winrust_common::reg::get_text(ARP, "AutoUpdateChannel").as_deref() == Some("developer") { "developer" } else { "stable" }
+    if winforge_common::reg::get_text(ARP, "AutoUpdateChannel").as_deref() == Some("developer") { "developer" } else { "stable" }
 }
 
 /// Stores the channel so the watcher and every later check follow it.
@@ -71,7 +71,7 @@ pub(crate) fn parse_dev_tag(json: &str) -> Option<String> {
         let (tag, after) = json_string(after_key)?;
         let end = after.find("\"tag_name\"").unwrap_or(after.len());
         let object = &after[..end];
-        if field_true(object, "prerelease") && !field_true(object, "draft") && winrust_common::install::parse_ver(&tag).is_some() {
+        if field_true(object, "prerelease") && !field_true(object, "draft") && winforge_common::install::parse_ver(&tag).is_some() {
             return Some(tag);
         }
         rest = &after[end..];

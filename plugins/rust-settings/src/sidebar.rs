@@ -53,8 +53,8 @@ fn search_pill(dpi: i32) -> RECT {
     RECT { left: p(16), top: p(SEARCH.0), right: p(SIDE - 16), bottom: p(SEARCH.1) }
 }
 
-fn search_placeholder_for(l: winrust_common::Lang) -> &'static str {
-    use winrust_common::Lang::*;
+fn search_placeholder_for(l: winforge_common::Lang) -> &'static str {
+    use winforge_common::Lang::*;
     match l {
         Ru => "Поиск настроек", En => "Search settings", Ja => "設定を検索", Pt => "Buscar configurações",
         Zh => "搜索设置", Cs => "Hledat v nastavení", Es => "Buscar ajustes", De => "Einstellungen suchen",
@@ -255,7 +255,7 @@ pub(super) unsafe fn paint(mem: HDC, a: &App, t: &Theme, ch: i32, searching: boo
             }
             for (i, b, w) in &badges {
                 match b {
-                    overview::Badge::Good(_) => glass::fill_rounded_on(g, pill(*i, *w), winrust_common::style::GOOD, 0.18, rd(20)),
+                    overview::Badge::Good(_) => glass::fill_rounded_on(g, pill(*i, *w), winforge_common::style::GOOD, 0.18, rd(20)),
                     overview::Badge::Plain(_) => glass::fill_rounded_on(g, pill(*i, *w), t.fg, 0.12, rd(20)),
                     _ => {}
                 }
@@ -288,12 +288,12 @@ pub(super) unsafe fn paint(mem: HDC, a: &App, t: &Theme, ch: i32, searching: boo
 
 /// The green of "all is well" as text: darker on a light background.
 pub(super) fn good(t: &Theme) -> u32 {
-    if t.light { rgb(20, 128, 54) } else { mix(winrust_common::style::GOOD, rgb(255, 255, 255), 0.25) }
+    if t.light { rgb(20, 128, 54) } else { mix(winforge_common::style::GOOD, rgb(255, 255, 255), 0.25) }
 }
 
 /// The yellow of "look at this", on a light background the amber that shows there.
 pub(super) fn warn(t: &Theme) -> u32 {
-    if t.light { rgb(176, 104, 0) } else { winrust_common::style::WARN }
+    if t.light { rgb(176, 104, 0) } else { winforge_common::style::WARN }
 }
 
 #[cfg(test)]
@@ -352,7 +352,7 @@ mod tests {
 
     #[test]
     fn sidebar_search_placeholder_fits_all_locales_without_clipping_across_dpi() {
-        use winrust_common::Lang::*;
+        use winforge_common::Lang::*;
         let langs = [En, Ru, Ja, Pt, Zh, Cs, Es, De, Fr, Tr, ZhTw, Ko, Uk];
         unsafe {
             let dc = CreateCompatibleDC(null_mut());

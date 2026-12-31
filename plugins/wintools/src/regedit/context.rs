@@ -88,7 +88,7 @@ mod tests {
 
     #[test]
     fn the_menu_fits_what_was_clicked() {
-        let key = commands(false, false, r"HKEY_CURRENT_USER\Software\WinRust");
+        let key = commands(false, false, r"HKEY_CURRENT_USER\Software\WinForge");
         assert!([11, 12, 19, 25].iter().all(|id| key.contains(id)) && !key.contains(&10));
         for top in ["HKEY_CURRENT_USER", r"HKEY_CURRENT_USER\Software"] {
             let top = commands(false, true, top);

@@ -1,6 +1,6 @@
 //! Pre-install checks: Windows version, architecture, administrator rights, free space on the system drive.
 //! The rules are pure and tested here; `probe()` is the only part that talks to Windows.
-//! A test target, `std` only (plus `winrust-common` and `windows-sys`).
+//! A test target, `std` only (plus `winforge-common` and `windows-sys`).
 
 use std::sync::OnceLock;
 
@@ -104,7 +104,7 @@ pub(crate) fn probe() -> Info {
         os_build: build,
         arch_ok: cfg!(target_pointer_width = "64"),
         free_mb: free_mb(&drive).unwrap_or(0),
-        admin: winrust_common::proc::elevated(),
+        admin: winforge_common::proc::elevated(),
     }
 }
 

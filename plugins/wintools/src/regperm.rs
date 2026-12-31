@@ -7,7 +7,7 @@ use windows_sys::Win32::System::SystemServices::{
     ACCESS_ALLOWED_ACE_TYPE, ACCESS_DENIED_ACE_TYPE, ACCESS_DENIED_CALLBACK_ACE_TYPE,
     ACCESS_DENIED_CALLBACK_OBJECT_ACE_TYPE, ACCESS_DENIED_OBJECT_ACE_TYPE,
 };
-use winrust_common::{t, tf};
+use winforge_common::{t, tf};
 
 /// The path as the security functions spell it.
 fn object(path: &str) -> Vec<u16> {
@@ -445,6 +445,6 @@ mod tests {
         assert_ne!(name, "?");
         let resolved = lookup_sid(&name).expect("lookup localized Users account");
         assert!(same_sid(&resolved, &users));
-        assert!(lookup_sid("NonExistentWinRustAccount_2830").is_err());
+        assert!(lookup_sid("NonExistentWinForgeAccount_2830").is_err());
     }
 }

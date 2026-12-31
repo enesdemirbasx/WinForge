@@ -1,7 +1,7 @@
 use crate::accent::swatches;
 use crate::Glass;
 use rust_glass::prelude::*;
-use winrust_common::style as st;
+use winforge_common::style as st;
 
 impl Glass {
     /// The settings: a sidebar, the page it picks and the dock's preview under it.
@@ -16,7 +16,7 @@ impl Glass {
                 ui.space(8.0);
             }
             ui.heading("Oxid");
-            ui.secondary(t!("Liquid Glass для WinRust", "Liquid Glass for WinRust", ar: "Liquid Glass لـ WinRust", zh: "WinRust 液态玻璃停靠栏", es: "Vidrio líquido para WinRust", tw: "適用於 WinRust 的液態玻璃", uk: "Liquid Glass для WinRust", tr: "WinRust için Liquid Glass", pl: "Liquid Glass dla WinRust"));
+            ui.secondary(t!("Liquid Glass для WinForge", "Liquid Glass for WinForge", ar: "Liquid Glass لـ WinForge", zh: "WinForge 液态玻璃停靠栏", es: "Vidrio líquido para WinForge", tw: "適用於 WinForge 的液態玻璃", uk: "Liquid Glass для WinForge", tr: "WinForge için Liquid Glass", pl: "Liquid Glass dla WinForge"));
             ui.space(14.0);
             nav_list(ui, &mut self.page, &[(Icon::Drop, t!("Оформление", "Appearance", ar: "المظهر", zh: "主题", es: "Apariencia", tw: "外觀", uk: "Оформлення", tr: "Görünüm", pl: "Wygląd")), (Icon::Grid, t!("Док", "Dock", ar: "شريط الإرساء", zh: "停靠栏", es: "Dock", tw: "Dock", uk: "Док", tr: "Dock", pl: "Dok")), (Icon::Home, t!("Пуск и часы", "Start & Clock", ar: "ابدأ والساعة", zh: "开始菜单与时钟", es: "Inicio y reloj", tw: "開始與時鐘", uk: "Пуск і годинник", tr: "Başlat ve saat", pl: "Start i zegar"))]);
             ui.space(10.0);
@@ -93,9 +93,9 @@ impl Glass {
                         if font == 3 {
                             let name = st::custom_ui_font().unwrap_or_default();
                             if name.is_empty() {
-                                ui.caption(t!("Выберите шрифт в настройках WinRust (Персонализация → Оформление).", "Choose a custom font in WinRust Settings (Personalization → Appearance).", zh: "请在 WinRust 设置的“个性化 → 外观”中选择自定义字体。", es: "Elija una fuente personalizada en Configuración de WinRust (Personalización → Apariencia).", tw: "請在 WinRust 設定（個人化 → 外觀）中選擇自訂字型。", uk: "Виберіть шрифт у налаштуваннях WinRust (Персоналізація → Оформлення).", ar: "اختر خطًا مخصصًا في إعدادات WinRust (التخصيص → المظهر).", tr: "Özel yazı tipini WinRust Ayarları'nda seçin (Kişiselleştirme → Görünüm).", pl: "Wybierz niestandardową czcionkę w ustawieniach WinRust (Personalizacja → Wygląd)."));
+                                ui.caption(t!("Выберите шрифт в настройках WinForge (Персонализация → Оформление).", "Choose a custom font in WinForge Settings (Personalization → Appearance).", zh: "请在 WinForge 设置的“个性化 → 外观”中选择自定义字体。", es: "Elija una fuente personalizada en Configuración de WinForge (Personalización → Apariencia).", tw: "請在 WinForge 設定（個人化 → 外觀）中選擇自訂字型。", uk: "Виберіть шрифт у налаштуваннях WinForge (Персоналізація → Оформлення).", ar: "اختر خطًا مخصصًا في إعدادات WinForge (التخصيص → المظهر).", tr: "Özel yazı tipini WinForge Ayarları'nda seçin (Kişiselleştirme → Görünüm).", pl: "Wybierz niestandardową czcionkę w ustawieniach WinForge (Personalizacja → Wygląd)."));
                             } else {
-                                let note = format!("{}: {name}", t!("Выбрано в настройках WinRust", "Selected in WinRust Settings", ar: "محدّد في إعدادات WinRust", zh: "已在 WinRust 设置中选择", es: "Seleccionada en Configuración de WinRust", tw: "已於 WinRust 設定中選取", uk: "Вибрано в налаштуваннях WinRust", tr: "WinRust Ayarları'nda seçildi", pl: "Wybrane w ustawieniach WinRust"));
+                                let note = format!("{}: {name}", t!("Выбрано в настройках WinForge", "Selected in WinForge Settings", ar: "محدّد في إعدادات WinForge", zh: "已在 WinForge 设置中选择", es: "Seleccionada en Configuración de WinForge", tw: "已於 WinForge 設定中選取", uk: "Вибрано в налаштуваннях WinForge", tr: "WinForge Ayarları'nda seçildi", pl: "Wybrane w ustawieniach WinForge"));
                                 ui.caption(&note);
                             }
                         } else {
@@ -205,7 +205,7 @@ impl Glass {
                         SettingsRow::new(t!("Магазин модов", "Mod store", ar: "متجر الإضافات", zh: "模组商店", es: "Tienda de mods", tw: "模組商店", uk: "Магазин модів", tr: "Mod mağazası", pl: "Sklep z modami")).icon(Icon::Download, Color::PURPLE).show(ui, |ui| {
                             ui.add(Toggle::new(&mut cfg.store));
                         });
-                        ui.caption(t!("Строка магазина модов WinRust вверху меню Пуск. Требует поиск WinRust.", "A row for WinRust's mod store at the top of Start. It needs WinRust's search.", ar: "صف لمتجر إضافات WinRust أعلى ابدأ. يحتاج إلى بحث WinRust.", zh: "在开始菜单顶部显示一行 WinRust 模组商店入口。需要安装 WinRust 搜索。", es: "Una fila para la tienda de mods de WinRust en la parte superior de Inicio. Necesita la búsqueda de WinRust.", tw: "在「開始」頂端顯示 WinRust 模組商店列。需搭配 WinRust 搜尋使用。", uk: "Рядок крамниці модів WinRust угорі меню «Пуск». Потребує пошуку WinRust.", tr: "Başlat menünün üstünde WinRust mod mağazası için bir satır. WinRust aramasını gerektirir.", pl: "Wiersz sklepu z modami WinRust na górze menu Start. Wymaga wyszukiwania WinRust."));
+                        ui.caption(t!("Строка магазина модов WinForge вверху меню Пуск. Требует поиск WinForge.", "A row for WinForge's mod store at the top of Start. It needs WinForge's search.", ar: "صف لمتجر إضافات WinForge أعلى ابدأ. يحتاج إلى بحث WinForge.", zh: "在开始菜单顶部显示一行 WinForge 模组商店入口。需要安装 WinForge 搜索。", es: "Una fila para la tienda de mods de WinForge en la parte superior de Inicio. Necesita la búsqueda de WinForge.", tw: "在「開始」頂端顯示 WinForge 模組商店列。需搭配 WinForge 搜尋使用。", uk: "Рядок крамниці модів WinForge угорі меню «Пуск». Потребує пошуку WinForge.", tr: "Başlat menünün üstünde WinForge mod mağazası için bir satır. WinForge aramasını gerektirir.", pl: "Wiersz sklepu z modami WinForge na górze menu Start. Wymaga wyszukiwania WinForge."));
                     });
                     section(ui, t!("Боковой список", "Side list", ar: "القائمة الجانبية", zh: "侧边栏", es: "Lista lateral", tw: "側邊清單", uk: "Бічний список", tr: "Yan liste", pl: "Lista boczna"), |ui| {
                         ui.spacing = 4.0;
@@ -222,7 +222,7 @@ impl Glass {
                             ui.grid(2, 16.0, |ui, col| {
                                 for (i, link) in st::START_LINKS.iter().enumerate().filter(|(i, _)| (*i >= half) == (col == 1)) {
                                     let mut on = links & (1 << i) != 0;
-                                    ui.checkbox(&mut on, winrust_common::tables::extra(link.2, t!(link.1, link.2, ja: link.3, pt: link.4, zh: link.5, tr: "?", pl: match link.2 { "File Explorer" => "Eksplorator plików", "Downloads" => "Pobrane", "Documents" => "Dokumenty", "Pictures" => "Obrazy", "Music" => "Muzyka", "Videos" => "Wideo", "Settings" => "Ustawienia", "Microsoft Store" => "Microsoft Store", "Installed apps" => "Zainstalowane aplikacje", "Terminal" => "Terminal", "Task Manager" => "Menedżer zadań", "Control Panel" => "Panel sterowania", "Device Manager" => "Menedżer urządzeń", "Network" => "Sieć", "Power options" => "Opcje zasilania", "Disk Management" => "Zarządzanie dyskami", "Computer Management" => "Zarządzanie komputerem", "Event Viewer" => "Podgląd zdarzeń", "About this PC" => "Informacje o tym komputerze", "Mobility Center" => "Centrum mobilności", "Run" => "Uruchom", "Recycle Bin" => "Kosz", _ => link.2 })));
+                                    ui.checkbox(&mut on, winforge_common::tables::extra(link.2, t!(link.1, link.2, ja: link.3, pt: link.4, zh: link.5, tr: "?", pl: match link.2 { "File Explorer" => "Eksplorator plików", "Downloads" => "Pobrane", "Documents" => "Dokumenty", "Pictures" => "Obrazy", "Music" => "Muzyka", "Videos" => "Wideo", "Settings" => "Ustawienia", "Microsoft Store" => "Microsoft Store", "Installed apps" => "Zainstalowane aplikacje", "Terminal" => "Terminal", "Task Manager" => "Menedżer zadań", "Control Panel" => "Panel sterowania", "Device Manager" => "Menedżer urządzeń", "Network" => "Sieć", "Power options" => "Opcje zasilania", "Disk Management" => "Zarządzanie dyskami", "Computer Management" => "Zarządzanie komputerem", "Event Viewer" => "Podgląd zdarzeń", "About this PC" => "Informacje o tym komputerze", "Mobility Center" => "Centrum mobilności", "Run" => "Uruchom", "Recycle Bin" => "Kosz", _ => link.2 })));
                                     links = links & !(1 << i) | (on as u32) << i;
                                 }
                             });

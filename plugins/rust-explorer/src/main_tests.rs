@@ -24,8 +24,8 @@ mod tests {
             (PathBuf::from("D:\\Media"), Some("clip.mp4".into()))
         );
         assert_eq!(
-            parse(&["/e,/select,D:\\Projects\\WinRust\\"]),
-            (PathBuf::from("D:\\Projects"), Some("WinRust".into()))
+            parse(&["/e,/select,D:\\Projects\\WinForge\\"]),
+            (PathBuf::from("D:\\Projects"), Some("WinForge".into()))
         );
         assert_eq!(
             parse(&["--select=C:\\Program", "Files\\App\\app.exe"]),
@@ -36,8 +36,8 @@ mod tests {
             (PathBuf::from("C:\\Program Files\\My App"), Some("app.exe".into()))
         );
         assert_eq!(
-            parse(&["--select", "D:\\Projects\\WinRust\\"]),
-            (PathBuf::from("D:\\Projects"), Some("WinRust".into()))
+            parse(&["--select", "D:\\Projects\\WinForge\\"]),
+            (PathBuf::from("D:\\Projects"), Some("WinForge".into()))
         );
         assert_eq!(parse(&["--select", "C:\\"]), (PathBuf::from("C:\\"), None));
         assert_eq!(parse(&["D:\\Folder\\"]), (PathBuf::from("D:\\Folder"), None));
@@ -126,7 +126,7 @@ mod tests {
 
     #[test]
     fn desktop_follows_the_bars_current_edge() {
-        use winrust_common::style::{Side, Style};
+        use winforge_common::style::{Side, Style};
         let top = super::RECT { left: 0, top: 0, right: 1920, bottom: 34 };
         let top_hidden = super::RECT { left: 0, top: -34, right: 1920, bottom: 0 };
         let bottom = super::RECT { left: 0, top: 1046, right: 1920, bottom: 1080 };
@@ -289,10 +289,10 @@ mod tests {
         assert_eq!(path_text(&[PathBuf::from(r"C:\Users\me\note.txt")]), r#""C:\Users\me\note.txt""#);
         assert_eq!(
             path_text(&[
-                PathBuf::from(r"C:\Program Files\WinRust\topbar.exe"),
+                PathBuf::from(r"C:\Program Files\WinForge\topbar.exe"),
                 PathBuf::from(r"D:\日本語\doc 1.pdf"),
             ]),
-            "\"C:\\Program Files\\WinRust\\topbar.exe\"\r\n\"D:\\日本語\\doc 1.pdf\"",
+            "\"C:\\Program Files\\WinForge\\topbar.exe\"\r\n\"D:\\日本語\\doc 1.pdf\"",
         );
     }
 
@@ -590,7 +590,7 @@ mod search_tests {
 mod folder_change_tests {
     #[test]
     fn a_new_file_moves_the_folders_time() {
-        let d = std::env::temp_dir().join(format!("winrust-changed-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("winforge-changed-{}", std::process::id()));
         std::fs::create_dir_all(&d).unwrap();
         let before = super::changed_at(&d);
         std::thread::sleep(std::time::Duration::from_millis(50));

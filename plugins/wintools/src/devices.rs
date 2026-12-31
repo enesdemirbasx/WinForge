@@ -5,7 +5,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
 use std::ptr::{null, null_mut};
 use windows_sys::Win32::Devices::DeviceAndDriverInstallation::*;
-use winrust_common::{t, tf};
+use winforge_common::{t, tf};
 
 mod guard;
 mod menu;

@@ -3,8 +3,8 @@ use super::state::{CUR, DOCS, Doc, invalidate_place, main_h, name, titles};
 use crate::{draw::{self, Font}, gui::*, richedit::*, theme};
 use std::cell::{Cell, RefCell};
 use windows_sys::Win32::Graphics::Gdi::*;
-use winrust_common::style::pal;
-use winrust_common::{t, tf};
+use winforge_common::style::pal;
+use winforge_common::{t, tf};
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub(super) enum Choice {
@@ -55,7 +55,7 @@ pub(super) unsafe extern "system" fn ask_proc(h: HWND, msg: u32, wp: WPARAM, lp:
 
 /// The file changed on disk: ask what to do with the open tab.
 pub(super) fn external_choice(owner: HWND, name: &str) -> Choice {
-    let title = super::state::app_title_for(winrust_common::lang!());
+    let title = super::state::app_title_for(winforge_common::lang!());
     let content = tf!(
         "«{name}» изменён на диске. Загрузить его, сравнить или сохранить в другой файл?",
         "'{name}' changed on disk. Reload it, compare, or save to another file?", ar: "تغيّر '{name}' على القرص. إعادة تحميله أو مقارنته أو حفظه في ملف آخر؟",
@@ -87,7 +87,7 @@ pub(super) fn external_choice(owner: HWND, name: &str) -> Choice {
         ShowWindow(h, SW_SHOW);
         SetFocus(reload);
         let mut m: MSG = std::mem::zeroed();
-        while ASK.get() == 0 && winrust_common::msg::next(&mut m) {
+        while ASK.get() == 0 && winforge_common::msg::next(&mut m) {
             if IsDialogMessageW(h, &m) == 0 {
                 TranslateMessage(&m);
                 DispatchMessageW(&m);

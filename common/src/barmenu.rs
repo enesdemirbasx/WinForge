@@ -34,7 +34,7 @@ pub enum Entry {
 
 use Item::*;
 
-/// The catalog in its default order: Windows 10 items first, then WinRust items.
+/// The catalog in its default order: Windows 10 items first, then WinForge items.
 pub const CATALOG: [Item; 17] = [
     Cascade, Stacked, SideBySide, ShowDesktop, TaskMgr, Lock, BarSettings, QuickSettings,
     WinSettings, Personalization, DiskCleaner, Services, Hardware, Opacity, Oxid, Purge, CloseBar,

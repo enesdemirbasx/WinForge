@@ -269,7 +269,7 @@ fn real_itaskbarlist3_imagelist_and_destroyed_icons_work_on_isolated_desktop() {
     // Run on a dedicated thread with a private desktop so real Shell_TrayWnd is never touched.
     std::thread::spawn(|| unsafe {
         let original = GetThreadDesktop(GetCurrentThreadId());
-        let desk_name = wide(&format!("WinRustTbTest-{}", std::process::id()));
+        let desk_name = wide(&format!("WinForgeTbTest-{}", std::process::id()));
         let desk = CreateDesktopW(desk_name.as_ptr(), null(), null(), 0, DESKTOP_CREATEWINDOW | DESKTOP_READOBJECTS | DESKTOP_WRITEOBJECTS, null());
         assert!(!desk.is_null());
         assert_ne!(SetThreadDesktop(desk), 0);

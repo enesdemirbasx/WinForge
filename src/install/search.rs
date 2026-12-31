@@ -60,7 +60,7 @@ pub(crate) fn set_keep_windows_search(keep: bool) -> Result<(), String> {
         let running = run("taskkill", &["/f", "/im", "rs-launcher.exe"]).is_ok();
         let r = if keep { give_back_windows_search(&j) } else { block_windows_search(&j) };
         if running {
-            let _ = winrust_common::launch::program(&prog_dir().join("rs-launcher.exe").to_string_lossy());
+            let _ = winforge_common::launch::program(&prog_dir().join("rs-launcher.exe").to_string_lossy());
         }
         r?;
     }
@@ -120,7 +120,7 @@ pub(crate) fn install() -> Result<(), String> {
         let blocked = if keep { Ok(()) } else { block_windows_search(&j) };
         // with the desktop user's normal token (launch::program): started from here it would inherit admin rights, and
         // every file opened from search would run elevated too. Also after a failed block: an update keeps its launcher.
-        let _ = winrust_common::launch::program(&dst.to_string_lossy());
+        let _ = winforge_common::launch::program(&dst.to_string_lossy());
         blocked
     })
 }
@@ -137,7 +137,7 @@ pub(crate) fn uninstall() -> Result<(), String> {
     let _ = fs::remove_dir_all(prog_dir());
     // what the text search remembered about the user's files (the registry backups next to it stay)
     if let Some(local) = user_local_appdata() {
-        winrust_common::launch::as_user(|| fs::remove_file(local.join(r"rs-search\content.bin")));
+        winforge_common::launch::as_user(|| fs::remove_file(local.join(r"rs-search\content.bin")));
     }
     files
 }

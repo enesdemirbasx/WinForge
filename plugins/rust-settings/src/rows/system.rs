@@ -107,7 +107,7 @@ pub(crate) fn menu_rows() -> Vec<Row> {
 }
 
 pub(crate) fn shortcuts_rows() -> Vec<Row> {
-    use winrust_common::shortcuts::{self as sc, TOOLS};
+    use winforge_common::shortcuts::{self as sc, TOOLS};
     let installed = sc::tool_exe().is_some();
     let custom = sc::ALL.iter().filter(|&&a| sc::get(a) != a.default()).count();
     let status = if custom == 0 {
@@ -116,7 +116,7 @@ pub(crate) fn shortcuts_rows() -> Vec<Row> {
         tf!("Изменено: {}", "Modified: {}", ar: "تاريخ التعديل: {}", ja: "変更: {}", pt: "Alterados: {}", zh: "已修改：{}", es: "Modificados: {}", tw: "已修改：{}", uk: "Змінено: {}", fr: "Modifiés : {}", de: "Geändert: {}", tr: "Değiştirilen: {}", pl: "Zmodyfikowano: {}", custom)
     };
     let action_label = if installed {
-        t!("Открыть настройку клавиш…", "Open WinRust Shortcuts…", ar: "فتح اختصارات WinRust…", ja: "ショートカット設定を開く…", pt: "Abrir Atalhos da WinRust…", zh: "打开快捷键设置工具…", es: "Abrir Atajos de WinRust…", tw: "開啟 WinRust 快速鍵…", uk: "Відкрити налаштування клавіш…", fr: "Ouvrir les raccourcis WinRust…", de: "WinRust-Tastenkürzel öffnen…", tr: "WinRust Kısayolları'nı aç…", pl: "Otwórz skróty WinRust…")
+        t!("Открыть настройку клавиш…", "Open WinForge Shortcuts…", ar: "فتح اختصارات WinForge…", ja: "ショートカット設定を開く…", pt: "Abrir Atalhos da WinForge…", zh: "打开快捷键设置工具…", es: "Abrir Atajos de WinForge…", tw: "開啟 WinForge 快速鍵…", uk: "Відкрити налаштування клавіш…", fr: "Ouvrir les raccourcis WinForge…", de: "WinForge-Tastenkürzel öffnen…", tr: "WinForge Kısayolları'nı aç…", pl: "Otwórz skróty WinForge…")
     } else {
         t!("Открыть shortcuts.txt в Блокноте…", "Edit shortcuts.txt in Notepad…", ar: "تحرير shortcuts.txt في Notepad…", ja: "メモ帳で shortcuts.txt を編集…", pt: "Editar shortcuts.txt no Bloco de Notas…", zh: "用记事本编辑 shortcuts.txt…", es: "Editar shortcuts.txt en el Bloc de notas…", tw: "以記事本編輯 shortcuts.txt…", uk: "Відкрити shortcuts.txt у Блокноті…", fr: "Modifier shortcuts.txt dans le Bloc-notes…", de: "shortcuts.txt im Editor bearbeiten…", tr: "shortcuts.txt dosyasını Not Defteri'nde düzenle…", pl: "Edytuj shortcuts.txt w Notatniku…")
     };
@@ -166,7 +166,7 @@ pub(crate) fn dynamic(page: usize, apps: &mut Option<Vec<ext::App>>) -> Option<V
         MENU_PAGE => Some(menu_rows()),
         SECURITY_PAGE => Some(security::rows()),
         SHORTCUTS_PAGE => Some(shortcuts_rows()),
-        WINRUST_UPDATE_PAGE => Some(winrust_update_rows()),
+        WINFORGE_UPDATE_PAGE => Some(winforge_update_rows()),
         _ => None,
     }
 }

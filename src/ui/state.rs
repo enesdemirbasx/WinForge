@@ -13,7 +13,7 @@ pub(crate) const ID_BACK: usize = 10;
 pub(crate) const ID_TRY: usize = 13; // "try without installing" on the first page, nothing installed yet
 pub(crate) const ID_UPD_PAGE: usize = 15; // "Update" picks among the installed components (#539)
 pub(crate) const ID_SHORTCUTS: usize = 16; // opens rust-shortcuts.exe when installed
-pub(crate) const ID_DEFAULT_APPS: usize = 17; // done page: opens Default apps for WinRust Notepad
+pub(crate) const ID_DEFAULT_APPS: usize = 17; // done page: opens Default apps for WinForge Notepad
 pub(crate) const ID_MANAGE: usize = 18; // footer link "Manage…" (1.5, src/ui/manage.rs)
 pub(crate) const ID_GEAR: usize = 50; // + plugin index: its settings panel
 pub(crate) const ID_CHECK: usize = 100; // + plugin index: the whole window toggles it
@@ -25,7 +25,7 @@ pub(crate) const ON_ACCENT: u32 = rgb(255, 255, 255); // text and ticks on the a
 thread_local! {
     pub(crate) static PAGE: Cell<u8> = const { Cell::new(0) }; // 0 choosing, 2 working, 3 done
     pub(crate) static DRAGGED: Cell<Dragged> = const { Cell::new(None) }; // see selection::drag
-    pub(crate) static REMOVING_ALL: Cell<bool> = const { Cell::new(false) }; // the job is "remove WinRust"
+    pub(crate) static REMOVING_ALL: Cell<bool> = const { Cell::new(false) }; // the job is "remove WinForge"
     pub(crate) static UPD_ONLY: Cell<bool> = const { Cell::new(false) }; // the desktop picks components to update, nothing is added or removed (#539)
 }
 /// Ticks of the "update selected" mode, apart from SELECTED: leaving the mode keeps the install / remove choice as it was.
@@ -92,7 +92,7 @@ pub(crate) fn wt_index() -> Option<usize> {
     PLUGINS.iter().position(|p| p.name == "wintools")
 }
 
-pub(crate) fn wt_selected() -> winrust_common::wintools::WtSelection {
+pub(crate) fn wt_selected() -> winforge_common::wintools::WtSelection {
     WT_UI.lock().unwrap().selected
 }
 
@@ -114,7 +114,7 @@ pub(crate) fn wt_toggle_bundle() -> bool {
     on
 }
 
-pub(crate) fn wt_toggle_tool(tool: winrust_common::wintools::WtTool) -> bool {
+pub(crate) fn wt_toggle_tool(tool: winforge_common::wintools::WtTool) -> bool {
     let on = WT_UI.lock().unwrap().toggle_tool(tool);
     if let Some(wt) = wt_index() {
         SELECTED[wt].store(on, Relaxed);
@@ -132,7 +132,7 @@ pub(crate) fn wt_toggle_all() -> bool {
     on
 }
 
-/// The desktop starts as the system is, so a click there is a change the user makes. Only on a system without WinRust the
+/// The desktop starts as the system is, so a click there is a change the user makes. Only on a system without WinForge the
 /// tools that replace nothing are picked already.
 pub(crate) fn reset_selection() {
     UPD_ONLY.set(false);

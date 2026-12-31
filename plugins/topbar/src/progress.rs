@@ -90,7 +90,7 @@ pub(crate) unsafe fn receive(msg: u32, w: HWND, lp: LPARAM) {
     if look(old) == look(new) { return; }
     repaint();
     let bar = BAR.load(Relaxed) as HWND;
-    if !bar.is_null() && new.is_some_and(|p| p.kind == Kind::Busy) && winrust_common::motion::enabled() {
+    if !bar.is_null() && new.is_some_and(|p| p.kind == Kind::Busy) && winforge_common::motion::enabled() {
         SetTimer(bar, TIMER, STEP_MS, Some(tick));
     }
 }
@@ -108,7 +108,7 @@ pub(crate) fn forget_closed() {
 /// The line over the lower edge of an icon at `x`, `y`; `glass`: on the Oxid dock, whose shapes let the glass through.
 pub(crate) unsafe fn paint(dc: HDC, x: i32, y: i32, size: i32, wins: &[HWND], glass: bool) {
     let Some(p) = ALL.with_borrow(|all| pick(all, wins)) else { return };
-    let step = if winrust_common::motion::enabled() { GetTickCount64() / STEP_MS as u64 } else { STEPS / 2 };
+    let step = if winforge_common::motion::enabled() { GetTickCount64() / STEP_MS as u64 } else { STEPS / 2 };
     let Some((at, len)) = piece(p, size, step) else { return };
     let col = match p.kind { Kind::Busy | Kind::Running => GOOD, Kind::Paused => WARN, Kind::Failed => BAD };
     let h = (size / 6).max(sc(3));

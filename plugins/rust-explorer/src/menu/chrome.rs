@@ -65,7 +65,7 @@ pub(super) unsafe fn prepare(m: HMENU) { pad_menu(m); }
 /// Called after a popup has its final window size: trims the native light frame and rounds its corners.
 pub(super) unsafe fn trim(hwnd: HWND, w: i32, h: i32) {
     let inset = frame_inset();
-    let d = if winrust_common::style::style().square() { 0 } else { sc(16) };
+    let d = if winforge_common::style::style().square() { 0 } else { sc(16) };
     let rgn = if d == 0 {
         CreateRectRgn(inset, inset, w - inset, h - inset)
     } else {

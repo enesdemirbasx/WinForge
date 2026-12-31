@@ -159,12 +159,12 @@ unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LRESU
             CH.with_borrow_mut(|c| if let Some(c) = c { c.top = (c.top as i32 - steps).clamp(0, c.shown.len().saturating_sub(vis) as i32) as usize; });
             InvalidateRect(h, ptr::null(), 0);
         }
-        winrust_common::touch::WM_GESTURENOTIFY => {
-            winrust_common::touch::allow_vertical_pan(h);
+        winforge_common::touch::WM_GESTURENOTIFY => {
+            winforge_common::touch::allow_vertical_pan(h);
             return DefWindowProcW(h, m, wp, lp);
         }
-        winrust_common::touch::WM_GESTURE => {
-            if let Some(steps) = winrust_common::touch::vertical_pan_steps(h, lp, 32) {
+        winforge_common::touch::WM_GESTURE => {
+            if let Some(steps) = winforge_common::touch::vertical_pan_steps(h, lp, 32) {
                 if steps != 0 {
                     let vis = vis_of(h);
                     CH.with_borrow_mut(|c| if let Some(c) = c { c.top = (c.top as i32 + steps).clamp(0, c.shown.len().saturating_sub(vis) as i32) as usize; });
@@ -185,7 +185,7 @@ unsafe extern "system" fn edit_proc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM, _id
     match m {
         WM_KEYDOWN if matches!(wp as u16, VK_UP | VK_DOWN | VK_PRIOR | VK_NEXT | VK_RETURN | VK_ESCAPE) => { SendMessageW(GetParent(h), WM_KEYSTEP, wp, 0); return 0; }
         WM_CHAR if wp == 13 || wp == 27 => return 0, // no beep
-        WM_CHAR if wp == winrust_common::edits::CTRL_BACKSPACE => { winrust_common::edits::delete_word(h); return 0; }
+        WM_CHAR if wp == winforge_common::edits::CTRL_BACKSPACE => { winforge_common::edits::delete_word(h); return 0; }
         WM_MOUSEWHEEL => { SendMessageW(GetParent(h), m, wp, lp); return 0; }
         _ => {}
     }
@@ -211,7 +211,7 @@ pub(super) unsafe fn choose(h: HWND, file: &Path) {
     let (inst, class) = (GetModuleHandleW(ptr::null()), w("RxChooseApp"));
     RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(proc), hInstance: inst, lpszClassName: class.as_ptr(), hCursor: LoadCursorW(0 as _, IDC_ARROW), ..std::mem::zeroed() });
     let owner = if desk() { ptr::null_mut() } else { GetAncestor(h, GA_ROOT) };
-    let (ui_font, glyph_font) = (ui::font(14, 400, ui_face()), ui::font(16, 400, winrust_common::style::icon_face()));
+    let (ui_font, glyph_font) = (ui::font(14, 400, ui_face()), ui::font(16, 400, winforge_common::style::icon_face()));
     let pill = CreateSolidBrush(ui::pill()) as isize;
     let mut ch = Ch { win: ptr::null_mut(), edit: ptr::null_mut(), apps: first.clone(), shown: vec![], q: String::new(), sel: 0, top: 0, hot: -1, tracking: false, loading: true, icons: HashMap::new(), fonts: (ui_font, glyph_font), pill, inbox: inbox.clone(), out: None, done: false };
     ch.refilter(1, false);

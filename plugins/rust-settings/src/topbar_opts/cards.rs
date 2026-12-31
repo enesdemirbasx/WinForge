@@ -199,7 +199,7 @@ pub(crate) unsafe fn paint_home(mem: HDC, a: &App, t: &Theme, cw: i32, ch: i32, 
                     glass::fill_rounded_on(g, lens, tint, 0.9, rd(4));
                 }
                 if let Some((on, _, pr)) = &pill {
-                    let (bg, alpha) = if *on { (winrust_common::style::GOOD, 0.18) } else { (t.fg, 0.10) };
+                    let (bg, alpha) = if *on { (winforge_common::style::GOOD, 0.18) } else { (t.fg, 0.10) };
                     glass::fill_rounded_on(g, *pr, bg, alpha, rd(20));
                 }
             });

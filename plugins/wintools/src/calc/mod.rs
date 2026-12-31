@@ -8,7 +8,7 @@ mod num;
 mod ui;
 
 use ui::{proc, set_mode};
-use winrust_common::{Lang, lang};
+use winforge_common::{Lang, lang};
 
 pub(super) fn title_for(l: Lang) -> &'static str {
     match l {
@@ -212,7 +212,7 @@ mod tests {
 
     #[test]
     fn calculator_title_is_localized_across_all_ui_languages() {
-        use winrust_common::{Lang::*, lang};
+        use winforge_common::{Lang::*, lang};
         assert_eq!(super::title_for(lang!()), "Калькулятор");
         assert_eq!(super::title_for(En), "Calculator");
         assert_eq!(super::title_for(Pt), "Calculadora");

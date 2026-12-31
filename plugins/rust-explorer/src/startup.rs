@@ -10,13 +10,13 @@ const FORWARDED: &str = "--wr-session-child";
 /// Keep ordinary folder windows at the session user's integrity level. A process launched
 /// from an elevated shell may otherwise start chat clients with elevated rights as well.
 pub(super) fn forward_file_window() -> bool {
-    if !winrust_common::proc::elevated() { return false; }
-    let args: Vec<_> = winrust_common::launch::args().skip(1).collect();
+    if !winforge_common::proc::elevated() { return false; }
+    let args: Vec<_> = winforge_common::launch::args().skip(1).collect();
     if args.last().is_some_and(|a| a == FORWARDED) { return false; }
     let Ok(exe) = env::current_exe() else { return false };
     let mut refs: Vec<_> = args.iter().map(String::as_str).collect();
     refs.push(FORWARDED);
-    winrust_common::launch::executable_args(&exe, &refs)
+    winforge_common::launch::executable_args(&exe, &refs)
 }
 
 /// Command line -> (folder to open, file to select there). Understands `/select,"C:\a\b.txt"` (what browsers and other
@@ -25,7 +25,7 @@ pub(super) fn start_target() -> (PathBuf, Option<String>) {
     parse_start_target_with(start_args(), &start_dir::default_start_dir())
 }
 
-fn start_args() -> impl Iterator<Item = String> { winrust_common::launch::args().skip(1).filter(|a| a != FORWARDED) }
+fn start_args() -> impl Iterator<Item = String> { winforge_common::launch::args().skip(1).filter(|a| a != FORWARDED) }
 
 /// The path on the command line as it stands: whether it is a file or a folder is not asked, a disk may take long to tell.
 pub(super) fn start_path() -> PathBuf { parse_start_path_with(start_args(), &start_dir::loading_start_dir()).0 }
@@ -156,7 +156,7 @@ pub(super) fn shell_select(h: isize, p: PathBuf) {
     if ui::searching() || !cur_dir().as_os_str().eq_ignore_ascii_case(dir.as_os_str()) { go_then(h, dir.to_path_buf(), move || select_row(&name)); } else { select_row(&name); }
     unsafe {
         if IsIconic(h) != 0 { ShowWindow(h, SW_RESTORE); }
-        winrust_common::fg::force(h); // a plain SetForegroundWindow is refused when the asking app is not in front (#272)
+        winforge_common::fg::force(h); // a plain SetForegroundWindow is refused when the asking app is not in front (#272)
     }
 }
 
@@ -225,7 +225,7 @@ fn wait_select(dir: &Path) {
     for desktop_pidl in [false, true] { let _ = shellwin::add(h as isize, dir, true, desktop_pidl); }
     unsafe { SetTimer(h, 1, 22_000, None); }
     let mut msg: MSG = unsafe { std::mem::zeroed() };
-    while winrust_common::msg::next(&mut msg) {
+    while winforge_common::msg::next(&mut msg) {
         if msg.message == WM_TIMER && msg.wParam == 1 { break; }
         unsafe { DispatchMessageW(&msg); }
     }

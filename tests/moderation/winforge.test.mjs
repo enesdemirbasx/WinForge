@@ -1,4 +1,4 @@
-// Behaviour that WinRust changed or relies on. See .github/moderation/README.md.
+// Behaviour that WinForge changed or relies on. See .github/moderation/README.md.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { analyzeComment, loadConfig } from '../../.github/moderation/analyzer.mjs';
@@ -11,10 +11,10 @@ const score = (body) => analyzeComment(body, { ignoreTrust: true }).score;
 test('ordinary posts score 0', () => {
   for (const body of [
     `The file is at "${LRE}C:\\Users\\me\\Desktop\\shot.png"`,
-    `Crash in \`${LRE}C:\\Program Files\\WinRust\\WinRust.exe\``,
-    'النسخة \u2066v0.8.9\u2069 لا تعمل \u2067WinRust\u2069',
+    `Crash in \`${LRE}C:\\Program Files\\WinForge\\WinForge.exe\``,
+    'النسخة \u2066v0.8.9\u2069 لا تعمل \u2067WinForge\u2069',
     'Проверил PR-а и issue-у, в exe-е та же ошибка',
-    'Не открывается C:\\Users\\Тест\\AppData\\Local\\WinRust',
+    'Не открывается C:\\Users\\Тест\\AppData\\Local\\WinForge',
     'The 24" screen: `topbar` hides, `rs-shell` stays, `rust-explorer` is fine and `reshell` too',
     'Groups (`A`-`Z`, `0`-`9`) in the menu; `topbar`: tabs, `rust-search`: list',
     'A 24" screen\n- [ ] `topbar`: tabs\n- [ ] `rust-search`: list\n- [ ] `rtaskmgr`: graphs',

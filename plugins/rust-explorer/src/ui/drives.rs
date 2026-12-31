@@ -14,7 +14,7 @@ pub(crate) fn wsl_distros() -> Vec<String> {
             let (mut name, mut n) = ([0u16; 64], 64u32);
             if RegEnumKeyExW(k, i, name.as_mut_ptr(), &mut n, ptr::null(), ptr::null_mut(), ptr::null_mut(), ptr::null_mut()) != 0 { break; }
             let key = format!(r"HKCU\{LXSS}\{}", String::from_utf16_lossy(&name[..n as usize]));
-            out.extend(winrust_common::reg::get_text(&key, "DistributionName").filter(|d| !d.starts_with("docker-desktop")));
+            out.extend(winforge_common::reg::get_text(&key, "DistributionName").filter(|d| !d.starts_with("docker-desktop")));
         }
         RegCloseKey(k);
     }
@@ -121,7 +121,7 @@ pub(crate) fn share_title(remote: &str) -> Option<String> {
 
 /// The name the user gave a mapped drive in Explorer (#1932). It is kept per share, not per letter.
 fn share_label(remote: &str) -> Option<String> {
-    winrust_common::reg::get_text(&share_label_key(remote), "_LabelFromReg").filter(|l| !l.trim().is_empty())
+    winforge_common::reg::get_text(&share_label_key(remote), "_LabelFromReg").filter(|l| !l.trim().is_empty())
 }
 
 /// Explorer names the share's key after its path, with `#` for each `\`: `\\nas\leo` -> `##nas#leo`.

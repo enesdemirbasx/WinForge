@@ -34,7 +34,7 @@ pub(super) unsafe fn render(key: isize, m: [i32; 4], hwnd: HWND, apps: &[(HICON,
             if !s.font.0.is_null() {
                 DeleteObject(s.font.0);
             }
-            s.font = (CreateFontW(-sc(12), 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, wide(winrust_common::style::sans_face()).as_ptr()), scale);
+            s.font = (CreateFontW(-sc(12), 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, wide(winforge_common::style::sans_face()).as_ptr()), scale);
         }
         s.font.0
     });

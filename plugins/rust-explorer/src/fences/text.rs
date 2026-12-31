@@ -14,7 +14,7 @@ pub(crate) unsafe fn measure_fence_text(dc: HDC, s: &str) -> (i32, i32) {
     unsafe {
         let font = fence_text_font();
         let old = SelectObject(dc, font as HGDIOBJ);
-        let size = winrust_common::dwrite::measure_text(dc, s, 0, DT_SINGLELINE | DT_NOPREFIX);
+        let size = winforge_common::dwrite::measure_text(dc, s, 0, DT_SINGLELINE | DT_NOPREFIX);
         SelectObject(dc, old);
         size
     }
@@ -56,15 +56,15 @@ pub(crate) unsafe fn fence_text_font() -> HFONT {
     })
 }
 
-/// Draws fence text with DirectWrite through the shared `winrust_common::dwrite` renderer, on a premultiplied-alpha
+/// Draws fence text with DirectWrite through the shared `winforge_common::dwrite` renderer, on a premultiplied-alpha
 /// grayscale scratch target. Returns false when Direct2D/DirectWrite could not render (the caller then uses GDI+).
 pub(crate) unsafe fn draw_text_native(dc: HDC, s: &str, r: RECT, colorref: u32, left: bool) -> bool {
     unsafe {
-        let _pm = winrust_common::dwrite::premultiplied_scope(true);
+        let _pm = winforge_common::dwrite::premultiplied_scope(true);
         let font = fence_text_font();
         let old = SelectObject(dc, font as HGDIOBJ);
         let flags = DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS | if left { DT_LEFT } else { DT_CENTER };
-        let ok = winrust_common::dwrite::draw_text(dc, s, r, colorref, flags);
+        let ok = winforge_common::dwrite::draw_text(dc, s, r, colorref, flags);
         SelectObject(dc, old);
         ok
     }

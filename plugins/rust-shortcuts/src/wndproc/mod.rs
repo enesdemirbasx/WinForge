@@ -15,14 +15,14 @@ use windows_sys::Win32::{
     System::DataExchange::COPYDATASTRUCT,
     UI::{Input::KeyboardAndMouse::*, WindowsAndMessaging::*},
 };
-use winrust_common::shortcuts::{self as sc, TOOLS};
+use winforge_common::shortcuts::{self as sc, TOOLS};
 
 const WM_MOUSELEAVE: u32 = 0x02A3;
 
 pub(crate) unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
-    if msg == winrust_common::style::msg() {
-        winrust_common::style::reload();
-        winrust_common::rtl::apply(hwnd as isize);
+    if msg == winforge_common::style::msg() {
+        winforge_common::style::reload();
+        winforge_common::rtl::apply(hwnd as isize);
         frame(hwnd);
         InvalidateRect(hwnd, null(), 0);
         return 0;
@@ -143,13 +143,13 @@ pub(crate) unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: 
             }
             0
         }
-        winrust_common::touch::WM_GESTURENOTIFY => {
-            winrust_common::touch::allow_vertical_pan(hwnd);
+        winforge_common::touch::WM_GESTURENOTIFY => {
+            winforge_common::touch::allow_vertical_pan(hwnd);
             DefWindowProcW(hwnd, msg, wp, lp)
         }
-        winrust_common::touch::WM_GESTURE => {
+        winforge_common::touch::WM_GESTURE => {
             let dpi = APP.with_borrow(|a| a.dpi.max(96) as u32);
-            if let Some(dy) = winrust_common::touch::vertical_pan_logical(hwnd, lp, dpi) {
+            if let Some(dy) = winforge_common::touch::vertical_pan_logical(hwnd, lp, dpi) {
                 if dy != 0 {
                     scroll_list(hwnd, |pos, _| pos.saturating_add(dy));
                 }
@@ -176,7 +176,7 @@ pub(crate) unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: 
                     if !keep {
                         KillTimer(hwnd, TIMER_SEARCH_ANIM);
                     } else {
-                        winrust_common::frames::next(hwnd, TIMER_SEARCH_ANIM);
+                        winforge_common::frames::next(hwnd, TIMER_SEARCH_ANIM);
                     }
                     InvalidateRect(hwnd, null(), 0);
                 }

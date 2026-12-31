@@ -11,7 +11,7 @@
 
 use super::*;
 
-pub(crate) use winrust_common::barmenu::{CATALOG, Entry, Item, default_order, divided, has_divider_above, parse, serialize, shifted, shown};
+pub(crate) use winforge_common::barmenu::{CATALOG, Entry, Item, default_order, divided, has_divider_above, parse, serialize, shifted, shown};
 
 pub(crate) fn file() -> PathBuf {
     appdata_file("topbar-barmenu.txt")
@@ -28,7 +28,7 @@ pub(crate) fn save(entries: &[Entry]) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use winrust_common::barmenu::OFF;
+    use winforge_common::barmenu::OFF;
     use Item::*;
 
     /// The items of a saved order, dividers left out.

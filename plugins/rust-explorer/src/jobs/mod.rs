@@ -9,7 +9,7 @@ use std::{
     },
     time::Instant,
 };
-use winrust_common::{t, tf};
+use winforge_common::{t, tf};
 use super::in_use::{self, Choice, Conflicts};
 #[cfg(test)]
 use std::{fs, path::PathBuf};
@@ -326,7 +326,7 @@ mod tests {
     fn writable_leaves_existing_files_alone() {
         let dir = std::env::temp_dir().join(format!("rx-jobs-writable-{}", std::process::id()));
         fs::create_dir(&dir).unwrap();
-        let file = dir.join(format!(".winrust-{}.tmp", std::process::id()));
+        let file = dir.join(format!(".winforge-{}.tmp", std::process::id()));
         assert!(writable(&dir));
         assert!(!file.exists());
         fs::write(&file, b"keep").unwrap();
@@ -824,7 +824,7 @@ mod tests {
         let d = tmp("7z-slip");
         let a = d.join("t.7z");
         let mut w = sevenz_rust2::ArchiveWriter::create(&a).unwrap();
-        let name = format!("a/C:winrust-7z-slip-{}.txt", std::process::id());
+        let name = format!("a/C:winforge-7z-slip-{}.txt", std::process::id());
         w.push_archive_entry(sevenz_rust2::ArchiveEntry::new_file(&name), Some(&b"x"[..])).unwrap();
         w.finish().unwrap();
         let e = extract_one(&a, &d.join("back")).unwrap_err();

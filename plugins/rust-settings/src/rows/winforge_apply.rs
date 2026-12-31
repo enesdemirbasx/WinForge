@@ -1,7 +1,7 @@
-//! Elevated WinRust update apply, restart, and runner helpers.
+//! Elevated WinForge update apply, restart, and runner helpers.
 
 use super::*;
-use super::winrust_updates::{WR_CHECK, WrCheck, current_wr_state};
+use super::winforge_updates::{WR_CHECK, WrCheck, current_wr_state};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum ElevatedErr {
@@ -50,11 +50,11 @@ fn run_elevated_hidden(exe: &std::path::Path, args_str: &str) -> Result<u32, Ele
 }
 
 fn approved_apply_args(version: &str) -> Option<String> {
-    winrust_common::install::parse_ver(version).map(|_| format!("autoupdate approved {version}"))
+    winforge_common::install::parse_ver(version).map(|_| format!("autoupdate approved {version}"))
 }
 
-/// Applies a detected update silently in-place inside Settings (never opens `WinRust Updater.exe` GUI).
-pub(crate) fn run_winrust_apply(version: String) {
+/// Applies a detected update silently in-place inside Settings (never opens `WinForge Updater.exe` GUI).
+pub(crate) fn run_winforge_apply(version: String) {
     let Some(args) = approved_apply_args(&version) else {
         return;
     };
@@ -66,7 +66,7 @@ pub(crate) fn run_winrust_apply(version: String) {
         *g = Some(WrCheck {
             busy: true,
             is_error: false,
-            prog_label: Some(tf!("Обновление WinRust до {version}…", "Updating WinRust to {version}…", ar: "جارٍ تحديث WinRust إلى {version}…", ja: "WinRust を {version} に更新中…", pt: "Atualizando o WinRust para {version}…", zh: "正在将 WinRust 更新到 {version}…", es: "Actualizando WinRust a {version}…", de: "WinRust wird auf {version} aktualisiert…", fr: "Mise à jour de WinRust vers {version}…", tr: "WinRust {version} sürümüne güncelleniyor…", tw: "正在將 WinRust 更新至 {version}…", ko: "WinRust를 {version}(으)로 업데이트 중…", uk: "Оновлення WinRust до {version}…", pl: "Aktualizowanie WinRust do {version}…")),
+            prog_label: Some(tf!("Обновление WinForge до {version}…", "Updating WinForge to {version}…", ar: "جارٍ تحديث WinForge إلى {version}…", ja: "WinForge を {version} に更新中…", pt: "Atualizando o WinForge para {version}…", zh: "正在将 WinForge 更新到 {version}…", es: "Actualizando WinForge a {version}…", de: "WinForge wird auf {version} aktualisiert…", fr: "Mise à jour de WinForge vers {version}…", tr: "WinForge {version} sürümüne güncelleniyor…", tw: "正在將 WinForge 更新至 {version}…", ko: "WinForge를 {version}(으)로 업데이트 중…", uk: "Оновлення WinForge до {version}…", pl: "Aktualizowanie WinForge do {version}…")),
             prog_pct: 5,
             latest: Some(version.clone()),
             note: tf!("Обновление до {version}…", "Updating to {version}…", ar: "جارٍ التحديث إلى {version}…", ja: "{version} に更新中…", pt: "Atualizando para {version}…", zh: "正在更新到 {version}…", es: "Actualizando a {version}…", de: "Wird auf {version} aktualisiert…", fr: "Mise à jour vers {version}…", tr: "{version} sürümüne güncelleniyor…", tw: "正在更新至 {version}…", ko: "{version}(으)로 업데이트 중…", uk: "Оновлення до {version}…", pl: "Aktualizowanie do {version}…"),
@@ -89,7 +89,7 @@ pub(crate) fn run_winrust_apply(version: String) {
             }
             if let Some(c) = g.as_mut() {
                 c.prog_pct = pct;
-                c.prog_label = Some(tf!("Обновление WinRust до {v_anim}…", "Updating WinRust to {v_anim}…", ar: "جارٍ تحديث WinRust إلى {v_anim}…", ja: "WinRust を {v_anim} に更新中…", pt: "Atualizando o WinRust para {v_anim}…", zh: "正在将 WinRust 更新到 {v_anim}…", es: "Actualizando WinRust a {v_anim}…", de: "WinRust wird auf {v_anim} aktualisiert…", fr: "Mise à jour de WinRust vers {v_anim}…", tr: "WinRust {v_anim} sürümüne güncelleniyor…", tw: "正在將 WinRust 更新至 {v_anim}…", ko: "WinRust를 {v_anim}(으)로 업데이트 중…", uk: "Оновлення WinRust до {v_anim}…", pl: "Aktualizowanie WinRust do {v_anim}…"));
+                c.prog_label = Some(tf!("Обновление WinForge до {v_anim}…", "Updating WinForge to {v_anim}…", ar: "جارٍ تحديث WinForge إلى {v_anim}…", ja: "WinForge を {v_anim} に更新中…", pt: "Atualizando o WinForge para {v_anim}…", zh: "正在将 WinForge 更新到 {v_anim}…", es: "Actualizando WinForge a {v_anim}…", de: "WinForge wird auf {v_anim} aktualisiert…", fr: "Mise à jour de WinForge vers {v_anim}…", tr: "WinForge {v_anim} sürümüne güncelleniyor…", tw: "正在將 WinForge 更新至 {v_anim}…", ko: "WinForge를 {v_anim}(으)로 업데이트 중…", uk: "Оновлення WinForge до {v_anim}…", pl: "Aktualizowanie WinForge do {v_anim}…"));
             }
             drop(g);
             ping();
@@ -98,12 +98,12 @@ pub(crate) fn run_winrust_apply(version: String) {
 
     std::thread::spawn(move || {
         let started_at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
-        let self_exe = winrust_common::install::self_exe();
-        let upd_exe = winrust_common::install::updater_exe();
+        let self_exe = winforge_common::install::self_exe();
+        let upd_exe = winforge_common::install::updater_exe();
         let primary = if self_exe.is_file() { self_exe.clone() } else { upd_exe.clone() };
         let mut code = run_elevated_hidden(&primary, &args);
         let mut used_legacy = false;
-        // Legacy v0.8.6/v0.8.7/v0.8.8 WinRust.exe exits with code 2 on `autoupdate approved`: fall back silently.
+        // Legacy v0.8.6/v0.8.7/v0.8.8 WinForge.exe exits with code 2 on `autoupdate approved`: fall back silently.
         if code == Ok(2) {
             if upd_exe.is_file() && upd_exe != primary {
                 code = run_elevated_hidden(&upd_exe, &args);
@@ -117,33 +117,33 @@ pub(crate) fn run_winrust_apply(version: String) {
         }
         done.store(true, std::sync::atomic::Ordering::Relaxed);
 
-        let now_ver = winrust_common::install::installed_version().unwrap_or_default();
-        let reached_target = winrust_common::install::parse_ver(&now_ver)
-            .zip(winrust_common::install::parse_ver(&version))
+        let now_ver = winforge_common::install::installed_version().unwrap_or_default();
+        let reached_target = winforge_common::install::parse_ver(&now_ver)
+            .zip(winforge_common::install::parse_ver(&version))
             .is_some_and(|(cur, tgt)| cur >= tgt);
-        let (disk_ts, _, disk_note) = winrust_common::install::read_update_state();
+        let (disk_ts, _, disk_note) = winforge_common::install::read_update_state();
         let fresh_disk_err = disk_ts.is_some_and(|ts| ts >= started_at)
             && !disk_note.is_empty()
-            && !winrust_common::install::is_up_to_date(&disk_note)
+            && !winforge_common::install::is_up_to_date(&disk_note)
             && !disk_note.starts_with("Update available:");
-        let log_note = winrust_common::install::read_last_install_log_autoupdate().unwrap_or_default();
+        let log_note = winforge_common::install::read_last_install_log_autoupdate().unwrap_or_default();
         let err_detail = if fresh_disk_err {
-            winrust_common::install::friendly_update_error(&disk_note)
-        } else if !log_note.is_empty() && !winrust_common::install::is_up_to_date(&log_note) {
-            winrust_common::install::friendly_update_error(&log_note)
-        } else if used_legacy && !winrust_common::install::autoupdate_enabled() {
+            winforge_common::install::friendly_update_error(&disk_note)
+        } else if !log_note.is_empty() && !winforge_common::install::is_up_to_date(&log_note) {
+            winforge_common::install::friendly_update_error(&log_note)
+        } else if used_legacy && !winforge_common::install::autoupdate_enabled() {
             t!(
-                "Включите автообновление, чтобы обновиться с этой старой версии WinRust.",
-                "Enable Auto-update to apply this update from the older installed WinRust release.", ar: "فعّل التحديث التلقائي لتطبيق هذا التحديث من إصدار WinRust المثبّت الأقدم.",
-                ja: "旧バージョンの WinRust から更新するには自動更新を有効にしてください。",
+                "Включите автообновление, чтобы обновиться с этой старой версии WinForge.",
+                "Enable Auto-update to apply this update from the older installed WinForge release.", ar: "فعّل التحديث التلقائي لتطبيق هذا التحديث من إصدار WinForge المثبّت الأقدم.",
+                ja: "旧バージョンの WinForge から更新するには自動更新を有効にしてください。",
                 pt: "Ative a atualização automática para atualizar a partir desta versão antiga.",
-                zh: "请启用自动更新以从此旧版 WinRust 完成更新。",
-                es: "Activa la actualización automática para actualizar desde esta versión anterior de WinRust.",
-                de: "Aktivieren Sie Auto-Update, um von dieser älteren WinRust-Version zu aktualisieren.",
-                fr: "Activez la mise à jour automatique pour mettre à jour depuis cette ancienne version de WinRust.",
-                tr: "Bu eski WinRust sürümünden güncellemek için Otomatik güncellemeyi etkinleştirin.",
-                tw: "請啟用自動更新以從此舊版 WinRust 完成更新。",
-                ko: "이전 WinRust 버전에서 업데이트하려면 자동 업데이트를 켜세요.", uk: "Увімкніть автооновлення, щоб оновитися з цієї старішої версії WinRust.", pl: "Włącz automatyczną aktualizację, aby zastosować tę aktualizację ze starszej zainstalowanej wersji WinRust."
+                zh: "请启用自动更新以从此旧版 WinForge 完成更新。",
+                es: "Activa la actualización automática para actualizar desde esta versión anterior de WinForge.",
+                de: "Aktivieren Sie Auto-Update, um von dieser älteren WinForge-Version zu aktualisieren.",
+                fr: "Activez la mise à jour automatique pour mettre à jour depuis cette ancienne version de WinForge.",
+                tr: "Bu eski WinForge sürümünden güncellemek için Otomatik güncellemeyi etkinleştirin.",
+                tw: "請啟用自動更新以從此舊版 WinForge 完成更新。",
+                ko: "이전 WinForge 버전에서 업데이트하려면 자동 업데이트를 켜세요.", uk: "Увімкніть автооновлення, щоб оновитися з цієї старішої версії WinForge.", pl: "Włącz automatyczną aktualizację, aby zastosować tę aktualizację ze starszej zainstalowanej wersji WinForge."
             ).into()
         } else {
             t!("Ошибка обновления. Попробуйте снова позже.", "Update failed. Please try again later.", ar: "فشل التحديث. حاول مرة أخرى لاحقًا.", ja: "更新に失敗しました。しばらくしてから再試行してください。", pt: "Falha na atualização. Tente novamente mais tarde.", zh: "更新失败，请稍后重试。", es: "Error al actualizar. Inténtalo más tarde.", de: "Update fehlgeschlagen. Bitte später erneut versuchen.", fr: "Échec de la mise à jour. Réessayez plus tard.", tr: "Güncelleme başarısız. Lütfen daha sonra tekrar deneyin.", tw: "更新失敗，請稍後再試。", ko: "업데이트에 실패했습니다. 잠시 후 다시 시도하세요.", uk: "Помилка оновлення. Спробуйте пізніше.", pl: "Aktualizacja nie powiodła się. Spróbuj ponownie później.").into()
@@ -164,7 +164,7 @@ pub(crate) fn run_winrust_apply(version: String) {
                 prog_label: None,
                 prog_pct: 0,
                 latest: Some(version),
-                note: t!("WinRust.exe не найден (возможно, удалён антивирусом).", "WinRust.exe not found (it may have been quarantined by antivirus).", ar: "لم يُعثر على WinRust.exe (ربما عزله برنامج مكافحة الفيروسات).", ja: "WinRust.exe が見つかりません (ウイルス対策に隔離された可能性があります)。", pt: "WinRust.exe não encontrado (pode ter sido removido pelo antivírus).", zh: "未找到 WinRust.exe（可能已被杀毒软件隔离）。", es: "No se encontró WinRust.exe (puede haber sido bloqueado por el antivirus).", de: "WinRust.exe nicht gefunden (möglicherweise vom Antivirus entfernt).", fr: "WinRust.exe introuvable (peut-être mis en quarantaine par l’antivirus).", tr: "WinRust.exe bulunamadı (antivirüs tarafından karantinaya alınmış olabilir).", tw: "找不到 WinRust.exe（可能已被防毒軟體隔離）。", ko: "WinRust.exe를 찾을 수 없습니다 (백신에 의해 격리되었을 수 있습니다).", uk: "WinRust.exe не знайдено (можливо, видалений антивірусом).", pl: "Nie znaleziono pliku WinRust.exe (mógł zostać poddany kwarantannie przez antywirusa).").into(),
+                note: t!("WinForge.exe не найден (возможно, удалён антивирусом).", "WinForge.exe not found (it may have been quarantined by antivirus).", ar: "لم يُعثر على WinForge.exe (ربما عزله برنامج مكافحة الفيروسات).", ja: "WinForge.exe が見つかりません (ウイルス対策に隔離された可能性があります)。", pt: "WinForge.exe não encontrado (pode ter sido removido pelo antivírus).", zh: "未找到 WinForge.exe（可能已被杀毒软件隔离）。", es: "No se encontró WinForge.exe (puede haber sido bloqueado por el antivirus).", de: "WinForge.exe nicht gefunden (möglicherweise vom Antivirus entfernt).", fr: "WinForge.exe introuvable (peut-être mis en quarantaine par l’antivirus).", tr: "WinForge.exe bulunamadı (antivirüs tarafından karantinaya alınmış olabilir).", tw: "找不到 WinForge.exe（可能已被防毒軟體隔離）。", ko: "WinForge.exe를 찾을 수 없습니다 (백신에 의해 격리되었을 수 있습니다).", uk: "WinForge.exe не знайдено (можливо, видалений антивірусом).", pl: "Nie znaleziono pliku WinForge.exe (mógł zostać poddany kwarantannie przez antywirusa).").into(),
             },
             Err(ElevatedErr::Blocked) => WrCheck {
                 busy: false,
@@ -197,7 +197,7 @@ pub(crate) fn run_winrust_apply(version: String) {
 }
 
 /// Restarts one stale component (or all stale components when `id` is `None`) silently in-place from Settings.
-pub(crate) fn run_winrust_restart(id: Option<&'static str>) {
+pub(crate) fn run_winforge_restart(id: Option<&'static str>) {
     let latest = current_wr_state().latest; // an update found before stays on offer
     {
         let mut g = WR_CHECK.lock().unwrap();
@@ -219,19 +219,19 @@ pub(crate) fn run_winrust_restart(id: Option<&'static str>) {
     std::thread::spawn(move || {
         let target = id.unwrap_or("all");
         let arg = format!("autoupdate restart {target}");
-        let self_exe = winrust_common::install::self_exe();
-        let upd_exe = winrust_common::install::updater_exe();
+        let self_exe = winforge_common::install::self_exe();
+        let upd_exe = winforge_common::install::updater_exe();
         let primary = if self_exe.is_file() { self_exe.clone() } else { upd_exe.clone() };
         let mut code = run_elevated_hidden(&primary, &arg);
-        // Legacy v0.8.6/v0.8.7/v0.8.8 WinRust.exe does not have `autoupdate restart` (or may be missing): use our own elevated helper.
+        // Legacy v0.8.6/v0.8.7/v0.8.8 WinForge.exe does not have `autoupdate restart` (or may be missing): use our own elevated helper.
         if matches!(code, Ok(2) | Err(ElevatedErr::Missing)) {
             if let Ok(me) = std::env::current_exe() {
                 code = run_elevated_hidden(&me, &format!("--restart-component {target}"));
             }
         }
         std::thread::sleep(std::time::Duration::from_millis(300));
-        let comps = winrust_common::install::installed_components();
-        let still_stale = winrust_common::install::stale_components(&comps);
+        let comps = winforge_common::install::installed_components();
+        let still_stale = winforge_common::install::stale_components(&comps);
         let target_still_stale = match id {
             Some(cid) => still_stale.contains(cid),
             None => !still_stale.is_empty(),
@@ -267,9 +267,9 @@ pub(crate) fn run_winrust_restart(id: Option<&'static str>) {
     });
 }
 
-/// Runs `WinRust.exe` with `args` silently elevated (used by the Auto-update switch).
-pub(crate) fn run_winrust(args: &'static str) {
-    let exe = winrust_common::install::self_exe();
+/// Runs `WinForge.exe` with `args` silently elevated (used by the Auto-update switch).
+pub(crate) fn run_winforge(args: &'static str) {
+    let exe = winforge_common::install::self_exe();
     if !exe.is_file() {
         return;
     }
@@ -277,13 +277,13 @@ pub(crate) fn run_winrust(args: &'static str) {
     std::thread::spawn(move || {
         let code = run_elevated_hidden(&exe, args);
         let notice = match code {
-            Err(_) => Some(t!("Команда не запущена или отменена.", "The command was canceled or could not start.", ar: "أُلغي الأمر أو تعذّر بدؤه.", tw: "已取消操作或無法啟動 WinRust。", uk: "Команду не запущено або скасовано.", es: "El comando se canceló o no pudo iniciarse.", fr: "La commande a été annulée ou n’a pas pu démarrer.", de: "Der Befehl wurde abgebrochen oder konnte nicht gestartet werden.", tr: "Komut iptal edildi veya başlatılamadı.", pl: "Polecenie zostało anulowane lub nie mogło zostać uruchomione.")),
+            Err(_) => Some(t!("Команда не запущена или отменена.", "The command was canceled or could not start.", ar: "أُلغي الأمر أو تعذّر بدؤه.", tw: "已取消操作或無法啟動 WinForge。", uk: "Команду не запущено або скасовано.", es: "El comando se canceló o no pudo iniciarse.", fr: "La commande a été annulée ou n’a pas pu démarrer.", de: "Der Befehl wurde abgebrochen oder konnte nicht gestartet werden.", tr: "Komut iptal edildi veya başlatılamadı.", pl: "Polecenie zostało anulowane lub nie mogło zostać uruchomione.")),
             Ok(0) => None,
-            Ok(_) if toggle => Some(t!("Не удалось изменить все параметры обновления. Проверьте задачу WinRust-update.", "The update preference or scheduled task could not be changed. Check WinRust-update.", ar: "تعذّر تغيير تفضيل التحديث أو المهمة المجدولة. تحقق من WinRust-update.", tw: "更新設定或排程工作未能變更，請檢查 WinRust-update 排程。", uk: "Не вдалося змінити всі параметри оновлення. Перевірте завдання WinRust-update.", es: "No se pudo cambiar la preferencia de actualización ni la tarea programada. Comprueba WinRust-update.", fr: "Le réglage des mises à jour ou la tâche planifiée n’a pas pu être modifié. Vérifiez WinRust-update.", de: "Die Update-Einstellung oder die geplante Aufgabe konnte nicht geändert werden. Prüfen Sie WinRust-update.", tr: "Güncelleme tercihi veya zamanlanmış görev değiştirilemedi. WinRust-update görevini denetle.", pl: "Nie udało się zmienić preferencji aktualizacji ani zadania zaplanowanego. Sprawdź WinRust-update.")),
+            Ok(_) if toggle => Some(t!("Не удалось изменить все параметры обновления. Проверьте задачу WinForge-update.", "The update preference or scheduled task could not be changed. Check WinForge-update.", ar: "تعذّر تغيير تفضيل التحديث أو المهمة المجدولة. تحقق من WinForge-update.", tw: "更新設定或排程工作未能變更，請檢查 WinForge-update 排程。", uk: "Не вдалося змінити всі параметри оновлення. Перевірте завдання WinForge-update.", es: "No se pudo cambiar la preferencia de actualización ni la tarea programada. Comprueba WinForge-update.", fr: "Le réglage des mises à jour ou la tâche planifiée n’a pas pu être modifié. Vérifiez WinForge-update.", de: "Die Update-Einstellung oder die geplante Aufgabe konnte nicht geändert werden. Prüfen Sie WinForge-update.", tr: "Güncelleme tercihi veya zamanlanmış görev değiştirilemedi. WinForge-update görevini denetle.", pl: "Nie udało się zmienić preferencji aktualizacji ani zadania zaplanowanego. Sprawdź WinForge-update.")),
             Ok(_) => None,
         };
         if let Some(msg) = notice {
-            unsafe { MessageBoxW(std::ptr::null_mut(), wide(msg).as_ptr(), wide("WinRust").as_ptr(), MB_ICONWARNING) };
+            unsafe { MessageBoxW(std::ptr::null_mut(), wide(msg).as_ptr(), wide("WinForge").as_ptr(), MB_ICONWARNING) };
         }
         ping();
     });
@@ -319,9 +319,9 @@ mod tests {
     }
 
     #[test]
-    fn run_winrust_apply_bails_early_on_invalid_version() {
+    fn run_winforge_apply_bails_early_on_invalid_version() {
         for bad in ["", "v9.9.9 --lang=en", " v0.9.0 ", "\"v0.9.0\"", "v0.9.0\0"] {
-            run_winrust_apply(bad.into());
+            run_winforge_apply(bad.into());
         }
         assert!(WR_CHECK.lock().unwrap().is_none());
     }

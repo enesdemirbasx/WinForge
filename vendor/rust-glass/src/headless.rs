@@ -147,7 +147,7 @@ impl Headless {
         self.size
     }
 
-    /// Changes the size of the frame and the pixels per point. Added for WinRust, which renders one
+    /// Changes the size of the frame and the pixels per point. Added for WinForge, which renders one
     /// glass surface after another, each at its own size, with one GPU device.
     pub fn resize(&mut self, width: u32, height: u32, pixels_per_point: f32) {
         let (width, height, ppp) =

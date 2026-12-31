@@ -35,9 +35,9 @@ pub(super) fn page_for_with(arg: &str, has_topbar: bool) -> usize {
     if a.contains("defaultapps") {
         return DEFAULT_APPS_PAGE;
     }
-    // "winrust-update://..." and "ms-settings:winrust-updates" also contain Windows Update's word "update"
-    if a.contains("winrust") {
-        return WINRUST_UPDATE_PAGE;
+    // "winforge-update://..." and "ms-settings:winforge-updates" also contain Windows Update's word "update"
+    if a.contains("winforge") {
+        return WINFORGE_UPDATE_PAGE;
     }
     if a.contains("personalization-background") || a.contains("lockscreen") {
         return WALL_PAGE; // "personalization-background" also says "personal"
@@ -111,7 +111,7 @@ pub(super) fn bar_here_on() -> Option<bool> {
     if let Some(c) = BAR_HERE.get().filter(|c| c.1 == sel && c.0.elapsed().as_millis() < 500) {
         return c.2;
     }
-    let on = display::selected_key().map(|k| !winrust_common::bar_displays::listed(&winrust_common::bar_displays::list(), &k));
+    let on = display::selected_key().map(|k| !winforge_common::bar_displays::listed(&winforge_common::bar_displays::list(), &k));
     BAR_HERE.set(Some((std::time::Instant::now(), sel, on)));
     on
 }

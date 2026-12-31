@@ -21,13 +21,13 @@ pub(crate) unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARA
         }
         if m == WM_SETTINGCHANGE && icons_only::reload() { icons_only::apply(h); }
         // Explorer can run without topbar. Desktop labels have a separate Windows font.
-        let style_changed = m == winrust_common::style::msg()
+        let style_changed = m == winforge_common::style::msg()
             || (m == WM_SETTINGCHANGE && (wp == SPI_SETNONCLIENTMETRICS as usize || (desk() && wp == SPI_SETICONTITLELOGFONT as usize)));
         let windows_changed = (m == WM_THEMECHANGED || (m == WM_SETTINGCHANGE && wp == 0))
-            && winrust_common::style::refresh_windows_look();
+            && winforge_common::style::refresh_windows_look();
         if style_changed || windows_changed {
-            // the topbar switched the WinRust style or UI font: take it now (the desktop's list keeps its see-through colours)
-            if style_changed { ownstyle::load(); winrust_common::style::reload(); if !desk() { winrust_common::rtl::apply(h as isize); } }
+            // the topbar switched the WinForge style or UI font: take it now (the desktop's list keeps its see-through colours)
+            if style_changed { ownstyle::load(); winforge_common::style::reload(); if !desk() { winforge_common::rtl::apply(h as isize); } }
             if desk() {
                 ui::dark_mode();
                 desk_alpha::clear_label_cache(); fences::refresh_look();
@@ -42,12 +42,12 @@ pub(crate) unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARA
                 InvalidateRect(h, ptr::null(), 1);
             } else {
                 ui::restyle(h);
-                winrust_common::icons::apply(h, 1);
+                winforge_common::icons::apply(h, 1);
             }
             return 0;
         }
-        if m == winrust_common::shortcuts::msg() {
-            winrust_common::shortcuts::reload();
+        if m == winforge_common::shortcuts::msg() {
+            winforge_common::shortcuts::reload();
             return 0;
         }
         match m {
@@ -86,7 +86,7 @@ pub(crate) unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARA
                 } else if wp == SPI_SETDESKWALLPAPER as usize {
                     follow_wallpaper(h);
                 } else if wp == SPI_SETWORKAREA as usize {
-                    winrust_common::style::reload();
+                    winforge_common::style::reload();
                     let list = ST.with_borrow(|st| st.list);
                     if !list.is_null() {
                         set_desktop_spacing(list);
@@ -159,7 +159,7 @@ pub(crate) unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARA
                 ui::clear_remote_tab_drag(h);
                 tab_insert(h, slot, dir, true);
                 if IsIconic(h) != 0 { ShowWindow(h, SW_RESTORE); }
-                winrust_common::fg::force(h);
+                winforge_common::fg::force(h);
                 0
             }
             WM_TAB => {
@@ -167,7 +167,7 @@ pub(crate) unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARA
                 if let Some((dir, name)) = parse_tab(s.strip_suffix('\0').unwrap_or(&s)) {
                     tab_open_front(h, dir, move || if let Some(n) = name { select_row(&n) });
                     if IsIconic(h) != 0 { ShowWindow(h, SW_RESTORE); }
-                    winrust_common::fg::force(h); // a plain SetForegroundWindow is refused when the asking app is not in front (#272)
+                    winforge_common::fg::force(h); // a plain SetForegroundWindow is refused when the asking app is not in front (#272)
                 }
                 0
             }
@@ -207,7 +207,7 @@ pub(crate) unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARA
                     Ok(()) => go(h, p),
                     Err(e) if e.raw_os_error() == Some(ERROR_CANCELLED as i32) => (),
                     Err(e) => {
-                        if MessageBoxW(h, w(&not_opened_text(&p, &e.to_string())).as_ptr(), w("WinRust Explorer").as_ptr(), MB_RETRYCANCEL | MB_ICONWARNING | MB_DEFBUTTON2) == IDRETRY && wm::NETWORK_NAV.is_live(request) {
+                        if MessageBoxW(h, w(&not_opened_text(&p, &e.to_string())).as_ptr(), w("WinForge Explorer").as_ptr(), MB_RETRYCANCEL | MB_ICONWARNING | MB_DEFBUTTON2) == IDRETRY && wm::NETWORK_NAV.is_live(request) {
                             open_path(h, p);
                         }
                     }
@@ -221,7 +221,7 @@ pub(crate) unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARA
                 if let Some(undo) = done.undo { arrived(&undo); record(undo); }
                 show_pasted(h);
                 ui::status_dirty(h);
-                if let Some(e) = done.err { MessageBoxW(h, w(&e).as_ptr(), w("WinRust Explorer").as_ptr(), MB_ICONWARNING); }
+                if let Some(e) = done.err { MessageBoxW(h, w(&e).as_ptr(), w("WinForge Explorer").as_ptr(), MB_ICONWARNING); }
                 if let Some(seq) = done.cut { actions::cut_arrived(seq); }
                 if let Some((files, open)) = done.taken { actions::taken(h, files, open); }
                 actions::drain_queued(h); // a paste that waited for this job
@@ -326,12 +326,12 @@ pub(crate) unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARA
                 desk::context_menu(h, ST.with_borrow(|st| st.list), lp);
                 0
             }
-            winrust_common::touch::WM_GESTURENOTIFY if !desk() => {
-                winrust_common::touch::allow_vertical_pan(h);
+            winforge_common::touch::WM_GESTURENOTIFY if !desk() => {
+                winforge_common::touch::allow_vertical_pan(h);
                 DefWindowProcW(h, m, wp, lp)
             }
-            winrust_common::touch::WM_GESTURE if !desk() => {
-                if let Some(steps) = winrust_common::touch::vertical_pan_steps(h, lp, 24) {
+            winforge_common::touch::WM_GESTURE if !desk() => {
+                if let Some(steps) = winforge_common::touch::vertical_pan_steps(h, lp, 24) {
                     if steps != 0 {
                         let list = ST.with_borrow(|st| st.list);
                         if !list.is_null() {

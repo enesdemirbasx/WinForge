@@ -1,8 +1,8 @@
 use super::*;
 use super::super::wintools_links::{self, WT_LINKS};
 use std::sync::atomic::AtomicU16;
-use winrust_common::assoc::{WT_REPLACES, WT_TYPES};
-use winrust_common::wintools::{SELECTION_FILE, WtSelection, WtTool};
+use winforge_common::assoc::{WT_REPLACES, WT_TYPES};
+use winforge_common::wintools::{SELECTION_FILE, WtSelection, WtTool};
 
 /// Explicit selection override for the next `wt_install()` run (`u16::MAX` = use saved or default all).
 static WT_TARGET: AtomicU16 = AtomicU16::new(u16::MAX);
@@ -20,7 +20,7 @@ pub(crate) fn wt_installed_selection() -> WtSelection {
     if !wt_dir().join("wintools.exe").is_file() {
         return WtSelection::EMPTY;
     }
-    winrust_common::wintools::load_from(&wt_selection_file())
+    winforge_common::wintools::load_from(&wt_selection_file())
 }
 
 pub(crate) fn set_wt_target(sel: Option<WtSelection>) {
@@ -55,19 +55,19 @@ pub(crate) fn wt_warning(selected: WtSelection, full_warn: &str) -> String {
         .collect();
     if replaced.is_empty() {
         return t!(
-            "Ничего системного не меняется: добавится только ярлык «Уведомления WinRust» в меню Пуск.",
-            "Nothing in Windows is replaced: only WinRust Notifications is added (Start menu shortcut).",
-            ja: "Windows の機能は置き換わりません: スタート メニューに「WinRust 通知」のショートカットだけが追加されます。",
-            pt: "Nada no Windows é substituído: apenas o atalho 'WinRust Notificações' é adicionado ao menu Iniciar.",
-            zh: "不替换任何 Windows 程序：仅在开始菜单中添加「WinRust 通知」快捷方式。",
-            cs: "Nic ve Windows se nenahrazuje: do nabídky Start přibude jen zástupce «WinRust Oznámení».",
-            es: "No se reemplaza nada en Windows: solo se agrega el acceso directo «WinRust Notificaciones» en el menú Inicio.",
-            de: "Nichts in Windows wird ersetzt: Nur die Verknüpfung «WinRust Benachrichtigungen» wird im Startmenü hinzugefügt.",
-            fr: "Rien n’est remplacé dans Windows : seul le raccourci « WinRust Notifications » est ajouté au menu Démarrer.",
-            tr: "Windows'ta hiçbir şey değiştirilmez: yalnızca Başlat menüsüne «WinRust Bildirimler» kısayolu eklenir.",
-            tw: "不取代任何 Windows 程式：僅在開始功能表中新增「WinRust 通知」捷徑。",
-            ko: "Windows 프로그램은 바뀌지 않습니다. 시작 메뉴에 'WinRust 알림' 바로 가기만 추가됩니다.",
-            uk: "У системі нічого не замінюється: додасться лише ярлик «WinRust Сповіщення» в меню Пуск.", pl: "Nic w Windows nie jest zastępowane: dodawane są tylko Powiadomienia WinRust (skrót w Menu Start)."
+            "Ничего системного не меняется: добавится только ярлык «Уведомления WinForge» в меню Пуск.",
+            "Nothing in Windows is replaced: only WinForge Notifications is added (Start menu shortcut).",
+            ja: "Windows の機能は置き換わりません: スタート メニューに「WinForge 通知」のショートカットだけが追加されます。",
+            pt: "Nada no Windows é substituído: apenas o atalho 'WinForge Notificações' é adicionado ao menu Iniciar.",
+            zh: "不替换任何 Windows 程序：仅在开始菜单中添加「WinForge 通知」快捷方式。",
+            cs: "Nic ve Windows se nenahrazuje: do nabídky Start přibude jen zástupce «WinForge Oznámení».",
+            es: "No se reemplaza nada en Windows: solo se agrega el acceso directo «WinForge Notificaciones» en el menú Inicio.",
+            de: "Nichts in Windows wird ersetzt: Nur die Verknüpfung «WinForge Benachrichtigungen» wird im Startmenü hinzugefügt.",
+            fr: "Rien n’est remplacé dans Windows : seul le raccourci « WinForge Notifications » est ajouté au menu Démarrer.",
+            tr: "Windows'ta hiçbir şey değiştirilmez: yalnızca Başlat menüsüne «WinForge Bildirimler» kısayolu eklenir.",
+            tw: "不取代任何 Windows 程式：僅在開始功能表中新增「WinForge 通知」捷徑。",
+            ko: "Windows 프로그램은 바뀌지 않습니다. 시작 메뉴에 'WinForge 알림' 바로 가기만 추가됩니다.",
+            uk: "У системі нічого не замінюється: додасться лише ярлик «WinForge Сповіщення» в меню Пуск.", pl: "Nic w Windows nie jest zastępowane: dodawane są tylko Powiadomienia WinForge (skrót w Menu Start)."
         )
         .to_string();
     }
@@ -102,9 +102,9 @@ fn restore_one_ifeo(name: &str) -> Result<(), String> {
     if wt_redirected(&key) {
         run("reg", &["delete", &key, "/v", "Debugger", "/f"])?;
     }
-    if reg_dword(&key, "WinRustUseFilter") == Some(1) {
+    if reg_dword(&key, "WinForgeUseFilter") == Some(1) {
         run("reg", &["add", &key, "/v", "UseFilter", "/t", "REG_DWORD", "/d", "1", "/f"])?;
-        run("reg", &["delete", &key, "/v", "WinRustUseFilter", "/f"])?;
+        run("reg", &["delete", &key, "/v", "WinForgeUseFilter", "/f"])?;
     }
     Ok(())
 }
@@ -126,7 +126,7 @@ fn wt_sync_redirect(selected: WtSelection) -> Result<(), String> {
         }
         // Windows 11 filters notepad.exe to its Store app, which skips the Debugger above
         if reg_dword(&key, "UseFilter") == Some(1) {
-            run("reg", &["add", &key, "/v", "WinRustUseFilter", "/t", "REG_DWORD", "/d", "1", "/f"])?;
+            run("reg", &["add", &key, "/v", "WinForgeUseFilter", "/t", "REG_DWORD", "/d", "1", "/f"])?;
             run("reg", &["add", &key, "/v", "UseFilter", "/t", "REG_DWORD", "/d", "0", "/f"])?;
         }
         run("reg", &["add", &key, "/v", "Debugger", "/t", "REG_SZ", "/d", &exe, "/f"])?;
@@ -164,7 +164,7 @@ pub(crate) fn wt_install_selected(selected: WtSelection) -> Result<(), String> {
         return wt_uninstall();
     }
     tool_install("wintools.exe", &wt_dir(), None)?;
-    winrust_common::wintools::save_to(&wt_selection_file(), selected)?;
+    winforge_common::wintools::save_to(&wt_selection_file(), selected)?;
     wt_sync_links(selected);
     soft("Open with", wt_sync_open_with(selected));
     wt_sync_redirect(selected)
@@ -181,7 +181,7 @@ fn remove_open_with_entry(prog: &str, app: &str, tool: &str, exts: &[&str]) {
     }
     let _ = run("reg", &["delete", r"HKLM\SOFTWARE\RegisteredApplications", "/v", app, "/f"]);
     let _ = run("reg", &["delete", &format!(r"HKLM\SOFTWARE\Classes\{prog}"), "/f"]);
-    let _ = run("reg", &["delete", &format!(r"HKLM\SOFTWARE\WinRust\wintools\{tool}"), "/f"]);
+    let _ = run("reg", &["delete", &format!(r"HKLM\SOFTWARE\WinForge\wintools\{tool}"), "/f"]);
 }
 
 /// "Open with" and Default apps entries for selected tools; removes entries for deselected tools.
@@ -203,7 +203,7 @@ fn wt_sync_open_with(selected: WtSelection) -> Result<(), String> {
         let what = i18n::tables::extra(what, what);
         add(&format!(r"HKLM\SOFTWARE\Classes\{prog}"), None, what)?;
         add(&format!(r"HKLM\SOFTWARE\Classes\{prog}\shell\open\command"), None, &format!("\"{exe}\" {tool} \"%1\""))?;
-        let caps = format!(r"SOFTWARE\WinRust\wintools\{tool}\Capabilities");
+        let caps = format!(r"SOFTWARE\WinForge\wintools\{tool}\Capabilities");
         add(&format!(r"HKLM\{caps}"), Some("ApplicationName"), i18n::tables::extra(app, app))?;
         add(&format!(r"HKLM\{caps}"), Some("ApplicationDescription"), what)?;
         for e in exts {
@@ -219,7 +219,7 @@ fn wt_open_without() {
     for (prog, app, tool, _, exts) in WT_TYPES {
         remove_open_with_entry(prog, app, tool, exts);
     }
-    let _ = run("reg", &["delete", r"HKLM\SOFTWARE\WinRust\wintools", "/f"]);
+    let _ = run("reg", &["delete", r"HKLM\SOFTWARE\WinForge\wintools", "/f"]);
 }
 
 pub(crate) fn wt_uninstall() -> Result<(), String> {

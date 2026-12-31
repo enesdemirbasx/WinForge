@@ -12,7 +12,7 @@ pub(super) unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, l
         hist::invalidate();
         return 0;
     }
-    if msg != 0 && msg == winrust_common::quiet::msg() {
+    if msg != 0 && msg == winforge_common::quiet::msg() {
         quiet::reload(); // the notification centre turned "Do not disturb"
         return 0;
     }
@@ -87,8 +87,8 @@ pub(super) unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, l
             return DefWindowProcW(hwnd, msg, wp, lp);
         }
         WM_INPUT_DEVICE_CHANGE => touchpad::device_change(wp, lp),
-        msg if msg == winrust_common::fg::WM_FORCE => {
-            winrust_common::fg::take_foreground(hwnd);
+        msg if msg == winforge_common::fg::WM_FORCE => {
+            winforge_common::fg::take_foreground(hwnd);
             return 0;
         }
         WM_PAINT => paint(hwnd),

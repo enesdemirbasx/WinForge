@@ -8,7 +8,7 @@ use windows_sys::Win32::{
     },
     UI::Shell::{SHFMT_ERROR, SHFMT_ID_DEFAULT, SHFMT_NOFORMAT, SHFormatDrive, ShellExecuteW},
 };
-use winrust_common::{t, tf};
+use winforge_common::{t, tf};
 
 pub(super) fn denied(h: HWND) {
     let e = std::io::Error::last_os_error();
@@ -126,7 +126,7 @@ pub(super) fn typed_letter(h: HWND, letter: char) -> bool {
 }
 
 fn powershell_program() -> String {
-    winrust_common::launch::system_program("powershell")
+    winforge_common::launch::system_program("powershell")
 }
 
 /// One Storage command; only numbers and a checked letter ever go into it.
@@ -232,7 +232,7 @@ mod tests {
 
     #[test]
     fn powershell_program_ignores_system_root_env() {
-        let bogus = r"C:\winrust-bogus-systemroot";
+        let bogus = r"C:\winforge-bogus-systemroot";
         let _guard = EnvGuard::set("SystemRoot", bogus);
         let p = powershell_program();
         assert!(!p.to_ascii_lowercase().starts_with(&bogus.to_ascii_lowercase()), "{p}");

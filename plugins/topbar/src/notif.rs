@@ -262,7 +262,7 @@ pub fn activate(id: u32) -> bool {
         unsafe {
             if windows_sys::Win32::UI::WindowsAndMessaging::IsWindowVisible(w) != 0
                 && same_app(&source, &crate::buttons::win_meta(w).0) {
-                winrust_common::fg::force_restore(w);
+                winforge_common::fg::force_restore(w);
                 return windows_sys::Win32::UI::WindowsAndMessaging::GetForegroundWindow() == w;
             }
         }

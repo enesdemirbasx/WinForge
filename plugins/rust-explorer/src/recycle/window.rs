@@ -10,17 +10,17 @@ use crate::{menu, put, SORT_ASC, SORT_COL};
 use windows_sys::Win32::{Graphics::Gdi::*, UI::{Controls::*, Input::KeyboardAndMouse::{SetFocus, TrackMouseEvent, TME_LEAVE, TRACKMOUSEEVENT}, WindowsAndMessaging::*}};
 
 pub(super) unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
-    let style_changed = m == winrust_common::style::msg() || (m == WM_SETTINGCHANGE && wp == SPI_SETNONCLIENTMETRICS as usize);
+    let style_changed = m == winforge_common::style::msg() || (m == WM_SETTINGCHANGE && wp == SPI_SETNONCLIENTMETRICS as usize);
     let windows_changed = (m == WM_THEMECHANGED || (m == WM_SETTINGCHANGE && wp == 0))
-        && winrust_common::style::refresh_windows_look();
+        && winforge_common::style::refresh_windows_look();
     if style_changed || windows_changed {
-        // the topbar switched the WinRust style: new colours and fonts now, like the file manager
-        if style_changed { crate::ownstyle::load(); winrust_common::style::reload(); winrust_common::rtl::apply(h as isize); }
+        // the topbar switched the WinForge style: new colours and fonts now, like the file manager
+        if style_changed { crate::ownstyle::load(); winforge_common::style::reload(); winforge_common::rtl::apply(h as isize); }
         let old = FONTS.replace([0; 4]);
         for f in old.into_iter().filter(|&f| f != 0) { DeleteObject(f as _); }
         style_edit(EDIT.get());
         crate::ui::restyle(h);
-        winrust_common::icons::apply(h, 1);
+        winforge_common::icons::apply(h, 1);
         layout(h);
         return 0;
     }
@@ -118,7 +118,7 @@ pub(super) unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARA
                     InvalidateRect(put(list, LVM_GETHEADER, 0, 0) as HWND, ptr::null(), 0);
                 }
                 LVN_KEYDOWN => {
-                    use winrust_common::shortcuts::{current_mods, get, Action};
+                    use winforge_common::shortcuts::{current_mods, get, Action};
                     let vk = (*(lp as *const NMLVKEYDOWN)).wVKey as u32;
                     let mods = current_mods();
                     if get(Action::ExplorerRefresh).matches(mods, vk) {
@@ -129,7 +129,7 @@ pub(super) unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARA
                         match vk {
                             0x2E => command(h, DELETE),
                             0x0D => command(h, RESTORE),
-                            0x41 if mods == winrust_common::shortcuts::MOD_CONTROL => {
+                            0x41 if mods == winforge_common::shortcuts::MOD_CONTROL => {
                                 let mut all: LVITEMW = std::mem::zeroed();
                                 (all.stateMask, all.state) = (LVIS_SELECTED, LVIS_SELECTED);
                                 put(list, LVM_SETITEMSTATE, usize::MAX, &all as *const _ as isize);

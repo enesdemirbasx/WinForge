@@ -10,7 +10,7 @@
 // users do not get them back) and the telemetry scheduled tasks. Never touched: the Store, Settings, the shell hosts,
 // runtimes and everything in PROTECTED. Reinstalling an app means Store or winget; deleted tasks do not come back.
 use std::{fs, io::Write, path::PathBuf, process::Command};
-use winrust_common::{t, tf, tweaks::TELEMETRY_TASKS};
+use winforge_common::{t, tf, tweaks::TELEMETRY_TASKS};
 mod select;
 use select::{Only, chosen, items_out, parse_only, tasks_picked, want_edge, want_od};
 
@@ -80,11 +80,11 @@ fn split(items: Vec<Item>, all: bool) -> (Vec<Item>, Vec<Item>) {
 }
 
 fn resolve_program(prog: &str) -> String {
-    winrust_common::launch::system_program(prog)
+    winforge_common::launch::system_program(prog)
 }
 
 fn run(prog: &str, args: &[&str]) -> (bool, String) {
-    match Command::new(resolve_program(prog)).args(args).env("PSModulePath", winrust_common::launch::system_modules()).output() {
+    match Command::new(resolve_program(prog)).args(args).env("PSModulePath", winforge_common::launch::system_modules()).output() {
         Ok(o) => (o.status.success(), String::from_utf8_lossy(&o.stdout).into_owned()),
         Err(e) => (false, e.to_string()),
     }
@@ -138,7 +138,7 @@ fn program_files_x86_dir() -> String {
 }
 
 fn onedrive_candidates() -> [PathBuf; 2] {
-    let root = PathBuf::from(winrust_common::launch::windows_dir());
+    let root = PathBuf::from(winforge_common::launch::windows_dir());
     [root.join("SysWOW64").join("OneDriveSetup.exe"), root.join("System32").join("OneDriveSetup.exe")]
 }
 
@@ -156,11 +156,11 @@ fn edge_setup() -> Option<PathBuf> {
 
 /// The folder named by the highest version: by number, since as text "9" comes after "10".
 fn newest(dirs: impl Iterator<Item = PathBuf>) -> Option<PathBuf> {
-    dirs.max_by_key(|d| d.file_name().and_then(|n| winrust_common::install::parse_ver(&n.to_string_lossy())))
+    dirs.max_by_key(|d| d.file_name().and_then(|n| winforge_common::install::parse_ver(&n.to_string_lossy())))
 }
 
 fn log_dir() -> PathBuf {
-    PathBuf::from(winrust_common::launch::program_data_dir()).join("winrust-purge")
+    PathBuf::from(winforge_common::launch::program_data_dir()).join("winforge-purge")
 }
 
 fn plan(od: bool, edge: bool, all: bool, only: Option<&Only>) {
@@ -242,9 +242,9 @@ fn apply(od: bool, edge: bool, all: bool, only: Option<&Only>) -> Result<(), Str
 }
 
 fn main() {
-    winrust_common::launch::trust_env();
-    winrust_common::utf8_console();
-    let a: Vec<String> = winrust_common::launch::args().skip(1).collect();
+    winforge_common::launch::trust_env();
+    winforge_common::utf8_console();
+    let a: Vec<String> = winforge_common::launch::args().skip(1).collect();
     let has = |f: &str| a.iter().any(|x| x == f);
     let only = a.iter().position(|x| x == "--only").and_then(|i| a.get(i + 1)).map(|s| parse_only(s));
     let r = if has("--items") {
@@ -376,9 +376,9 @@ mod tests {
 
     #[test]
     fn trusted_paths_ignore_env_vars() {
-        let bogus_root = r"C:\winrust-bogus-systemroot";
-        let bogus_x86 = r"C:\winrust-bogus-pfx86";
-        let bogus_data = r"C:\winrust-bogus-programdata";
+        let bogus_root = r"C:\winforge-bogus-systemroot";
+        let bogus_x86 = r"C:\winforge-bogus-pfx86";
+        let bogus_data = r"C:\winforge-bogus-programdata";
         let _g1 = EnvGuard::set("SystemRoot", bogus_root);
         let _g2 = EnvGuard::set("ProgramFiles(x86)", bogus_x86);
         let _g3 = EnvGuard::set("ProgramData", bogus_data);
@@ -412,6 +412,6 @@ mod tests {
         let log = log_dir();
         assert!(!log.to_string_lossy().to_ascii_lowercase().starts_with(&bogus_data.to_ascii_lowercase()));
         assert!(log.parent().is_some_and(|p| p.is_dir()), "{}", log.display());
-        assert!(log.to_string_lossy().to_ascii_lowercase().ends_with(r"\winrust-purge"), "{}", log.display());
+        assert!(log.to_string_lossy().to_ascii_lowercase().ends_with(r"\winforge-purge"), "{}", log.display());
     }
 }

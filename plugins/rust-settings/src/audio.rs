@@ -4,8 +4,8 @@
 use std::{cell::RefCell, ptr::null, rc::Rc};
 
 pub mod app_out;
-pub use winrust_common::audio::{Dev, default_name, devices, set_default};
-use winrust_common::audio::{default_device, dev_id};
+pub use winforge_common::audio::{Dev, default_name, devices, set_default};
+use winforge_common::audio::{default_device, dev_id};
 use windows::{
     Win32::{
         Media::Audio::{DEVICE_STATE_ACTIVE, Endpoints::IAudioEndpointVolume, IAudioSessionControl2, IAudioSessionManager2, IMMDevice, IMMDeviceEnumerator, ISimpleAudioVolume, MMDeviceEnumerator, eRender},

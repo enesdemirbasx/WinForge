@@ -148,12 +148,12 @@ pub(super) unsafe extern "system" fn wnd_proc(hw: HWND, msg: u32, wp: WPARAM, lp
             }
             0
         }
-        winrust_common::touch::WM_GESTURENOTIFY => {
-            winrust_common::touch::allow_vertical_pan(hw);
+        winforge_common::touch::WM_GESTURENOTIFY => {
+            winforge_common::touch::allow_vertical_pan(hw);
             DefWindowProcW(hw, msg, wp, lp)
         }
-        winrust_common::touch::WM_GESTURE => {
-            if let Some(steps) = winrust_common::touch::vertical_pan_steps(hw, lp, at_scale(|| crate::sc(28)).max(1)) {
+        winforge_common::touch::WM_GESTURE => {
+            if let Some(steps) = winforge_common::touch::vertical_pan_steps(hw, lp, at_scale(|| crate::sc(28)).max(1)) {
                 if steps != 0 {
                     let total_rows = current_items().len().div_ceil(COLS);
                     let vis = VISIBLE_ROWS.get();

@@ -2,7 +2,7 @@
 #![allow(unsafe_op_in_unsafe_fn)]
 use std::{ptr, sync::{OnceLock, atomic::{AtomicBool, Ordering::Relaxed}}};
 use windows_sys::Win32::{Foundation::*, Graphics::Gdi::InvalidateRect, UI::{Controls::*, WindowsAndMessaging::*}};
-use winrust_common::t;
+use winforge_common::t;
 use crate::{desk_alpha, put};
 
 const EXPLORER_ADV_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced";
@@ -28,7 +28,7 @@ pub(crate) fn desktop_label_shadows() -> bool {
 
 /// Reloads `ListviewShadow` from HKCU into the cache; returns `true` when the value changed.
 pub(crate) fn reload() -> bool {
-    let on = parse_listview_shadow(winrust_common::reg::get_dword(EXPLORER_ADV_KEY, LISTVIEW_SHADOW));
+    let on = parse_listview_shadow(winforge_common::reg::get_dword(EXPLORER_ADV_KEY, LISTVIEW_SHADOW));
     DESKTOP_LABEL_SHADOWS.swap(on, Relaxed) != on
 }
 
@@ -39,7 +39,7 @@ pub(crate) fn init() {
 
 pub(crate) fn changed_msg() -> u32 {
     static MSG: OnceLock<u32> = OnceLock::new();
-    *MSG.get_or_init(|| unsafe { RegisterWindowMessageW(crate::w("WinRustDeskShadowChanged").as_ptr()) })
+    *MSG.get_or_init(|| unsafe { RegisterWindowMessageW(crate::w("WinForgeDeskShadowChanged").as_ptr()) })
 }
 
 pub(crate) fn label() -> &'static str {
@@ -75,7 +75,7 @@ unsafe fn refresh_desktop(h: HWND, list: HWND) {
     if !h.is_null() { InvalidateRect(h, ptr::null(), 1); }
 }
 
-/// Reloads `ListviewShadow` on `WM_SETTINGCHANGE` or `WinRustDeskShadowChanged` and repaints if changed (or forced).
+/// Reloads `ListviewShadow` on `WM_SETTINGCHANGE` or `WinForgeDeskShadowChanged` and repaints if changed (or forced).
 pub(crate) unsafe fn sync_desktop(h: HWND, list: HWND, force: bool) {
     if reload() || force {
         refresh_desktop(h, list);
@@ -85,7 +85,7 @@ pub(crate) unsafe fn sync_desktop(h: HWND, list: HWND, force: bool) {
 /// Desktop menu toggle: writes `ListviewShadow` (0/1), updates the cache, repaints live, and broadcasts the change.
 pub(crate) unsafe fn toggle(h: HWND, list: HWND) {
     let next = !desktop_label_shadows();
-    let _ = winrust_common::reg::set_dword(EXPLORER_ADV_KEY, LISTVIEW_SHADOW, next as u32);
+    let _ = winforge_common::reg::set_dword(EXPLORER_ADV_KEY, LISTVIEW_SHADOW, next as u32);
     DESKTOP_LABEL_SHADOWS.store(next, Relaxed);
     refresh_desktop(h, list);
     let msg = changed_msg();

@@ -1,5 +1,5 @@
 //! rust-explorer: colour labels of folders (#2191). A labelled folder is a favorite: it shows its colour on its tab and in the left
-//! pane, which lists all of them under "Favorites". `%APPDATA%\WinRust\folder-labels.txt`, one `colour<TAB>folder` per line.
+//! pane, which lists all of them under "Favorites". `%APPDATA%\WinForge\folder-labels.txt`, one `colour<TAB>folder` per line.
 
 use super::*;
 use windows_sys::Win32::Graphics::Gdi::{CreateBitmap, DeleteObject, HBITMAP};
@@ -34,7 +34,7 @@ pub(crate) fn favorites_label() -> &'static str {
     t!("Избранное", "Favorites", ar: "المفضلة", ja: "お気に入り", pt: "Favoritos", zh: "收藏", es: "Favoritos", de: "Favoriten", fr: "Favoris", tr: "Sık kullanılanlar", tw: "我的最愛", ko: "즐겨찾기", uk: "Вибране", pl: "Ulubione")
 }
 
-fn file() -> PathBuf { PathBuf::from(env::var_os("APPDATA").unwrap_or_default()).join(r"WinRust\folder-labels.txt") }
+fn file() -> PathBuf { PathBuf::from(env::var_os("APPDATA").unwrap_or_default()).join(r"WinForge\folder-labels.txt") }
 
 fn parse(text: &str) -> Vec<Label> {
     let mut v: Vec<Label> = Vec::new();
@@ -146,7 +146,7 @@ unsafe fn fill_menu(m: HMENU, folder: &Path) -> Spots {
     spots
 }
 
-/// The submenu of WinRust's own short menus. Keep the result until the menu is closed.
+/// The submenu of WinForge's own short menus. Keep the result until the menu is closed.
 pub(crate) unsafe fn append(m: HMENU, folder: &Path) -> Spots {
     unsafe {
         let sub = CreatePopupMenu();

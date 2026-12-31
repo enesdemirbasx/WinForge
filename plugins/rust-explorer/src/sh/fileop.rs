@@ -1,6 +1,6 @@
 use std::{ffi::c_void, os::windows::ffi::OsStrExt, path::{Path, PathBuf}};
 use windows::{core::*, Win32::{Foundation::*, System::{Com::*, DataExchange::RegisterClipboardFormatW, Ole::*, SystemServices::MODIFIERKEYS_FLAGS}, UI::Shell::*}};
-use winrust_common::t;
+use winforge_common::t;
 use super::{Op, Outcome, DeleteResult, Deleted, DeleteSink, failed, finish, perform, is_portable, portable::ITEMS, clip::{Pidls, preferred_drop_effect}, rename_sink::{self, RenameSink, Report}};
 
 pub(super) fn wide(p: &PathBuf) -> Vec<u16> { p.as_os_str().encode_wide().chain([0]).collect() }
@@ -268,7 +268,7 @@ pub(super) fn rename_with(h: *mut c_void, from: &PathBuf, new: &str, flags: FILE
             Err(e) => (Outcome::Failed(e.to_string()), None),
         };
     }
-    if winrust_common::reg::get_dword(r"HKCU\Software\WinRust\Enhancements", "SkipExtensionWarning").unwrap_or(0) != 0
+    if winforge_common::reg::get_dword(r"HKCU\Software\WinForge\Enhancements", "SkipExtensionWarning").unwrap_or(0) != 0
         && extension::change_extension(from, new) {
         return (Outcome::Done, Some(new.to_string()));
     }
@@ -300,7 +300,7 @@ mod tests {
 
     #[test]
     fn rename_with_propagates_trimmed_name_and_errors_for_beyond_shell() {
-        let d = TempDir(std::env::temp_dir().join(format!("winrust-fileop-exact-{}", std::process::id())));
+        let d = TempDir(std::env::temp_dir().join(format!("winforge-fileop-exact-{}", std::process::id())));
         let _ = std::fs::remove_dir_all(format!(r"\\?\{}", d.0.display()));
         std::fs::create_dir_all(&d.0).unwrap();
 
@@ -333,7 +333,7 @@ mod tests {
     #[test]
     fn bat_file_rename_handles_free_case_extension_and_collision() {
         unsafe { OleInitialize(None).unwrap() };
-        let d = TempDir(std::env::temp_dir().join(format!("winrust-fileop-bat-{}", std::process::id())));
+        let d = TempDir(std::env::temp_dir().join(format!("winforge-fileop-bat-{}", std::process::id())));
         let _ = std::fs::remove_dir_all(&d.0);
         std::fs::create_dir_all(&d.0).unwrap();
 

@@ -110,7 +110,7 @@ pub struct Ui {
     pub page: Page,
     pub nav_open: bool,
     pub th: Theme,
-    pub last_style: winrust_common::style::Style,
+    pub last_style: winforge_common::style::Style,
     pub rows: Vec<Row>,
     pub sel: Option<String>,
     /// Row order held while the pointer is over the list (see `keep_order`).
@@ -365,7 +365,7 @@ mod tests {
 
     #[test]
     fn theme_refresh_detects_style_and_system_theme_changes() {
-        use winrust_common::style::Style;
+        use winforge_common::style::Style;
         // Style changes trigger refresh even in manual Light (0) / Dark (1) modes when `dark` did not change.
         for (from, to) in [(Style::Normal, Style::Win98), (Style::Win98, Style::Normal), (Style::Normal, Style::Terminal)] {
             for mode in [0, 1, 2] {

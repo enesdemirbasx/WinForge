@@ -106,7 +106,7 @@ mod tests {
     #[ignore]
     fn a_program_gets_a_device_and_gives_it_back() {
         crate::audio::init();
-        let (pid, dev) = (std::process::id(), winrust_common::audio::devices(false).into_iter().next().expect("no playback device"));
+        let (pid, dev) = (std::process::id(), winforge_common::audio::devices(false).into_iter().next().expect("no playback device"));
         assert_eq!(chosen(pid), None);
         assert!(choose(pid, 1));
         assert!(chosen(pid).is_some_and(|c| c.eq_ignore_ascii_case(&dev.id)));

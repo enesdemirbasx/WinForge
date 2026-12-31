@@ -8,7 +8,7 @@ use windows_sys::Win32::{
 pub const DRIVE_FIXED: u32 = 3;
 
 #[allow(unused_imports)] // each binary uses its own part
-pub use winrust_common::search::{ask, drive_letters, pipe_name};
+pub use winforge_common::search::{ask, drive_letters, pipe_name};
 
 /// Volume file systems supported by rust-search.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

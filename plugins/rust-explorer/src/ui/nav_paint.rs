@@ -5,7 +5,7 @@ use super::timer_precise;
 use super::WM_MOUSELEAVE;
 use std::path::Path;
 use windows_sys::Win32::{UI::Input::KeyboardAndMouse::{TRACKMOUSEEVENT, TME_LEAVE, TrackMouseEvent}};
-use winrust_common::backbuf::BackBuffer;
+use winforge_common::backbuf::BackBuffer;
 use crate::wm::WM_UI;
 
 pub(crate) unsafe fn paint_nav(hwnd: HWND) {
@@ -21,10 +21,10 @@ pub(crate) unsafe fn paint_nav(hwnd: HWND) {
     let bg = CreateSolidBrush(pal().bg);
     FillRect(dc, &cr, bg);
     DeleteObject(bg);
-    winrust_common::style::backdrop(dc, cr, sc(100) as f32 / 100.0);
+    winforge_common::style::backdrop(dc, cr, sc(100) as f32 / 100.0);
     SetBkMode(dc, TRANSPARENT as i32);
-    let (f_txt, f_head, f_glyph, f_small) = (kept_font(13, 400, ui_face()) as HFONT, kept_font(12, 600, ui_face()) as HFONT, kept_font(16, 400, winrust_common::style::icon_face()) as HFONT, kept_font(11, 400, ui_face()) as HFONT);
-    let f_pin = kept_font(11, 400, winrust_common::style::icon_face()) as HFONT;
+    let (f_txt, f_head, f_glyph, f_small) = (kept_font(13, 400, ui_face()) as HFONT, kept_font(12, 600, ui_face()) as HFONT, kept_font(16, 400, winforge_common::style::icon_face()) as HFONT, kept_font(11, 400, ui_face()) as HFONT);
+    let f_pin = kept_font(11, 400, winforge_common::style::icon_face()) as HFONT;
     let of = SelectObject(dc, f_txt);
     // where we are = the deepest item that contains the current folder
     let cur = if recent() { RECENT.into() } else { ST.with(|c| c.try_borrow().ok().map(|s| s.dir.to_string_lossy().to_lowercase())).unwrap_or_default() };
@@ -95,7 +95,7 @@ pub(crate) unsafe fn paint_nav(hwnd: HWND) {
     fill(dc, rc(cr.right - gw, 0, cr.right, cr.bottom), mix(pal().line, pal().accent, grip), 0); // hairline/splitter between the pane and the list
     FRAME.with(|f| f.show(wdc, &cr));
     SelectObject(dc, of);
-    if BUSY.get() { winrust_common::frames::next(hwnd, 4); } else { KillTimer(hwnd, 4); }
+    if BUSY.get() { winforge_common::frames::next(hwnd, 4); } else { KillTimer(hwnd, 4); }
     EndPaint(hwnd, &ps);
 }
 
@@ -120,7 +120,7 @@ pub(crate) unsafe fn step_nav_anim(h: HWND) {
     } else {
         let alpha = 1.0 - (-dt * 42.0).exp();
         NAV_W_VIS.set(cur + diff * alpha);
-        winrust_common::frames::next(h, 5);
+        winforge_common::frames::next(h, 5);
     }
     let mut pr: RECT = std::mem::zeroed();
     GetClientRect(GetParent(h), &mut pr);
@@ -197,12 +197,12 @@ pub unsafe extern "system" fn nav_proc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) 
                 InvalidateRect(h, ptr::null(), 0);
             }
         }
-        winrust_common::touch::WM_GESTURENOTIFY => {
-            winrust_common::touch::allow_vertical_pan(h);
+        winforge_common::touch::WM_GESTURENOTIFY => {
+            winforge_common::touch::allow_vertical_pan(h);
             return DefWindowProcW(h, m, wp, lp);
         }
-        winrust_common::touch::WM_GESTURE => {
-            if let Some(dy) = winrust_common::touch::vertical_pan(h, lp) {
+        winforge_common::touch::WM_GESTURE => {
+            if let Some(dy) = winforge_common::touch::vertical_pan(h, lp) {
                 if dy != 0 { nav_scroll(h, dy); }
                 return 0;
             }

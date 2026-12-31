@@ -2,7 +2,7 @@
 #![allow(unsafe_op_in_unsafe_fn)]
 use super::*;
 use std::sync::OnceLock;
-use winrust_common::style::rgb;
+use winforge_common::style::rgb;
 
 static STATE: OnceLock<AtomicBool> = OnceLock::new();
 
@@ -111,8 +111,8 @@ pub(crate) fn badge_rect(icon_rect: RECT, px: i32) -> RECT {
 unsafe fn draw_badge(dc: HDC, r: RECT, kind: BadgeKind) {
     let side = (r.right - r.left).min(r.bottom - r.top);
     if side <= 2 { return; }
-    let light = winrust_common::style::style().light();
-    let bg = if light { winrust_common::style::card() } else { mix(pal().bg, 0, 0.35) };
+    let light = winforge_common::style::style().light();
+    let bg = if light { winforge_common::style::card() } else { mix(pal().bg, 0, 0.35) };
     let border = mix(pal().line, pal().text, if light { 0.24 } else { 0.30 });
     let rad = sc(5).min(side / 2);
     fill(dc, r, border, rad);
@@ -121,7 +121,7 @@ unsafe fn draw_badge(dc: HDC, r: RECT, kind: BadgeKind) {
         fill(dc, inner, bg, (rad - 1).max(0));
     }
     let logical_glyph = (((side as f32 / scale().max(0.5)) * 0.62).round() as i32).clamp(8, 14);
-    let f = kept_font(logical_glyph, 400, winrust_common::style::icon_face()) as HFONT;
+    let f = kept_font(logical_glyph, 400, winforge_common::style::icon_face()) as HFONT;
     let old = SelectObject(dc, f);
     text(dc, glyph(kind), inner, glyph_color(kind, light), DT_CENTER);
     SelectObject(dc, old);

@@ -5,7 +5,7 @@ use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
 use std::rc::Rc;
 use windows_sys::Win32::Graphics::Gdi::*;
-use winrust_common::{Lang, lang, style::pal, tf};
+use winforge_common::{Lang, lang, style::pal, tf};
 
 #[derive(Clone)]
 pub(super) struct Doc {

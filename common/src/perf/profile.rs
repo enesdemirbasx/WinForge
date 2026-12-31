@@ -1,7 +1,7 @@
 //! The seven performance profiles (M7) and their saved settings.
 //! A profile is a named list of boost actions (keys of rtaskmgr's boost `Id`: `game`, `calm`, ...). Built-in
 //! profiles never switch on Defender exclusions or VBS/HVCI: those need the person's explicit choice, so they can
-//! only appear in a Custom list the person saved themselves. Settings live in `%ProgramData%\WinRust\profiles.json`.
+//! only appear in a Custom list the person saved themselves. Settings live in `%ProgramData%\WinForge\profiles.json`.
 use crate::t;
 use std::path::{Path, PathBuf};
 
@@ -123,7 +123,7 @@ impl Default for Settings {
 }
 
 pub fn file() -> PathBuf {
-    PathBuf::from(crate::launch::program_data_dir()).join(r"WinRust\profiles.json")
+    PathBuf::from(crate::launch::program_data_dir()).join(r"WinForge\profiles.json")
 }
 
 /// Actions a profile would switch on with these settings; Custom uses the saved list.
@@ -250,7 +250,7 @@ mod tests {
 
     #[test]
     fn save_and_load_file() {
-        let d = std::env::temp_dir().join(format!("winrust-profiles-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("winforge-profiles-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         let p = d.join("profiles.json");
         let mut s = Settings::default();

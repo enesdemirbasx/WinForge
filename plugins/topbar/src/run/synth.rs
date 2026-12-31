@@ -186,7 +186,7 @@ pub(super) unsafe fn dispatch_touchpad_gesture(g: super::hook_match::TouchpadGes
             let h = launcher_hwnd();
             if h.is_null() { PostMessageW(BAR.load(Relaxed) as HWND, WIN_START, 0, 0); } else { show_launcher(h, LAUNCHER_SEARCH); }
         }
-        super::hook_match::TouchpadGesture::ShowDesktop => { crate::shared::spawn(winrust_common::desktop::toggle_shortcut); }
+        super::hook_match::TouchpadGesture::ShowDesktop => { crate::shared::spawn(winforge_common::desktop::toggle_shortcut); }
         super::hook_match::TouchpadGesture::TaskView => { PostMessageW(BAR.load(Relaxed) as HWND, WIN_TAB, 0, 0); }
     }
 }

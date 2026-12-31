@@ -58,7 +58,7 @@ pub(crate) fn needs_gpu(style_glass: bool, cfg_liquid: bool) -> bool {
 
 /// Whether Liquid Glass GPU rendering is currently active for the bar's style and config.
 pub(crate) fn enabled() -> bool {
-    needs_gpu(crate::style().glass(), winrust_common::style::glass_cfg().liquid)
+    needs_gpu(crate::style().glass(), winforge_common::style::glass_cfg().liquid)
 }
 
 pub(crate) use capture::{aside, forget, home, note, refresh};

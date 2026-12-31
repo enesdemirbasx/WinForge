@@ -2,7 +2,7 @@ use super::*;
 
 // ---------- persistence ----------
 
-pub(crate) fn file() -> PathBuf { PathBuf::from(env::var_os("APPDATA").unwrap_or_default()).join("WinRust").join(FILE) }
+pub(crate) fn file() -> PathBuf { PathBuf::from(env::var_os("APPDATA").unwrap_or_default()).join("WinForge").join(FILE) }
 
 /// Pure: the saved text of the fences (fields tab-separated; a title's tabs become spaces, like the pins file's rules).
 pub(crate) fn save_text(fences: &[Fence]) -> String {

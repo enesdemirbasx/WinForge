@@ -7,7 +7,7 @@ use crate::gui::*;
 use windows_sys::Win32::Foundation::ERROR_ACCESS_DENIED;
 use windows_sys::Win32::System::{DataExchange::*, Memory::*, Registry::KEY_QUERY_VALUE};
 use windows_sys::Win32::UI::Shell::{DefSubclassProc, SetWindowSubclass};
-use winrust_common::tf;
+use winforge_common::tf;
 
 const SHORT: [&str; 5] = ["HKCR", "HKCU", "HKLM", "HKU", "HKCC"]; // in the order of ROOTS
 
@@ -185,7 +185,7 @@ mod tests {
         // Verify root and existing key queries succeed read-only
         assert!(open("HKEY_CURRENT_USER", KEY_QUERY_VALUE).is_ok());
         assert!(open(r"HKEY_LOCAL_MACHINE\SOFTWARE", KEY_QUERY_VALUE).is_ok());
-        assert!(open(r"HKEY_CURRENT_USER\WinRust_NonExistent_Key_3124", KEY_QUERY_VALUE).is_err());
+        assert!(open(r"HKEY_CURRENT_USER\WinForge_NonExistent_Key_3124", KEY_QUERY_VALUE).is_err());
 
         unsafe { DestroyWindow(edit) };
     }

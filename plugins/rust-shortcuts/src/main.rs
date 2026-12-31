@@ -1,10 +1,10 @@
 #![windows_subsystem = "windows"]
 #![allow(unsafe_op_in_unsafe_fn)]
-//! WinRust Shortcuts: one window to view and change the shortcuts of every installed WinRust tool.
-//! Follows the shared WinRust style and language live; changes are written to %APPDATA%\WinRust\shortcuts.txt and
-//! broadcast (`WinRustShortcutsChanged`) so every running tool picks them up without a restart.
+//! WinForge Shortcuts: one window to view and change the shortcuts of every installed WinForge tool.
+//! Follows the shared WinForge style and language live; changes are written to %APPDATA%\WinForge\shortcuts.txt and
+//! broadcast (`WinForgeShortcutsChanged`) so every running tool picks them up without a restart.
 #[macro_use]
-extern crate winrust_common;
+extern crate winforge_common;
 
 mod paint;
 mod rows;
@@ -29,9 +29,9 @@ use windows_sys::Win32::{
         WindowsAndMessaging::*,
     },
 };
-use winrust_common::shortcuts::{self as sc, Tool, TOOLS};
+use winforge_common::shortcuts::{self as sc, Tool, TOOLS};
 
-const CLASS: &str = "WinRustShortcuts";
+const CLASS: &str = "WinForgeShortcuts";
 
 thread_local! { pub(crate) static APP: RefCell<App> = RefCell::new(App::default()); }
 
@@ -57,7 +57,7 @@ fn focus_existing(arg: &str) -> bool {
 }
 
 fn main() {
-    let arg = winrust_common::launch::args().nth(1).unwrap_or_default();
+    let arg = winforge_common::launch::args().nth(1).unwrap_or_default();
     if focus_existing(&arg) {
         return;
     }
@@ -93,7 +93,7 @@ fn main() {
             ..zeroed()
         };
         RegisterClassW(&wc);
-        let title = wide(t!("Горячие клавиши WinRust", "WinRust Shortcuts", ar: "اختصارات WinRust", ja: "WinRust ショートカット", pt: "Atalhos da WinRust", zh: "WinRust 快捷键设置", es: "Atajos de WinRust", tw: "WinRust 快速鍵", uk: "Гарячі клавіші WinRust", fr: "Raccourcis WinRust", de: "WinRust-Tastenkürzel", tr: "WinRust Kısayolları", pl: "Skróty WinRust"));
+        let title = wide(t!("Горячие клавиши WinForge", "WinForge Shortcuts", ar: "اختصارات WinForge", ja: "WinForge ショートカット", pt: "Atalhos da WinForge", zh: "WinForge 快捷键设置", es: "Atajos de WinForge", tw: "WinForge 快速鍵", uk: "Гарячі клавіші WinForge", fr: "Raccourcis WinForge", de: "WinForge-Tastenkürzel", tr: "WinForge Kısayolları", pl: "Skróty WinForge"));
         let hwnd = CreateWindowExW(
             0,
             cls.as_ptr(),
@@ -109,7 +109,7 @@ fn main() {
             null(),
         );
         if !hwnd.is_null() {
-            winrust_common::rtl::apply(hwnd as isize);
+            winforge_common::rtl::apply(hwnd as isize);
             let win_dpi = GetDpiForWindow(hwnd) as i32;
             if win_dpi > 0 && win_dpi != dpi {
                 APP.with_borrow_mut(|a| a.dpi = win_dpi);
@@ -118,11 +118,11 @@ fn main() {
             }
             sc::allow_broadcast(hwnd as _);
             ChangeWindowMessageFilterEx(hwnd, WM_COPYDATA, MSGFLT_ALLOW, null_mut());
-            ChangeWindowMessageFilterEx(hwnd, winrust_common::style::msg(), MSGFLT_ALLOW, null_mut());
+            ChangeWindowMessageFilterEx(hwnd, winforge_common::style::msg(), MSGFLT_ALLOW, null_mut());
             frame(hwnd);
         }
         let mut m: MSG = zeroed();
-        while winrust_common::msg::next(&mut m) {
+        while winforge_common::msg::next(&mut m) {
             let translate = match m.message {
                 WM_KEYDOWN | WM_SYSKEYDOWN => APP.with_borrow(state::should_translate_key),
                 _ => true,

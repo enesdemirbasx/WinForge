@@ -9,7 +9,7 @@ use crate::view::View;
 use std::time::{Duration, Instant};
 use windows_sys::Win32::Foundation::HWND;
 use windows_sys::Win32::UI::WindowsAndMessaging::PostQuitMessage;
-use winrust_common::frames;
+use winforge_common::frames;
 
 pub const TICK: usize = 1; // timers
 pub const FRAME: usize = 2;

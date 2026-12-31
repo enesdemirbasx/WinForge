@@ -6,7 +6,7 @@ use windows_sys::Win32::{
     Graphics::{Dwm::DwmSetWindowAttribute, Gdi::*, GdiPlus::*},
     UI::{Controls::SetScrollInfo, WindowsAndMessaging::{GetClientRect, SB_VERT, SCROLLINFO, SIF_PAGE, SIF_POS, SIF_RANGE}},
 };
-use winrust_common::style::mix;
+use winforge_common::style::mix;
 
 pub(crate) struct Theme {
     pub bg: u32,
@@ -24,9 +24,9 @@ pub(crate) struct Theme {
 }
 
 pub(crate) fn theme() -> Theme {
-    let p = winrust_common::style::pal();
+    let p = winforge_common::style::pal();
     let up = |t: f32| mix(p.bg, p.text, t);
-    let card = winrust_common::style::card();
+    let card = winforge_common::style::card();
     Theme {
         bg: p.bg,
         side: up(0.03),
@@ -37,9 +37,9 @@ pub(crate) fn theme() -> Theme {
         accent: p.accent,
         fg: p.text,
         dim: p.dim,
-        warn: winrust_common::style::WARN,
-        bad: winrust_common::style::BAD,
-        square: winrust_common::style::style().square(),
+        warn: winforge_common::style::WARN,
+        bad: winforge_common::style::BAD,
+        square: winforge_common::style::style().square(),
     }
 }
 
@@ -98,8 +98,8 @@ pub(crate) unsafe fn frame(hwnd: HWND) {
     let set = |attr: u32, v: u32| {
         DwmSetWindowAttribute(hwnd, attr, &v as *const u32 as *const _, 4);
     };
-    set(20, !winrust_common::style::style().light() as u32);
-    let bars = if winrust_common::style::style().light() { "Explorer" } else { "DarkMode_Explorer" }; // the scroll bar is Windows' own
+    set(20, !winforge_common::style::style().light() as u32);
+    let bars = if winforge_common::style::style().light() { "Explorer" } else { "DarkMode_Explorer" }; // the scroll bar is Windows' own
     windows_sys::Win32::UI::Controls::SetWindowTheme(hwnd, wide(bars).as_ptr(), std::ptr::null());
     set(35, t.side);
     set(36, t.fg);
@@ -108,7 +108,7 @@ pub(crate) unsafe fn frame(hwnd: HWND) {
 }
 
 pub(crate) fn refresh_fonts() {
-    let (face, icons) = (winrust_common::style::ui_face(), winrust_common::style::icon_face());
+    let (face, icons) = (winforge_common::style::ui_face(), winforge_common::style::icon_face());
     APP.with_borrow_mut(|a| {
         if a.fonts[0] != 0 && a.fonts_dpi == a.dpi && a.face == face {
             return;

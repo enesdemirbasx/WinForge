@@ -31,7 +31,7 @@ function ShowFile([string]$path, [int]$max = 120) {
     if ($n -gt $max) { Say ('  ... (' + ($n - $max) + ' more lines)') }
 }
 
-Say ('WinRust VM report, label=' + $Label + ', time=' + $stamp)
+Say ('WinForge VM report, label=' + $Label + ', time=' + $stamp)
 Say ('user=' + [Security.Principal.WindowsIdentity]::GetCurrent().Name + ', admin=' + ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator))
 Say ('script=' + $PSCommandPath)
 
@@ -53,8 +53,8 @@ if ($Installer -ne '') {
     } else { Say 'installer not found: ' + $Installer }
 }
 
-Section 'paths: WinRust folders'
-foreach ($dir in 'C:\Program Files\WinRust', 'C:\ProgramData\WinRust') {
+Section 'paths: WinForge folders'
+foreach ($dir in 'C:\Program Files\WinForge', 'C:\ProgramData\WinForge') {
     Say ('--- ' + $dir)
     if (Test-Path -LiteralPath $dir) {
         Get-ChildItem -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue | ForEach-Object {
@@ -64,7 +64,7 @@ foreach ($dir in 'C:\Program Files\WinRust', 'C:\ProgramData\WinRust') {
 }
 
 Section 'paths: plugin folders (top level)'
-foreach ($dir in 'C:\Program Files\topbar', 'C:\Program Files\rs-search', 'C:\Program Files\rtaskmgr', 'C:\Program Files\photoview', 'C:\Program Files\rust-settings', 'C:\Program Files\rust-shortcuts', 'C:\Program Files\winrust-disk', 'C:\Program Files\wintools', 'C:\Program Files\winrust-files', 'C:\Program Files\debloat', 'C:\Program Files\purge', 'C:\Program Files\rust-explorer') {
+foreach ($dir in 'C:\Program Files\topbar', 'C:\Program Files\rs-search', 'C:\Program Files\rtaskmgr', 'C:\Program Files\photoview', 'C:\Program Files\rust-settings', 'C:\Program Files\rust-shortcuts', 'C:\Program Files\winforge-disk', 'C:\Program Files\wintools', 'C:\Program Files\winforge-files', 'C:\Program Files\debloat', 'C:\Program Files\purge', 'C:\Program Files\rust-explorer') {
     Say ('--- ' + $dir)
     if (Test-Path -LiteralPath $dir) {
         Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue | ForEach-Object {
@@ -74,21 +74,21 @@ foreach ($dir in 'C:\Program Files\topbar', 'C:\Program Files\rs-search', 'C:\Pr
 }
 
 Section 'processes'
-Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(explorer|rs-shell|topbar|rust-explorer|rust-search|rust-settings|rtaskmgr|plugin-launcher|WinRust|wintools|rs-du|rs-wallpaper|rust-notify|rust-glass)$' } |
+Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(explorer|rs-shell|topbar|rust-explorer|rust-search|rust-settings|rtaskmgr|plugin-launcher|WinForge|wintools|rs-du|rs-wallpaper|rust-notify|rust-glass)$' } |
     Sort-Object ProcessName, Id | ForEach-Object { Say ('  ' + $_.ProcessName + ' pid=' + $_.Id + ' session=' + $_.SessionId + ' path=' + $_.Path) }
 
 Section 'services'
-Get-Service -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'winrust|rs-' -or $_.DisplayName -match 'winrust' } |
+Get-Service -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'winforge|rs-' -or $_.DisplayName -match 'winforge' } |
     ForEach-Object { Say ('  ' + $_.Name + ' [' + $_.Status + '] ' + $_.DisplayName) }
 
 Section 'scheduled tasks'
-Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object { $_.TaskName -match 'winrust|rs-|WinRust' } | ForEach-Object {
+Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object { $_.TaskName -match 'winforge|rs-|WinForge' } | ForEach-Object {
     $a = ($_.Actions | ForEach-Object { $_.Execute + ' ' + $_.Arguments }) -join '; '
     Say ('  ' + $_.TaskPath + $_.TaskName + ' [' + $_.State + '] ' + $a)
 }
 
-Run 'registry: HKLM\SOFTWARE\WinRust' 'reg.exe' @('query', 'HKLM\SOFTWARE\WinRust', '/s')
-Run 'registry: HKCU\Software\WinRust' 'reg.exe' @('query', 'HKCU\Software\WinRust', '/s')
+Run 'registry: HKLM\SOFTWARE\WinForge' 'reg.exe' @('query', 'HKLM\SOFTWARE\WinForge', '/s')
+Run 'registry: HKCU\Software\WinForge' 'reg.exe' @('query', 'HKCU\Software\WinForge', '/s')
 Run 'registry: HKCU\Software\rs-shell' 'reg.exe' @('query', 'HKCU\Software\rs-shell', '/s')
 Run 'registry: Winlogon (HKCU)' 'reg.exe' @('query', 'HKCU\Software\Microsoft\Windows NT\CurrentVersion\Winlogon', '/v', 'Shell')
 Run 'registry: Winlogon (HKLM)' 'reg.exe' @('query', 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon', '/v', 'Shell')
@@ -102,7 +102,7 @@ Run 'registry: HKCU Search (SearchboxTaskbarMode)' 'reg.exe' @('query', 'HKCU\So
 Run 'service: WSearch (start type)' 'sc.exe' @('qc', 'WSearch')
 
 Section 'journal files'
-$journal = 'C:\Program Files\WinRust\journal'
+$journal = 'C:\Program Files\WinForge\journal'
 if (Test-Path -LiteralPath $journal) {
     Get-ChildItem -LiteralPath $journal -Filter '*.txt' -ErrorAction SilentlyContinue | ForEach-Object {
         ShowFile $_.FullName 80
@@ -110,11 +110,11 @@ if (Test-Path -LiteralPath $journal) {
 } else { Say '(missing, expected before the first install: ' + $journal + ')' }
 
 ShowFile 'C:\ProgramData\plugin-launcher\install.log' 80
-ShowFile 'C:\ProgramData\WinRust\recover-report.txt' 80
-ShowFile 'C:\ProgramData\WinRust\lang.txt' 5
+ShowFile 'C:\ProgramData\WinForge\recover-report.txt' 80
+ShowFile 'C:\ProgramData\WinForge\lang.txt' 5
 
 Section 'installed plugin exes (versions)'
-foreach ($d in 'C:\Program Files\WinRust') {
+foreach ($d in 'C:\Program Files\WinForge') {
     if (Test-Path -LiteralPath $d) {
         Get-ChildItem -LiteralPath $d -Filter '*.exe' -ErrorAction SilentlyContinue | ForEach-Object {
             Say ('  ' + $_.Name + ' ' + $_.VersionInfo.FileVersion + ' ' + $_.LastWriteTime)

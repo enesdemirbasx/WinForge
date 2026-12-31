@@ -3,7 +3,7 @@
 use super::*;
 use crate::BAR;
 use windows_sys::Win32::Foundation::HWND;
-use winrust_common::hdr::{Toggled, toggle};
+use winforge_common::hdr::{Toggled, toggle};
 
 /// From the keyboard hook. Displays go dark for a moment while they switch: presses in between are dropped.
 pub(crate) fn hdr_key() {

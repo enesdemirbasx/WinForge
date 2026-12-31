@@ -14,7 +14,7 @@ Tarih: 29.12.2026. Kaynak: HuhDept/WinRust v0.9.0 (`b2ee254`) + bu depodaki önc
 | Kod satır kuralı | ADR-0001: yeni/değişen `.rs` ≤ 300 satır | `scripts/check-adr-lines.py` |
 | Dil | 15 dil (`common/src/i18n.rs`), Türkçe tamam, kısmi RTL (`common/src/rtl.rs`) | `docs/FINAL_PARITY_REPORT.md` |
 | Kayıtlar | `work/w0-m0` dalı, son kayıt `23a0a2d0`, çalışma ağacı temiz | `git log`, `git status` |
-| Yedek | `target/backup/winrust-pre-ultimate-2026-12-29.bundle` | dosya mevcut |
+| Yedek | `target/backup/winforge-pre-ultimate-2026-12-29.bundle` | dosya mevcut |
 
 ## 2. Kurulum ve yönetim arayüzü (`src/ui/`)
 
@@ -54,12 +54,12 @@ Tarih: 29.12.2026. Kaynak: HuhDept/WinRust v0.9.0 (`b2ee254`) + bu depodaki önc
 - **rtaskmgr-win32 `Speed` sayfası** (`plugins/rtaskmgr-win32/src/app/model/mod.rs:37`, `boost/mod.rs:20-36`):
   12 satır — Game, Work, MemNow, MemAuto, Calm, Shell, Updaters, Defender, Ntfs, Dns, Background, Vbs.
 - **Profiller**: yalnız `Game` ve `Work` (`boost/profiles.rs:145-185`); **otomatik oyun algılama ve profil
-  tetikleyicisi yoktur**; `%ProgramData%\WinRust\profile.txt` ile geri yükleme.
+  tetikleyicisi yoktur**; `%ProgramData%\WinForge\profile.txt` ile geri yükleme.
 - **Bellek**: `mem::purge_standby` (MemNow, bayt farkı gösterilir); MemAuto/Calm bayrak dosyası
   (`common/src/eco.rs`).
 - **Debloat motoru** (`plugins/rtaskmgr-win32/.../debloat/`): gruplar `base` (telemetri, Recall/Copilot,
   Start reklamları, Edge), `updaters`, `defender`, `ntfs`, `dns`, `background`, `vbs`; dry-run varsayılan,
-  `--apply`/`--undo`/`--status`, undo journal `%ProgramData%\winrust-debloat\undo-<grup>.txt`.
+  `--apply`/`--undo`/`--status`, undo journal `%ProgramData%\winforge-debloat\undo-<grup>.txt`.
 - **Purge** (`plugins/.../purge/main.rs`): dry-run varsayılan; `--apply` geri alınamaz; `--onedrive`,
   `--edge`, `--all`, `--ask`. Öğe bazlı GUI seçimi yoktur.
 - **Defender dışlamaları**: debloat `defender` grubu (cargo, rustup, npm-cache, pip, pnpm, NuGet, Gradle,
@@ -84,7 +84,7 @@ Tarih: 29.12.2026. Kaynak: HuhDept/WinRust v0.9.0 (`b2ee254`) + bu depodaki önc
 | Services Manager | `rtaskmgr-win32` Services sekmesi + `rust-settings` + `rtaskmgr --services` ayrı ekranı (topbar menüsü) | Tamamlandı, canlı sistem testi eksik |
 | WinTools (Notepad, Calculator, Regedit, Events, Devices, Disks, Player) | `plugins/wintools` | Var |
 | Disk Cleaner, Disk Management | `wintools` + `wiztree` | Kısmi |
-| Media Player, Notification Popups, PhotoView, WinRust Disk, Shortcut Manager | `wintools`, `notify_ui`, `photoview`, `wiztree`, `rust-shortcuts` | Var |
+| Media Player, Notification Popups, PhotoView, WinForge Disk, Shortcut Manager | `wintools`, `notify_ui`, `photoview`, `wiztree`, `rust-shortcuts` | Var |
 | Wallpaper Manager, Live Wallpapers, Wallpaper Engine video | `rust-settings/wall`, `common/src/live_wallpaper.rs`, `rs-wallpaper` | Kısmi (abonelik yok) |
 | Mod Store | `common/src/store`, `mods_rt` | Var |
 | Spotify Widget/Lyrics | `view-bar-spotify`, `rusty-lyrics` | Var |

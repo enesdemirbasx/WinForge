@@ -51,7 +51,7 @@ pub(super) fn push_mru(v: &mut Vec<&'static str>, ch: &'static str) {
 
 #[cfg(test)]
 pub(super) fn filter_items(sym_mode: bool, cat: u8, query: &str, mru: &[&'static str]) -> Vec<&'static str> {
-    filter_localized(sym_mode, cat, query, mru, lang!() == winrust_common::Lang::ZhTw)
+    filter_localized(sym_mode, cat, query, mru, lang!() == winforge_common::Lang::ZhTw)
 }
 
 pub(super) fn filter_localized(sym_mode: bool, cat: u8, query: &str, mru: &[&'static str], tw: bool) -> Vec<&'static str> {
@@ -181,7 +181,7 @@ pub(super) unsafe fn pick_char(ch: &'static str) {
 }
 
 pub(super) fn entry_name(sym_mode: bool, ch: &str) -> &'static str {
-    if lang!() == winrust_common::Lang::ZhTw {
+    if lang!() == winforge_common::Lang::ZhTw {
         return labels_tw(sym_mode).iter().find(|e| e.0 == ch).map(|e| e.1).unwrap_or("");
     }
     let pool = if sym_mode { SYMBOLS } else { EMOJIS };
@@ -218,7 +218,7 @@ fn cached_items(sym_mode: bool, cat: u8, query: &str, mru: &[&'static str], tw: 
 }
 
 pub(super) fn current_items() -> Rc<[&'static str]> {
-    let tw = lang!() == winrust_common::Lang::ZhTw;
+    let tw = lang!() == winforge_common::Lang::ZhTw;
     QUERY.with_borrow(|q| MRU.with_borrow(|mru| cached_items(SYM_MODE.get(), CAT.get(), q, mru, tw)))
 }
 
@@ -229,7 +229,7 @@ pub(super) unsafe fn draw_color_emojis(mem: HDC, rc: &RECT, draws: &[(&str, RECT
         .iter()
         .map(|&(ch, r, is_tab, col)| (ch, r, if is_tab { px_tab } else { px_grid }, col))
         .collect();
-    winrust_common::dwrite::draw_text_batch(
+    winforge_common::dwrite::draw_text_batch(
         mem,
         *rc,
         "Segoe UI Emoji",

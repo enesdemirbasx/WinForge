@@ -1,4 +1,4 @@
-# WinRust Ultimate — Son Performans Raporu (M21 / FINAL_PERFORMANCE_REPORT)
+# WinForge Ultimate — Son Performans Raporu (M21 / FINAL_PERFORMANCE_REPORT)
 
 Kaynak: `docs/PERFORMANCE.md` (ölçüm 29.12.2026 14:50, `scripts/bench-m14.ps1`, ham çıktı `target/bench-m14.log`).
 Makine: 12 mantıksal çekirdek, Windows 11 IoT Enterprise 10.0.26300, 15,9 GB RAM. Bu rapor **yalnız ölçülen**

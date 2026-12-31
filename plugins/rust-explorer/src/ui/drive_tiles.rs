@@ -59,7 +59,7 @@ pub(crate) unsafe fn usage_bar(dc: HDC, bar: RECT, back: u32, (free, total): (u6
     let (h, used) = (bar.bottom - bar.top, 1.0 - free as f32 / total as f32);
     fill(dc, bar, mix(back, pal().text, 0.12), h);
     let w = ((bar.right - bar.left) as f32 * used) as i32;
-    fill(dc, rc(bar.left, bar.top, bar.left + w.max(h), bar.bottom), if used > 0.9 { winrust_common::style::BAD } else { pal().accent }, h);
+    fill(dc, rc(bar.left, bar.top, bar.left + w.max(h), bar.bottom), if used > 0.9 { winforge_common::style::BAD } else { pal().accent }, h);
 }
 
 /// "56 GB free of 238 GB"

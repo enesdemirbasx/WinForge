@@ -206,7 +206,7 @@ mod tests {
     use super::*;
 
     fn tmp(name: &str) -> std::path::PathBuf {
-        let p = std::env::temp_dir().join(format!("winrust-history-{}-{}", std::process::id(), name));
+        let p = std::env::temp_dir().join(format!("winforge-history-{}-{}", std::process::id(), name));
         let _ = fs::remove_file(&p);
         p
     }

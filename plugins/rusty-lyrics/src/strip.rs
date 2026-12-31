@@ -5,7 +5,7 @@ use crate::draw::{Canvas, Font, Mask};
 use crate::lyrics::NOTE;
 use std::time::{Duration, Instant, SystemTime};
 use windows_sys::Win32::Foundation::HWND;
-use winrust_common::motion;
+use winforge_common::motion;
 
 pub const ROLL: Duration = ms(400); // the text changes
 const SLIDE: Duration = ms(800); // it appears or disappears

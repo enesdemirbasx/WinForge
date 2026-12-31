@@ -1,7 +1,7 @@
 //! How wide a widget's pill is (pure, tested): the widest a built-in text gets, and where each part of a drawn mod
-//! widget goes along its pill. The parts and their line format are `winrust_common::mods::parts`; `draw.rs` paints them.
+//! widget goes along its pill. The parts and their line format are `winforge_common::mods::parts`; `draw.rs` paints them.
 
-use winrust_common::mods::parts::Part;
+use winforge_common::mods::parts::Part;
 
 /// The widest a built-in pill can get: a percentage is 0..100, so "CPU 100%" needs the room "CPU 9%" gets as well.
 pub(super) fn sample(s: &str) -> &str {
@@ -64,7 +64,7 @@ pub(super) fn layout(parts: &[Part], text: impl Fn(&str) -> i32, s: impl Fn(i32)
 #[cfg(test)]
 mod tests {
     use super::*;
-    use winrust_common::mods::parts::Icon;
+    use winforge_common::mods::parts::Icon;
 
     #[test]
     fn parts_sit_side_by_side_with_a_gap() {

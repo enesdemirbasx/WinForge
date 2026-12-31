@@ -147,7 +147,7 @@ fn debloat_exe() -> Option<PathBuf> {
 }
 
 fn debloat_applied(group: &str) -> bool {
-    program_data().join("winrust-debloat").join(format!("undo-{group}.txt")).is_file()
+    program_data().join("winforge-debloat").join(format!("undo-{group}.txt")).is_file()
 }
 
 fn is_profile(id: Id) -> bool {
@@ -173,20 +173,20 @@ pub fn state(id: Id, is_admin: bool) -> State {
     let on = |b: bool| if b { State::On } else { State::Off };
     match id {
         Id::Game | Id::Work => on(active_profile() == Some(id)),
-        Id::MemNow => match winrust_common::mem::lists() {
+        Id::MemNow => match winforge_common::mem::lists() {
             Some(l) => State::Info(tf!("свободно {}, кэш {}", "free {}, cache {}", ar: "حر {}، مخزن مؤقت {}", ja: "空き {}、キャッシュ {}", pt: "livre {}, cache {}", zh: "可用 {}，缓存 {}", es: "libre {}, caché {}", de: "frei {}, Cache {}", fr: "libre {}, cache {}", tr: "boş {}, önbellek {}", tw: "可用 {}，快取 {}", uk: "вільно {}, кеш {}", pl: "wolne {}, bufor {}", crate::ui::fmt_mem(l.free), crate::ui::fmt_mem(l.standby))),
             None => State::Unavailable(t!("нет права SeProfileSingleProcess", "no SeProfileSingleProcess right", ar: "لا يوجد حق SeProfileSingleProcess", ja: "SeProfileSingleProcess 権限がありません", pt: "sem o direito SeProfileSingleProcess", zh: "缺少 SeProfileSingleProcess 权限", es: "falta el privilegio SeProfileSingleProcess", de: "Recht SeProfileSingleProcess fehlt", fr: "droit SeProfileSingleProcess manquant", tr: "SeProfileSingleProcess yetkisi yok", tw: "缺少 SeProfileSingleProcess 權限", uk: "немає права SeProfileSingleProcess", pl: "brak uprawnienia SeProfileSingleProcess").into()),
         },
         Id::MemAuto | Id::Calm if !topbar_installed() => State::Unavailable(t!("нужна панель topbar", "needs the topbar", ar: "يحتاج topbar", ja: "topbar が必要です", pt: "requer a topbar", zh: "需要 topbar", es: "necesita la topbar", de: "erfordert topbar", fr: "nécessite la topbar", tr: "topbar gerekiyor", tw: "需要 topbar", uk: "потрібна панель topbar", pl: "wymaga topbara").into()),
-        Id::MemAuto => on(winrust_common::mem::auto_on()),
-        Id::Calm => on(winrust_common::calm::auto_on()),
+        Id::MemAuto => on(winforge_common::mem::auto_on()),
+        Id::Calm => on(winforge_common::calm::auto_on()),
         // blocked while the bar was there: it must be possible to switch that off
         Id::Shell if !topbar_installed() && !shell_any_blocked() => State::Unavailable(t!("нужна панель topbar (без неё не будет меню «Пуск»)", "needs the topbar (no Start menu without it)", ar: "يحتاج topbar (لا قائمة ابدأ بدونه)", ja: "topbar が必要です (なければスタート メニューがありません)", pt: "requer a topbar (sem ela não há menu Iniciar)", zh: "需要 topbar（没有它就没有开始菜单）", es: "necesita la topbar (sin ella no hay menú Inicio)", de: "erfordert topbar (ohne sie gibt es kein Startmenü)", fr: "nécessite la topbar (sans elle, le menu Démarrer est indisponible)", tr: "topbar gerekiyor (onsuz Başlat menüsü yok)", tw: "需要 topbar（否則將沒有開始功能表）", uk: "потрібна панель topbar (без неї не буде меню «Пуск»)", pl: "wymaga topbara (bez niego nie ma menu Start)").into()),
         Id::Shell => on(shell_blocked() || (!topbar_installed() && shell_any_blocked())),
         // still "on" while an undo file exists, so that it can be turned off
-        Id::Defender if !debloat_applied("defender") && !winrust_common::svc::exists("WinDefend") => State::Unavailable(t!("Microsoft Defender не установлен", "Microsoft Defender is not installed", ar: "Microsoft Defender غير مثبّت", ja: "Microsoft Defender がインストールされていません", pt: "o Microsoft Defender não está instalado", zh: "未安装 Microsoft Defender", es: "Microsoft Defender no está instalado", de: "Microsoft Defender ist nicht installiert", fr: "Microsoft Defender n’est pas installé", tr: "Microsoft Defender yüklü değil", tw: "未安裝 Microsoft Defender", uk: "Microsoft Defender не встановлено", pl: "Microsoft Defender nie jest zainstalowany").into()),
+        Id::Defender if !debloat_applied("defender") && !winforge_common::svc::exists("WinDefend") => State::Unavailable(t!("Microsoft Defender не установлен", "Microsoft Defender is not installed", ar: "Microsoft Defender غير مثبّت", ja: "Microsoft Defender がインストールされていません", pt: "o Microsoft Defender não está instalado", zh: "未安装 Microsoft Defender", es: "Microsoft Defender no está instalado", de: "Microsoft Defender ist nicht installiert", fr: "Microsoft Defender n’est pas installé", tr: "Microsoft Defender yüklü değil", tw: "未安裝 Microsoft Defender", uk: "Microsoft Defender не встановлено", pl: "Microsoft Defender nie jest zainstalowany").into()),
         _ => match (id.debloat_group(), debloat_exe()) {
-            (Some(g), Some(_)) if !debloat_applied(g) && winrust_common::tweaks::already_set(g) => State::AlreadySet,
+            (Some(g), Some(_)) if !debloat_applied(g) && winforge_common::tweaks::already_set(g) => State::AlreadySet,
             (Some(g), Some(_)) => on(debloat_applied(g)),
             _ => State::Unavailable(t!("нет debloat.exe (переустановите диспетчер задач)", "no debloat.exe (reinstall the task manager)", ar: "لا يوجد debloat.exe (أعد تثبيت إدارة المهام)", ja: "debloat.exe がありません (タスク マネージャーを再インストールしてください)", pt: "sem debloat.exe (reinstale o gerenciador de tarefas)", zh: "找不到 debloat.exe（请重新安装任务管理器）", es: "falta debloat.exe (reinstala el administrador de tareas)", de: "debloat.exe fehlt (Task-Manager neu installieren)", fr: "debloat.exe introuvable (réinstallez le Gestionnaire des tâches)", tr: "debloat.exe yok (Görev Yöneticisi'ni yeniden yükle)", tw: "找不到 debloat.exe（請重新安裝工作管理員）", uk: "немає debloat.exe (перевстановіть диспетчер завдань)", pl: "brak debloat.exe (zainstaluj ponownie menedżer zadań)").into()),
         },
@@ -228,23 +228,23 @@ fn run(id: Id, on: bool, donors: &[u32]) -> Result<String, String> {
         Id::Game | Id::Work if on => profile_on(id, donors),
         Id::Game | Id::Work => profile_off(donors),
         Id::MemNow => {
-            let before = winrust_common::mem::lists();
-            winrust_common::mem::purge_standby().map_err(|st| tf!("NTSTATUS 0x{:08X}", "NTSTATUS 0x{:08X}", ar: "NTSTATUS 0x{:08X}", ja: "NTSTATUS 0x{:08X}", pt: "NTSTATUS 0x{:08X}", zh: "NTSTATUS 0x{:08X}", es: "NTSTATUS 0x{:08X}", fr: "NTSTATUS 0x{ :08X}", tw: "NTSTATUS 0x{:08X}", uk: "NTSTATUS 0x{:08X}", pl: "NTSTATUS 0x{:08X}", st as u32))?;
-            let freed = match (before, winrust_common::mem::lists()) {
+            let before = winforge_common::mem::lists();
+            winforge_common::mem::purge_standby().map_err(|st| tf!("NTSTATUS 0x{:08X}", "NTSTATUS 0x{:08X}", ar: "NTSTATUS 0x{:08X}", ja: "NTSTATUS 0x{:08X}", pt: "NTSTATUS 0x{:08X}", zh: "NTSTATUS 0x{:08X}", es: "NTSTATUS 0x{:08X}", fr: "NTSTATUS 0x{ :08X}", tw: "NTSTATUS 0x{:08X}", uk: "NTSTATUS 0x{:08X}", pl: "NTSTATUS 0x{:08X}", st as u32))?;
+            let freed = match (before, winforge_common::mem::lists()) {
                 (Some(a), Some(b)) => b.free.saturating_sub(a.free),
                 _ => 0,
             };
             Ok(tf!("освобождено {}", "{} freed", ar: "تم تحرير {}", ja: "{} 解放", pt: "{} liberados", zh: "已释放 {}", es: "{} liberados", de: "{} freigegeben", fr: "{} libérés", tr: "{} boşaltıldı", tw: "已釋放 {}", uk: "звільнено {}", pl: "zwolniono {}", crate::ui::fmt_mem(freed)))
         }
         Id::MemAuto | Id::Calm => {
-            let f = if id == Id::Calm { winrust_common::calm::auto_file() } else { winrust_common::mem::auto_file() }.ok_or("ProgramData?")?;
+            let f = if id == Id::Calm { winforge_common::calm::auto_file() } else { winforge_common::mem::auto_file() }.ok_or("ProgramData?")?;
             if on {
                 fs::create_dir_all(f.parent().unwrap()).and_then(|_| fs::write(&f, "1")).map_err(|e| e.to_string())?;
                 Ok(t!("включено (работает, пока запущена панель)", "on (works while the bar runs)", ar: "يعمل (أثناء عمل الشريط)", ja: "オン (バーの実行中に動作)", pt: "ligado (funciona enquanto a barra estiver em execução)", zh: "开（仅在 topbar 运行时有效）", es: "activado (funciona mientras la barra esté en marcha)", de: "an (wirkt, solange die Leiste läuft)", fr: "activé (fonctionne tant que la barre est active)", tr: "açık (çubuk çalışırken etkili)", tw: "開啟（於 topbar 執行期間生效）", uk: "увімкнено (працює, поки запущена панель)", pl: "włączone (działa, gdy pasek jest uruchomiony)").into())
             } else {
                 let _ = fs::remove_file(&f);
                 if id == Id::Calm {
-                    winrust_common::calm::wake_all(); // the bar may not be running
+                    winforge_common::calm::wake_all(); // the bar may not be running
                 }
                 Ok(t!("выключено", "off", ar: "إيقاف", ja: "オフ", pt: "desligado", zh: "关", es: "desactivado", de: "aus", fr: "désactivé", tr: "kapalı", tw: "關閉", uk: "вимкнено", pl: "wył.").into())
             }
@@ -272,8 +272,8 @@ pub fn undo_all() -> Vec<String> {
             Id::Game => active_profile() == Some(Id::Game),
             Id::Work => active_profile() == Some(Id::Work),
             Id::MemNow => false, // очистка — разовое действие
-            Id::MemAuto => winrust_common::mem::auto_on(),
-            Id::Calm => winrust_common::calm::auto_on(),
+            Id::MemAuto => winforge_common::mem::auto_on(),
+            Id::Calm => winforge_common::calm::auto_on(),
             Id::Shell => shell_any_blocked(),
             _ => id.debloat_group().is_some_and(debloat_applied),
         };

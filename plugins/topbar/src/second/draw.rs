@@ -27,7 +27,7 @@ pub(super) unsafe fn paint(hwnd: HWND) {
         EndPaint(hwnd, &ps);
         return;
     }
-    let _pm = winrust_common::dwrite::premultiplied_scope(per_pixel); // as the main bar: `present` reads the alpha
+    let _pm = winforge_common::dwrite::premultiplied_scope(per_pixel); // as the main bar: `present` reads the alpha
     SetBkMode(dc, TRANSPARENT as i32);
     let [f_txt, f_small, f_glyph, f_bold] = bar_fonts();
     let of = SelectObject(dc, f_txt);
@@ -46,7 +46,7 @@ pub(super) unsafe fn paint(hwnd: HWND) {
             fill(dc, line, p.line, 0);
         }
     }
-    winrust_common::dwrite::begin_text_frame(dc, cr.right, cr.bottom);
+    winforge_common::dwrite::begin_text_frame(dc, cr.right, cr.bottom);
     if per_pixel { BG_SNAP.with(|s| background(bits, cr.right, cr.bottom, &mut s.borrow_mut())); }
 
     if vert() {
@@ -55,7 +55,7 @@ pub(super) unsafe fn paint(hwnd: HWND) {
         paint_horiz(hwnd, dc, cr, [f_txt, f_small, f_glyph, f_bold]);
     }
 
-    winrust_common::dwrite::finish_text_frame();
+    winforge_common::dwrite::finish_text_frame();
     if per_pixel {
         BG_SNAP.with(|s| present(hwnd, wdc, dc, bits, s.borrow().as_slice(), cr, alpha, per_pixel, crate::dim::amount(hwnd)));
     } else {

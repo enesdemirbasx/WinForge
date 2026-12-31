@@ -1,16 +1,16 @@
 use winapi::um::{winnt::REG_SZ, winreg::*};
-use winrust_common::shell_block::{
+use winforge_common::shell_block::{
     IFEO_SUBKEY, SHELL_EXES, debugger, is_noop_debugger, kill_matching, noop_debugger,
 };
 
 // ---------- процессы оболочки ----------
 
-pub(super) use winrust_common::shell_block::{
+pub(super) use winforge_common::shell_block::{
     all_blocked as shell_blocked,
     any_blocked as shell_any_blocked,
 };
 #[cfg(test)]
-pub(super) use winrust_common::shell_block::is_noop_debugger as ours;
+pub(super) use winforge_common::shell_block::is_noop_debugger as ours;
 
 fn w(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(Some(0)).collect()
@@ -75,7 +75,7 @@ pub(super) fn shell_set(on: bool) -> Result<String, String> {
 mod tests {
     use super::*;
     use std::{cell::RefCell, collections::HashMap};
-    use winrust_common::shell_block::{ALL_MASK, mask_from};
+    use winforge_common::shell_block::{ALL_MASK, mask_from};
 
     #[test]
     fn shell_set_round_trip_preserves_foreign_debuggers() {

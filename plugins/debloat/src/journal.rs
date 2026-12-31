@@ -4,7 +4,7 @@ use std::{
     io::Write,
     path::PathBuf,
 };
-use winrust_common::{t, tf};
+use winforge_common::{t, tf};
 
 /// The undo journal of one apply run: a line is written before the change it undoes, and taken back when the change
 /// fails, so an undo file holds only what really happened.
@@ -45,7 +45,7 @@ pub(crate) fn done(ok: bool) -> &'static str {
 }
 
 pub(crate) fn apply_services(list: &[(&str, &str)], log: &mut Log) -> Result<u32, String> {
-    apply_services_with(list, log, start_mode, winrust_common::svc::set_start, winrust_common::svc::stop)
+    apply_services_with(list, log, start_mode, winforge_common::svc::set_start, winforge_common::svc::stop)
 }
 
 pub(crate) fn apply_services_with(list: &[(&str, &str)], log: &mut Log, mut query: impl FnMut(&str) -> Option<&'static str>, mut set_start: impl FnMut(&str, &str) -> bool, mut stop: impl FnMut(&str) -> bool) -> Result<u32, String> {
@@ -136,7 +136,7 @@ mod tests {
     fn temp_log() -> (Log, PathBuf) {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         let id = NEXT.fetch_add(1, Ordering::Relaxed);
-        let path = env::temp_dir().join(format!("winrust-debloat-apply-{}-{id}.txt", std::process::id()));
+        let path = env::temp_dir().join(format!("winforge-debloat-apply-{}-{id}.txt", std::process::id()));
         let f = OpenOptions::new().create(true).truncate(true).write(true).open(&path).unwrap();
         drop(f);
         let f = OpenOptions::new().create(true).append(true).open(&path).unwrap();

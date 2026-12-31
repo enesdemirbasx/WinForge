@@ -3,7 +3,7 @@
 
 use super::*;
 
-// the dock answers the pointer: in in a fifth of a second, out in a seventh (WinRust's bar keeps its calmer pace).
+// the dock answers the pointer: in in a fifth of a second, out in a seventh (WinForge's bar keeps its calmer pace).
 // The wall-clock slide keeps these per style: same curve, the durations the two styles always had.
 const DOCK_SHOW_MS: f32 = 200.0;
 const DOCK_HIDE_MS: f32 = 150.0;
@@ -92,7 +92,7 @@ pub(super) unsafe fn now_ms() -> u64 {
 /// the painter then schedules another frame. With Windows' animation effects off it is there at once.
 pub(super) unsafe fn hv(key: i32, on: bool) -> f32 {
     let target = if on { 1.0 } else { 0.0 };
-    if !winrust_common::motion::enabled() {
+    if !winforge_common::motion::enabled() {
         return target;
     }
     let now = now_ms();
@@ -132,7 +132,7 @@ pub(super) unsafe fn press(key: i32) {
 /// 1.0 right after the click, easing to 0 over 320 ms (keeps the painter running meanwhile). No flash with Windows'
 /// animation effects off.
 pub(super) unsafe fn press_t(key: i32) -> f32 {
-    if !winrust_common::motion::enabled() {
+    if !winforge_common::motion::enabled() {
         return 0.0;
     }
     let (k, t0) = PRESS.get();
@@ -178,7 +178,7 @@ thread_local! {
 }
 
 fn slide_durations() -> (f32, f32) {
-    slide_durations_for(winrust_common::motion::enabled(), slide_speed(), mac_dock())
+    slide_durations_for(winforge_common::motion::enabled(), slide_speed(), mac_dock())
 }
 
 pub(super) fn bar_target() -> f32 {
@@ -255,7 +255,7 @@ pub(super) unsafe fn bar_step(hwnd: HWND) {
     BAR_P.set(p);
     if mac_dock() {
         // lying down or standing up, as far as it has come (before anything is painted: the first frame leans too)
-        liquid::tilt(hwnd, if leans() && winrust_common::motion::enabled() && slide_speed() != SlideSpeed::Off { lie(p) } else { 0.0 });
+        liquid::tilt(hwnd, if leans() && winforge_common::motion::enabled() && slide_speed() != SlideSpeed::Off { lie(p) } else { 0.0 });
     }
     let shown = p > 0.0 && IsWindowVisible(hwnd) == 0;
     if shown {
@@ -289,7 +289,7 @@ pub(super) unsafe fn bar_step(hwnd: HWND) {
         }
     } else {
         BAR_SLIDE.set(Some(slide));
-        winrust_common::frames::next(hwnd, 5);
+        winforge_common::frames::next(hwnd, 5);
     }
 }
 

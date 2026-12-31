@@ -1,6 +1,6 @@
 ﻿rust-search        y├╝klenmedi
 rtaskmgr-win32     y├╝klenmedi
-topbar             y├╝klendi
+topbar             y├╝klenmedi
 rust-explorer      y├╝klenmedi
 wiztree            y├╝klenmedi
 photoview          y├╝klenmedi

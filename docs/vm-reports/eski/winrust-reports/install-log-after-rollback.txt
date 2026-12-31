@@ -1,0 +1,19 @@
+[1798720723] rtaskmgr-win32: yüklendi geri yükleme noktası oluşturulmadı: SRSetRestorePointW: status 1058
+[1798720771] topbar: yüklendi 
+[1798720773] wiztree: yüklendi 
+[1798720776] photoview: yüklendi 
+[1798720780] rust-settings: yüklendi 
+[1798720783] rust-shortcuts: yüklendi 
+[1798720847] rust-shortcuts: kaldırıldı 
+[1798720848] rust-settings: kaldırıldı 
+[1798720849] photoview: kaldırıldı 
+[1798720849] wiztree: kaldırıldı 
+[1798720864] rust-search: kaldırıldı 
+[1798720868] rtaskmgr-win32: kaldırıldı 
+[1798720874] topbar: kaldırıldı 
+[1798720896] rust-search: yüklendi geri yükleme noktası oluşturulmadı: SRSetRestorePointW: status 1058
+[1798720901] rtaskmgr-win32: yüklendi 
+[1798720902] wiztree: yüklendi 
+[1798720905] photoview: yüklendi 
+[1798720907] rust-settings: yüklendi 
+[1798720908] rust-shortcuts: yüklendi 

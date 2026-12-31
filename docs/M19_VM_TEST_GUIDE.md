@@ -241,7 +241,9 @@ Hangi adımda hangi etiket çalıştırılacağı bölüm 4'te yazılı. Her kom
 ## 4. Adım adım test (her testte "Beklenen" ve "Topla")
 
 Her adımda sonucu not al: geçti / kaldı. Notlarını bir kâğıda veya aynı etiketle bir `.txt` dosyasına yaz.
-Raporların `docs\vm-reports\` klasörüne koyulacak (bölüm 5).
+Raporların `docs\vm-reports\` klasörüne koyulacak (bölüm 5). **Not (31.12.2026):** ilk koşunun raporları
+`docs\vm-reports\eski\` altına taşındı; yeni koşunun raporları yine `docs\vm-reports\winrust-reports\` klasörüne
+konur. Yorum: `docs\M19_VM_TEST_RESULTS.md` §6.
 
 ### Test 1 — Temiz kurulum (satır 9)
 - **Yap:** VM'i `temiz` checkpoint'ten aç. Önce `.\vm-collect.ps1 -Label before -Installer ...` çalıştır.

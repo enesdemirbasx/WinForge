@@ -1,7 +1,7 @@
 ﻿WinRust M19 otomatik test ozeti
-zaman=2026-12-31 16:15:26
+zaman=2026-12-31 17:57:30
 kurucu=C:\Users\Test1\Desktop\WinRust Ultimate Installer.exe
-sha256=480e9f490ad129cb9dee04d99068ce3664cffb21b7e6f221e5bb7f81e91bc872
+sha256=de2f32f95ce6bdd7913ad6eca0106f68b0086b9369c99da6346473f7dba6470e
 preview = calistirildi: install-preview.json
 install = gecici: kurulum exit 0 (sonuc after-install raporuna bakilir)
 uninstall = gecici: tum uninstall komutlari exit 0

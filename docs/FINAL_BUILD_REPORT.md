@@ -41,10 +41,11 @@ rust-shortcuts, rusty-lyrics, photoview, rs-wallpaper, wiztree, oxid-settings, r
 
 ## 5. Yapılmayanlar
 
-- **VM kurulum testi**: ilk VM koşusu 31.12.2026'da yapıldı (bkz. `docs/M19_VM_TEST_RESULTS.md`); kurulum,
-  kaldırma, rollback, recover ve `try 1` CLI üzerinden çalıştı, iki kusur bulunup düzeltildi (topbar kalıntısı,
-  boş `HKLM\SOFTWARE\WinRust`). Düzeltilmiş kurucuyla yeniden koşu ve elle yapılacak Test 4/6/8/9/10/`try 15`
-  henüz tamamlanmadı (`docs/FINAL_INSTALLER_TESTS.md` §2).
+- **VM kurulum testi**: 31.12.2026'da iki VM koşusu yapıldı (bkz. `docs/M19_VM_TEST_RESULTS.md`). İlkinde iki kusur
+  bulunup düzeltildi (topbar kalıntısı, boş `HKLM\SOFTWARE\WinRust`); **ikinci koşu temiz başlangıçla düzeltilmiş
+  kurucuyla** (`de2f32f9…6470e`) yapıldı: kurulum, 11 kaldırma, rollback, recover ve `try 1` CLI üzerinden exit 0,
+  kaldırma sonrası 12 plugin `yüklenmedi` ve kalıntı yok, eski kayıt defteri/servis değerleri geri geldi. Kalanlar:
+  GUI çift tık akışı ve elle yapılacak Test 4/6/8/9/10/`try 15` (`docs/FINAL_INSTALLER_TESTS.md` §2).
 - **Not (PowerShell 5.1)**: `scripts\build-plugins.ps1` / `build-ultimate.ps1`, `$ErrorActionPreference='Stop'`
   altında `cargo`nun stderr uyarısı (`selected_keys is never used`) yüzünden PowerShell 5.1'de erken durur.
   Bu oturumdaki derleme aynı cargo komutları ve payload kopyalama Bash'ten tek tek çalıştırılarak üretildi.

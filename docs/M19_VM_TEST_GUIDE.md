@@ -354,6 +354,13 @@ numarasıyla):
 - **Kurulum ortada kaldı:** VM'i `temiz` checkpoint'e geri al (Hyper-V → VM → Checkpoint → Apply).
 - **Betik çalışmıyor:** PowerShell yönetici mi? `Set-ExecutionPolicy -Scope Process Bypass` yazdın mı?
   Dosya adı `vm-collect.ps1` mi (`.txt` uzantısı olmamalı)?
+- **`.\vm-collect.ps1 : The term '.\vm-collect.ps1' is not recognized…` hatası:** PowerShell o klasörde
+  `vm-collect.ps1` adlı dosyayı bulamadı. Kontrol et:
+  `Get-ChildItem C:\Users\Public\Desktop, $env:USERPROFILE\Desktop | Where-Object Name -like 'vm-collect*'`
+  Dosya yoksa 2.4'teki kopyalamayı yap (dosya `C:\Users\Public\Desktop` yerine kendi masaüstüne
+  kopyalanmış olabilir). Dosya başka yerdeyse tam yolunu yaz:
+  `& 'C:\Users\Test\Desktop\vm-collect.ps1' -Label before -Installer 'C:\Users\Public\Desktop\WinRust Ultimate Installer.exe'`
+  (ya da önce `cd` ile dosyanın bulunduğu klasöre git).
 - **Rapor yolu:** Betik raporu komutu çalıştırdığın klasöre yazar (`C:\Users\Public\Desktop`).
 
 ## 8. Antigravity

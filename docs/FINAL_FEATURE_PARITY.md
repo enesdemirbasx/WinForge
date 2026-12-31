@@ -10,17 +10,18 @@ Durum sınıfları (talimat §24):
 - **Eksik** — yok.
 - **Desteklenmiyor** — teknik olarak kapsam dışı (gerekçesi yazılı).
 
-"İşlev testi" sütunu: ✅ birim/entegrasyon testi geçti · ⬜ canlı Windows (VM) testi yapılmadı.
+"İşlev testi" sütunu: ✅ birim/entegrasyon testi geçti · 🟡 canlı Windows (VM) testi kısmen yapıldı · ⬜ canlı Windows (VM) testi yapılmadı.
+31.12.2026 ilk VM CLI koşusunun ayrıntıları ve kalanlar: `docs/M19_VM_TEST_RESULTS.md`.
 
 ## 1. Zorunlu özellik tablosu
 
 | Özellik | WinRust v0.9.0 | Yeni uygulama | İşlev testi | Durum |
 |---|---|---|---|---|
-| Grafik kurulum | Var | Var (`plugin-launcher`, 3 sayfa, 11 kart) | ✅ birim, ⬜ VM | Tamamlandı, canlı sistem testi eksik |
+| Grafik kurulum | Var | Var (`plugin-launcher`, 3 sayfa, 11 kart) | ✅ birim, 🟡 VM CLI (`install all` exit 0, 7 plugin, temiz olmayan VM; GUI çift tık ⬜) | Tamamlandı, canlı sistem testi eksik |
 | Bileşen seçimi | Var | Var (`selection.rs`, bağımlılık sırası, wintools araç bazlı seçim) | ✅ `install-selection`, `wintools-links` | Tamamlandı, canlı sistem testi eksik |
-| Bileşen kaldırma | Var | Var (modüler kaldırma, her bileşenin geri alma işlevi) | ✅ birim, ⬜ VM | Tamamlandı, canlı sistem testi eksik |
+| Bileşen kaldırma | Var | Var (modüler kaldırma, her bileşenin geri alma işlevi) | ✅ birim, 🟡 VM CLI (11 `uninstall` exit 0; 2 kusur bulundu ve düzeltildi: topbar kalıntısı, boş `HKLM\SOFTWARE\WinRust`; yeniden koşu ⬜) | Tamamlandı, canlı sistem testi eksik |
 | Otomatik güncelleme | Var | Var (imzalı manifest ed25519, Auto/Notify) | ✅ `update-*`, ⬜ gerçek sürüm güncellemesi | Tamamlandı, canlı sistem testi eksik |
-| 15 dakika deneme | Var (`trial.rs`) | Var | ✅ birim, ⬜ canlı süre | Tamamlandı, canlı sistem testi eksik |
+| 15 dakika deneme | Var (`trial.rs`) | Var | ✅ birim, 🟡 VM `try 1` (exit 0, temiz dönüş; `try 15` ⬜) | Tamamlandı, canlı sistem testi eksik |
 | Topbar | Var | Var (Start, tepsi, önizleme, çoklu monitör, ekran görüntüsü/kayıt) | ✅ birim, ⬜ görsel/etkileşim (çalıştırmak görev çubuğunu gizler) | Tamamlandı, canlı sistem testi eksik |
 | Explorer | Var | Var (sekmeler, kopyala/taşı/sil/geri al, ZIP/7z/TAR/RAR, önizleme, SHA-256, terminal/VS Code'da açma) | ✅ 601 birim, ⬜ canlı kopyalama/arşiv | Tamamlandı, canlı sistem testi eksik |
 | Search | Var | Var (MFT/USN, ReFS yürüyüşü, içerik araması, mod mağazası) | ✅ birim, ⬜ yönetici MFT araması (bu oturumda yönetici yok) | Tamamlandı, canlı sistem testi eksik |
@@ -30,7 +31,7 @@ Durum sınıfları (talimat §24):
 | Work Mode | Var | Var (profil) | ✅ birim | Tamamlandı, canlı sistem testi eksik |
 | Debloat | Var | Var (7 grup, dry-run, kategori bazlı, undo) | ✅ 27 test, ⬜ canlı | Tamamlandı, canlı sistem testi eksik |
 | Purge | Var | Var (öğe bazlı seçim, dry-run, açık onay, asla otomatik değil, geri alınamaz işaretli) | ✅ birim | Tamamlandı, canlı sistem testi eksik |
-| Rollback | Var | Var (merkezî journal + transaction ID + `tx::Tx::rollback`, yalnız kendi değiştirdiğini geri alır) | ✅ `install-journal` 15, `installer-tx` 6, `installer-history` | Tamamlandı, canlı sistem testi eksik |
+| Rollback | Var | Var (merkezî journal + transaction ID + `tx::Tx::rollback`, yalnız kendi değiştirdiğini geri alır) | ✅ `install-journal` 15, `installer-tx` 6, `installer-history`, 🟡 VM `rollback --yes` exit 0 (journal tx biçimi doğrulandı; eski değer sorguları yeni `vm-collect.ps1` ile toplanacak) | Tamamlandı, canlı sistem testi eksik |
 | WinTools | Var (8 araç) | Var: Notepad, Calculator, Registry Editor, Event Viewer, Device Manager, Disk Management, Media Player, Notification + **Disk Cleaner GUI** (`rs-du --clean --gui`), **Services ekranı** (`rtaskmgr --services`, topbar menüsünde "Hizmetler") | ✅ wintools 116, rs-du 27 birim, ⬜ canlı GUI | Tamamlandı, canlı sistem testi eksik |
 | Settings | Var (16 bölüm) | Var (18 bölüm; System + Privacy eklendi) | ✅ 238 birim, ✅ açık/koyu ekran görüntüsü | Tamamlandı, canlı sistem testi eksik |
 | Temalar | 14 stil | 14 stil, özel stil okuma, açık/koyu menüler | ✅ `winrust-common` stil testleri, ⬜ tüm stiller görsel kıyas | Tamamlandı, canlı sistem testi eksik |
@@ -44,8 +45,8 @@ Durum sınıfları (talimat §24):
 | Antigravity status | İstenen (M14) | **Yok**: Google Antigravity'nin belgelenmiş bir durum/hook arayüzü yok; sahte bir entegrasyon konulmadı | — | Desteklenmiyor (gerekçe aşağıda) |
 | Dosya etiketleri (tek tek dosya) | Kısmi (klasör renk etiketleri var) | Var: klasör ve dosya renk etiketleri (`labels.rs`, 7 renk, aynı `folder-labels.txt`); dosya satırında ad etiket renginde, ikon görünümünde köşe noktası, menüde "Renk etiketi"; dosyalar sol pane "Favorites"e girmez | ✅ birim (`labels` 4 test) | Tamamlandı, canlı sistem testi eksik |
 | Sistem yönetimi: Startup/Boot/What's Slow | Var | Var (Logon/Boot Tasks, üçüncü taraf servisler, boot gecikmeleri, DPC/kesinti/yanıt vermeyen pencere) | ✅ birim | Tamamlandı, canlı sistem testi eksik |
-| Sistem kurtarma (M16) | Kısmi | Var: `recover --yes`, Center Recovery satırı, rapor dosyası, masaüstü `WinRust Recovery.lnk`, `ensure_explorer_shell` | ✅ birim (`recover_rules`), ⬜ VM kurtarma senaryosu | Tamamlandı, canlı sistem testi eksik |
-| Tek EXE kurulum | `plugin-launcher.exe` (gömülü payload) | **`WinRust Ultimate Installer.exe`** (`scripts/build-ultimate.ps1` → `dist\`, 47,7 MB, SHA-256 `480e9f49…1bc872`, payload gömülü; imzasız olduğu açıkça yazılır) | ✅ derleme, ⬜ VM kurulum | Tamamlandı, canlı sistem testi eksik |
+| Sistem kurtarma (M16) | Kısmi | Var: `recover --yes`, Center Recovery satırı, rapor dosyası, masaüstü `WinRust Recovery.lnk`, `ensure_explorer_shell` | ✅ birim (`recover_rules`), ✅ VM `recover --yes` exit 0 + `recover-report.txt` (Shell `explorer.exe`), ⬜ `WinRust Recovery.lnk` çift tık + çökme senaryosu (Test 8) | Tamamlandı, canlı sistem testi eksik |
+| Tek EXE kurulum | `plugin-launcher.exe` (gömülü payload) | **`WinRust Ultimate Installer.exe`** (`scripts/build-ultimate.ps1` → `dist\`, 47,7 MB, SHA-256 `de2f32f9…6470e`, payload gömülü; imzasız olduğu açıkça yazılır) | ✅ derleme, 🟡 VM CLI kurulum/kaldırma/rollback/recover/`try 1` (31.12.2026, eski kurucu; düzeltilmiş kurucuyla temiz koşu ⬜) | Tamamlandı, canlı sistem testi eksik |
 | Kod imzalama | Sertifika yok | İmzasız; imzalı gibi gösterilmez | — | Desteklenmiyor (sertifika yok, dürüst beyan) |
 
 ## 2. Desteklenmeyen / eksik kalanlar ve gerekçeleri
@@ -56,13 +57,16 @@ Durum sınıfları (talimat §24):
   belgelenmiş bir CLI/hook arayüzü yayımlandığında `topbar --hook` altyapısı üzerine eklenebilir.
 - **RTL'in özel çizimli metin hizaları (M4)**: `WS_EX_LAYOUTRTL` tüm GUI pencerelerinde açık; ancak
   kendi GDI/D2D çizimini yapan metinlerin hizası ve topbar yüzeyi kapsam dışında kaldı.
-- **Canlı Windows testleri (M19)**: Ana bilgisayarda otomatik sistem değişikliği yapılmadı; VM + yönetici
-  oturumu bu oturumda yoktu. `docs/FINAL_INSTALLER_TESTS.md` bunu açıkça belirtir.
+- **Canlı Windows testleri (M19)**: Ana bilgisayarda otomatik sistem değişikliği yapılmadı. 31.12.2026'da Hyper-V
+  VM'de ilk CLI koşusu yapıldı (kurulum 7 plugin, 11 kaldırma, rollback, recover, `try 1`); iki kusur düzeltildi,
+  düzeltilmiş kurucuyla temiz checkpoint'ten yeniden koşu ve elle yapılacak Test 4/6/8/9/10/`try 15` kaldı.
+  Ayrıntı: `docs/M19_VM_TEST_RESULTS.md`, `docs/FINAL_INSTALLER_TESTS.md`.
 
 ## 3. Sonuç
 
 Uygulama, **oryantasyon (orientation) ve işlev kapsamı bakımından** v0.9.0'a ek olarak Ultimate katmanını
 (merkezî günlük + transaction ID + rollback, performans merkezi, kurtarma, Disk Cleaner GUI, ultra yükleyici adı,
-6 kabul raporu) içerir. **Gerçek Windows uçtan uca testler yapılmadığı için talimatın istediği "tamamlandı ve test
-edildi" sınıfına giren özellik sayısı sınırlıdır**; büyük çoğunluk "tamamlandı, canlı sistem testi eksik" sınıfındadır
-ve birebir eşdeğerlik onayı verilmez.
+6 kabul raporu) içerir. VM'de CLI kurulum/kaldırma/rollback/recover/`try 1` ilk kez uçtan uca çalıştı; ancak
+**GUI akışı, Explorer değiştirme, güncelleme, çökme kurtarma, UAC/SmartScreen gözlemi ve 15 dk deneme henüz
+yapılmadığı için talimatın istediği "tamamlandı ve test edildi" sınıfına giren özellik sayısı sınırlıdır**;
+büyük çoğunluk "tamamlandı, canlı sistem testi eksik" sınıfındadır ve birebir eşdeğerlik onayı verilmez.

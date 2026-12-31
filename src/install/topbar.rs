@@ -173,9 +173,13 @@ pub(crate) fn bar_uninstall() -> Result<(), String> {
     if !rx_dir().join("rust-explorer.exe").is_file() {
         winrust_common::settings::ensure_explorer_shell(); // with rust-explorer still there, rs-shell keeps the session
     }
-    if r.is_ok() {
-        let _ = fs::remove_dir_all(bar_dir()); // a failed restore keeps the exe, so the uninstall can be repeated
-    }
+    // A failed restore keeps the exe, so the uninstall can be repeated. A copy still exiting (the hooks switch above, a
+    // just-killed bar) locks the folder for a moment: retry instead of leaving topbar.exe behind and reporting success.
+    let removed = if r.is_ok() {
+        crate::update::swap::remove_dir(&bar_dir(), 30).map_err(|e| format!("topbar: {e}"))
+    } else {
+        Ok(())
+    };
     cleaner_release(tm_dir().join("rtaskmgr-win32.exe").is_file());
-    r
+    r.and(removed)
 }

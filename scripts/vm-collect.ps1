@@ -63,6 +63,16 @@ foreach ($dir in 'C:\Program Files\WinRust', 'C:\ProgramData\WinRust') {
     } else { Say '(missing)' }
 }
 
+Section 'paths: plugin folders (top level)'
+foreach ($dir in 'C:\Program Files\topbar', 'C:\Program Files\rs-search', 'C:\Program Files\rtaskmgr', 'C:\Program Files\photoview', 'C:\Program Files\rust-settings', 'C:\Program Files\rust-shortcuts', 'C:\Program Files\winrust-disk', 'C:\Program Files\wintools', 'C:\Program Files\winrust-files', 'C:\Program Files\debloat', 'C:\Program Files\purge', 'C:\Program Files\rust-explorer') {
+    Say ('--- ' + $dir)
+    if (Test-Path -LiteralPath $dir) {
+        Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue | ForEach-Object {
+            Say ('  ' + $_.Name + '  ' + $(if ($_.PSIsContainer) { '<dir>' } else { $_.Length }))
+        }
+    } else { Say '(missing)' }
+}
+
 Section 'processes'
 Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(explorer|rs-shell|topbar|rust-explorer|rust-search|rust-settings|rtaskmgr|plugin-launcher|WinRust|wintools|rs-du|rs-wallpaper|rust-notify|rust-glass)$' } |
     Sort-Object ProcessName, Id | ForEach-Object { Say ('  ' + $_.ProcessName + ' pid=' + $_.Id + ' session=' + $_.SessionId + ' path=' + $_.Path) }
@@ -85,6 +95,11 @@ Run 'registry: Winlogon (HKLM)' 'reg.exe' @('query', 'HKLM\SOFTWARE\Microsoft\Wi
 Run 'registry: Run (HKCU)' 'reg.exe' @('query', 'HKCU\Software\Microsoft\Windows\CurrentVersion\Run')
 Run 'registry: Run (HKLM)' 'reg.exe' @('query', 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run')
 Run 'registry: Policies (explorer shell)' 'reg.exe' @('query', 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System', '/v', 'Shell')
+Run 'registry: HKLM\SOFTWARE\plugin-launcher' 'reg.exe' @('query', 'HKLM\SOFTWARE\plugin-launcher', '/s')
+Run 'registry: IFEO taskmgr.exe (Debugger)' 'reg.exe' @('query', 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\taskmgr.exe', '/v', 'Debugger')
+Run 'registry: IFEO SearchHost.exe (Debugger)' 'reg.exe' @('query', 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\SearchHost.exe', '/v', 'Debugger')
+Run 'registry: HKCU Search (SearchboxTaskbarMode)' 'reg.exe' @('query', 'HKCU\Software\Microsoft\Windows\CurrentVersion\Search', '/v', 'SearchboxTaskbarMode')
+Run 'service: WSearch (start type)' 'sc.exe' @('qc', 'WSearch')
 
 Section 'journal files'
 $journal = 'C:\Program Files\WinRust\journal'
@@ -94,7 +109,7 @@ if (Test-Path -LiteralPath $journal) {
     }
 } else { Say '(missing, expected before the first install: ' + $journal + ')' }
 
-ShowFile 'C:\Program Files\WinRust\install.log' 80
+ShowFile 'C:\ProgramData\plugin-launcher\install.log' 80
 ShowFile 'C:\ProgramData\WinRust\recover-report.txt' 80
 ShowFile 'C:\ProgramData\WinRust\lang.txt' 5
 

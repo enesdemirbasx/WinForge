@@ -1,0 +1,12 @@
+﻿rust-search        y├╝klenmedi
+rtaskmgr-win32     y├╝klenmedi
+topbar             y├╝klendi
+rust-explorer      y├╝klenmedi
+wiztree            y├╝klenmedi
+photoview          y├╝klenmedi
+rust-settings      y├╝klenmedi
+rust-shortcuts     y├╝klenmedi
+rust-explorer-app  y├╝klenmedi
+wintools           y├╝klenmedi
+debloat            y├╝klenmedi
+purge              y├╝klenmedi

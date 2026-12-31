@@ -1,0 +1,7 @@
+tx|6b3641c0-0
+svc|WSearch|delayed-auto
+applied|svc|WSearch|disabled
+reg|HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\SearchHost.exe|Debugger|-
+applied|reg|HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\SearchHost.exe|Debugger|REG_SZ|cmd.exe /c exit
+reg|HKCU\Software\Microsoft\Windows\CurrentVersion\Search|SearchboxTaskbarMode|REG_DWORD|2
+applied|reg|HKCU\Software\Microsoft\Windows\CurrentVersion\Search|SearchboxTaskbarMode|REG_DWORD|0

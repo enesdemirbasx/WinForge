@@ -1,0 +1,91 @@
+﻿WinRust VM report, label=before, time=2026-12-31 05:09:17
+user=Test\Test1, admin=True
+script=C:\Users\Test1\Desktop\vm-collect.ps1
+
+===== system =====
+Microsoft Windows 11 Pro 10.0.26300 64 bit
+manufacturer=Microsoft Corporation, model=Virtual Machine, cpus=6, ramGB=3.7
+this script SHA-256=52f43e16e8d67548687548c7541c6c526db40bc9e53971cc0d1b12d850d60e19
+
+===== installer file =====
+installer not found: 
+
+===== paths: WinRust folders =====
+--- C:\Program Files\WinRust
+(missing)
+--- C:\ProgramData\WinRust
+(missing)
+
+===== processes =====
+  explorer pid=4760 session=2 path=C:\WINDOWS\Explorer.EXE
+
+===== services =====
+
+===== scheduled tasks =====
+
+===== registry: HKLM\SOFTWARE\WinRust =====
+$ reg.exe query HKLM\SOFTWARE\WinRust /s
+ERROR: The system was unable to find the specified registry key or value.
+[exit 1]
+
+===== registry: HKCU\Software\WinRust =====
+$ reg.exe query HKCU\Software\WinRust /s
+ERROR: The system was unable to find the specified registry key or value.
+[exit 1]
+
+===== registry: HKCU\Software\rs-shell =====
+$ reg.exe query HKCU\Software\rs-shell /s
+ERROR: The system was unable to find the specified registry key or value.
+[exit 1]
+
+===== registry: Winlogon (HKCU) =====
+$ reg.exe query HKCU\Software\Microsoft\Windows NT\CurrentVersion\Winlogon /v Shell
+
+
+ERROR: The system was unable to find the specified registry key or value.
+[exit 1]
+
+===== registry: Winlogon (HKLM) =====
+$ reg.exe query HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon /v Shell
+
+HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon
+    Shell    REG_SZ    explorer.exe
+
+[exit 0]
+
+===== registry: Run (HKCU) =====
+$ reg.exe query HKCU\Software\Microsoft\Windows\CurrentVersion\Run
+
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run
+    OneDriveSetup    REG_SZ    C:\Windows\System32\OneDriveSetup.exe /thfirstsetup
+
+[exit 0]
+
+===== registry: Run (HKLM) =====
+$ reg.exe query HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run
+
+HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Run
+    SecurityHealth    REG_EXPAND_SZ    %windir%\system32\SecurityHealthSystray.exe
+
+[exit 0]
+
+===== registry: Policies (explorer shell) =====
+$ reg.exe query HKLM\SOFTWARE\Policies\Microsoft\Windows\System /v Shell
+
+
+ERROR: The system was unable to find the specified registry key or value.
+[exit 1]
+
+===== journal files =====
+(missing, expected before the first install: 
+
+===== file: C:\Program Files\WinRust\install.log =====
+(missing)
+
+===== file: C:\ProgramData\WinRust\recover-report.txt =====
+(missing)
+
+===== file: C:\ProgramData\WinRust\lang.txt =====
+(missing)
+
+===== installed plugin exes (versions) =====

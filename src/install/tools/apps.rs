@@ -111,8 +111,20 @@ pub(crate) fn pv_uninstall() -> Result<(), String> {
     let _ = run("reg", &["delete", r"HKLM\SOFTWARE\RegisteredApplications", "/v", PV_APP, "/f"]);
     let _ = run("reg", &["delete", &format!(r"HKLM\SOFTWARE\Classes\{PV_PROG}"), "/f"]);
     let _ = run("reg", &["delete", r"HKLM\SOFTWARE\WinRust\PhotoView", "/f"]);
+    drop_empty_winrust_key();
     tool_remove("photoview.exe", &pv_dir(), Some("Photo viewer"));
     Ok(())
+}
+
+/// PhotoView is the only thing WinRust writes under HKLM\SOFTWARE\WinRust. The parent key goes too, but only when nothing
+/// else (a value or subkey someone added) is left in it.
+fn drop_empty_winrust_key() {
+    const ROOT: &str = r"HKEY_LOCAL_MACHINE\SOFTWARE\WinRust";
+    let Ok(text) = out("reg", &["query", r"HKLM\SOFTWARE\WinRust", "/s"]) else { return };
+    let has_content = text.lines().map(str::trim_end).filter(|l| !l.trim().is_empty()).any(|l| l != ROOT);
+    if !has_content {
+        let _ = run("reg", &["delete", r"HKLM\SOFTWARE\WinRust", "/f"]);
+    }
 }
 
 /// Installing = applying: debloat.exe --apply writes an undo file first, uninstalling plays it back.

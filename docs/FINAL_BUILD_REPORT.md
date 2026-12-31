@@ -9,8 +9,8 @@ Bu belge yalnız **gerçekten çalıştırılan** derleme ve denetim adımların
 |---|---|---|
 | Tüm eklentilerin release derlemesi + payload gömme | `scripts\build-plugins.ps1` (çağrı: `build-all.ps1`) | ✅ `payload\ refreshed` |
 | Kurucu (`plugin-launcher`, payload gömülü) | `scripts\build-all.ps1` | ✅ `target\release\plugin-launcher.exe` |
-| Ultimate adıyla paket | `scripts\build-ultimate.ps1` (yeni) | ✅ `dist\WinRust Ultimate Installer.exe` — **47,7 MB** (31.12.2026 yeniden derleme: dil seçici kısıtı dahil) |
-| SHA-256 | aynı betik | `480e9f490ad129cb9dee04d99068ce3664cffb21b7e6f221e5bb7f81e91bc872` |
+| Ultimate adıyla paket | `scripts\build-ultimate.ps1` (yeni) | ✅ `dist\WinRust Ultimate Installer.exe` — **47,7 MB** (31.12.2026 yeniden derleme: dil seçici kısıtı + M19 VM raporu düzeltmeleri: topbar kaldırma kalıntısı, boş `HKLM\SOFTWARE\WinRust` anahtarı) |
+| SHA-256 | aynı betik | `de2f32f95ce6bdd7913ad6eca0106f68b0086b9369c99da6346473f7dba6470e` (50.049.536 bayt; önceki: `480e9f49…1bc872`, 50.046.464 bayt) |
 | Kod imzası | — | **İmzasız** (sertifika yok). Betik ve bu rapor bunu açıkça yazar; imzalı gibi gösterilmez (talimat §19). |
 
 `scripts\build-ultimate.ps1` yalnız mevcut paketleme akışını sarmalar; davranış değiştirmez, tek dosyayı
@@ -41,7 +41,12 @@ rust-shortcuts, rusty-lyrics, photoview, rs-wallpaper, wiztree, oxid-settings, r
 
 ## 5. Yapılmayanlar
 
-- **VM kurulum testi**: sanal makine ve yönetici oturumu yok; `WinRust Ultimate Installer.exe` çalıştırılıp
-  kurulum/kaldırma uçtan uca denenmedi (bkz. `docs/FINAL_INSTALLER_TESTS.md`).
+- **VM kurulum testi**: ilk VM koşusu 31.12.2026'da yapıldı (bkz. `docs/M19_VM_TEST_RESULTS.md`); kurulum,
+  kaldırma, rollback, recover ve `try 1` CLI üzerinden çalıştı, iki kusur bulunup düzeltildi (topbar kalıntısı,
+  boş `HKLM\SOFTWARE\WinRust`). Düzeltilmiş kurucuyla yeniden koşu ve elle yapılacak Test 4/6/8/9/10/`try 15`
+  henüz tamamlanmadı (`docs/FINAL_INSTALLER_TESTS.md` §2).
+- **Not (PowerShell 5.1)**: `scripts\build-plugins.ps1` / `build-ultimate.ps1`, `$ErrorActionPreference='Stop'`
+  altında `cargo`nun stderr uyarısı (`selected_keys is never used`) yüzünden PowerShell 5.1'de erken durur.
+  Bu oturumdaki derleme aynı cargo komutları ve payload kopyalama Bash'ten tek tek çalıştırılarak üretildi.
 - **ARM64 derleme**: bu makine x64.
 - **İmzalı sürüm**: kod imzalama sertifikası yok.

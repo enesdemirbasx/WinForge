@@ -11,11 +11,16 @@ makinede (VM) yapılır (talimat §"Geliştirme ve ilk testler sanal makinede ya
    `Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All`
 3. Başlat → **Hyper-V Yöneticisi** → New → Virtual Machine → Generation 2 → 4096 MB RAM → 60 GB disk
    → Windows 11 ISO'su. Windows'u kur, bir kez Update çalıştır, **Checkpoint** al (`temiz`).
-4. İki dosyayı VM masaüstüne kopyala: `dist\WinRust Ultimate Installer.exe` ve `scripts\vm-collect.ps1`.
-5. VM'de yönetici PowerShell aç → `Set-ExecutionPolicy -Scope Process Bypass` →
-   `cd C:\Users\Public\Desktop` → `.\vm-collect.ps1 -Label before -Installer 'C:\Users\Public\Desktop\WinRust Ultimate Installer.exe'`
-6. Bölüm 4'teki 10 testi sırayla koş; her testin sonunda o testin yazdığı `-Label` ile `vm-collect.ps1` çalıştır.
-7. `vm-report-*.txt` dosyalarını ana makinedeki `docs\vm-reports\` klasörüne kopyala, bana haber ver.
+4. Üç dosyayı VM masaüstüne kopyala: `dist\WinRust Ultimate Installer.exe`, `scripts\vm-collect.ps1` ve
+   `scripts\vm-run-tests.ps1` (VM'i **temiz** checkpoint'ten açmış ol).
+5. **Hızlı yol (otomatik):** VM'de yönetici PowerShell aç → `Set-ExecutionPolicy -Scope Process Bypass` →
+   `cd C:\Users\Public\Desktop` → `.\vm-run-tests.ps1 -Installer 'C:\Users\Public\Desktop\WinRust Ultimate Installer.exe'`
+   Bu betik önizleme, kurulum, 11 kaldırma, rollback, recover ve `try 1` adımlarını sırayla koşar, her adımda
+   `vm-collect.ps1` raporunu ve günlük kopyasını toplar, `OZET.txt` yazar.
+6. Bölüm 4'teki elle yapılan testler (Test 4 Explorer, Test 6 güncelleme, Test 8 çökme kurtarma, Test 9
+   UAC/SmartScreen gözlemi, `try 15`) ayrıca koşulur. Elle koşulacak her testin sonunda `vm-collect.ps1` çalıştır.
+7. Rapor klasörünü (`C:\Users\Public\Desktop\winrust-reports` ya da `C:\Users\Public\Desktop\vm-report-*.txt`)
+   ana makinedeki `docs\vm-reports\` klasörüne kopyala, bana haber ver.
 
 Ayrıntı, hata çözümleri ve her testin "Beklenen" sonucu aşağıdaki bölümlerde.
 
@@ -161,11 +166,13 @@ geri dönmek için pencere araç çubuğundaki **Release** (ya da Ctrl+Alt dış
    **Drives** → **More…** → **`C:`** sürücüsünü işaretle → OK → Connect.
 2. VM'in dosya gezgini → **Bu Bilgisayar**: ana makinenin `C:` sürücüsü ek bir sürücü (ör.
    `C on enesd`) olarak görünür.
-3. Oradan şu iki dosyayı kopyala ve VM masaüstüne yapıştır:
+3. Oradan şu üç dosyayı kopyala ve VM masaüstüne yapıştır:
    - `C:\Users\enesd\Projeler\winrust\dist\WinRust Ultimate Installer.exe` → VM'de
      `C:\Users\Public\Desktop\WinRust Ultimate Installer.exe`
    - `C:\Users\enesd\Projeler\winrust\scripts\vm-collect.ps1` → VM'de
      `C:\Users\Public\Desktop\vm-collect.ps1`
+   - `C:\Users\enesd\Projeler\winrust\scripts\vm-run-tests.ps1` → VM'de
+     `C:\Users\Public\Desktop\vm-run-tests.ps1`
 
 **B yol — PowerShell Direct (ana makinede yönetici PowerShell; VM açık olmalı):**
 
@@ -175,6 +182,8 @@ Copy-VMFile -Name $vm -SourcePath 'C:\Users\enesd\Projeler\winrust\dist\WinRust 
   -DestinationPath 'C:\Users\Public\Desktop\WinRust Ultimate Installer.exe' -CreateFullPath -FileSource Host
 Copy-VMFile -Name $vm -SourcePath 'C:\Users\enesd\Projeler\winrust\scripts\vm-collect.ps1' `
   -DestinationPath 'C:\Users\Public\Desktop\vm-collect.ps1' -CreateFullPath -FileSource Host
+Copy-VMFile -Name $vm -SourcePath 'C:\Users\enesd\Projeler\winrust\scripts\vm-run-tests.ps1' `
+  -DestinationPath 'C:\Users\Public\Desktop\vm-run-tests.ps1' -CreateFullPath -FileSource Host
 ```
 
 B yol "The guest service interface is not enabled" derse: Hyper-V Yöneticisi → VM kapalıyken **sağ tık
@@ -198,7 +207,9 @@ cd C:\Users\Public\Desktop
 ```
 
 - Ekrana `report written: C:\Users\Public\Desktop\vm-report-before-…txt` yazmalı. Bu dosyayı not al;
-  içinde `sha256=` satırı `480e9f49…1bc872` olmalı (ana makinedeki exe ile aynı) ve `admin=True` yazmalı.
+  içinde `sha256=` satırı `de2f32f9…6470e` olmalı (ana makinedeki exe ile aynı) ve `admin=True` yazmalı.
+  VM'de `C:\Program Files\WinRust\journal` veya `\rs-launcher` / `\rs-search-C` görevleri görünüyorsa VM temiz
+  checkpoint'ten açılmamıştır; Hyper-V → VM → Checkpoint → Apply ile temiz duruma dönüp tekrar dene.
   Sonra bölüm 4'teki Test 1'e geç (kurucuyu çift tıkla).
 
 
@@ -209,7 +220,11 @@ Bu betiğin **hiçbir sistem değişikliği yoktur, salt okunurdur**: yalnız do
 Installer.exe` SHA-256 ve imza durumu, `C:\Program Files\WinRust` ve `C:\ProgramData\WinRust` dosya listesi,
 ilgili süreçler, WinRust servisleri ve zamanlanmış görevleri, `HKLM\SOFTWARE\WinRust`,
 `HKCU\Software\WinRust`, `HKCU\Software\rs-shell`, `Winlogon\Shell` (HKCU+HKLM), `Run` (HKCU+HKLM),
-`Policies\...\System` değeri, `journal\*.txt` içerikleri, `install.log`, `recover-report.txt`, `lang.txt`.
+`Policies\...\System` değeri, `journal\*.txt` içerikleri, `C:\ProgramData\plugin-launcher\install.log`,
+`recover-report.txt`, `lang.txt`, plugin klasörleri (topbar, rs-search, rtaskmgr, photoview, rust-settings,
+rust-shortcuts, winrust-disk, wintools, winrust-files, debloat, purge, rust-explorer),
+`HKLM\SOFTWARE\plugin-launcher`, IFEO `taskmgr.exe`/`SearchHost.exe` Debugger değerleri,
+`HKCU\...\Search\SearchboxTaskbarMode`, `sc.exe qc WSearch`.
 
 Kullanımı (VM'de, 2.5'i açtıktan sonra):
 
@@ -234,7 +249,7 @@ Raporların `docs\vm-reports\` klasörüne koyulacak (bölüm 5).
   korudu" uyarısı çıkarsa "Diğer bilgi → Yine de çalıştır" (beklenen; imzasız). UAC "Evet".
   Kurucuda bileşenleri seç (ör. Topbar + Task Manager + Task Manager yanında Search), ilerle.
 - **Beklenen:** 3 sayfalık grafik kurulum tamamlanır; `C:\Program Files\WinRust\WinRust.exe` oluşur;
-  `C:\Program Files\WinRust\install.log` hata içermez; `HKLM\SOFTWARE\WinRust` yazılır.
+  `C:\ProgramData\plugin-launcher\install.log` hata içermez; `HKLM\SOFTWARE\WinRust` yazılır.
 - **Topla:** `.\vm-collect.ps1 -Label after-install -Installer ...`
 
 ### Test 2 — Bileşen kaldırma ve orijinal değerler (satır 10)
@@ -264,7 +279,8 @@ Raporların `docs\vm-reports\` klasörüne koyulacak (bölüm 5).
   bölümü kanıt olur).
 
 ### Test 5 — 15 dakika deneme modu (satır 12)
-- **Yap:** `plugin-launcher try 15 --yes` (veya kurucudaki deneme seçeneği) çalıştır; 15 dakika bekle.
+- **Yap:** `WinRust Ultimate Installer.exe try 15` (veya kurucudaki deneme seçeneği) çalıştır; 15 dakika bekle.
+  `try` komutu `--yes` kabul etmez (kötü argüman, exit 2).
 - **Beklenen:** 14:59'da hâlâ deneme modunda, 15:01'de sistem görev çubuğu (`explorer.exe`) geri gelmiş;
   kalıcı bileşen kalmamış. Ekran görüntüsü: 14:59 ve 15:01 (Win+Shift+S veya PrtSc).
 - **Topla:** 15 dakika sonra `.\vm-collect.ps1 -Label after-trial`.
@@ -343,7 +359,8 @@ numarasıyla):
   `lang.txt` değeri yine okunur (mevcut seçim silinmez). Ayrıntı: `docs/I18N_AUDIT.md`.
 - **Exe'yi yeniden derlemek (gerekirse):**
   `powershell -ExecutionPolicy Bypass -File scripts\build-ultimate.ps1` → `dist\WinRust Ultimate Installer.exe`.
-  Bu derlemenin SHA-256'sı `docs\FINAL_BUILD_REPORT.md`'de yazılıdır. VM'e kopyaladığın exe'nin
+  Bu derlemenin SHA-256'sı `de2f32f95ce6bdd7913ad6eca0106f68b0086b9369c99da6346473f7dba6470e` (50.049.536 bayt);
+  ayrıntı `docs\FINAL_BUILD_REPORT.md`'de. VM'e kopyaladığın exe'nin
   SHA-256'sı `vm-collect.ps1` raporunda çıkar; iki değer aynı olmalı (yanlış exe'yi test etmediğinden
   emin olursun).
 

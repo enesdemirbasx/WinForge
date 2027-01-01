@@ -237,6 +237,8 @@ pub(crate) fn cli(args: &[String]) -> i32 {
         ["autoupdate", "watch"] => autoupdate_watch(),
         ["autoupdate", "notify", "on"] => set_notify_only(true),
         ["autoupdate", "notify", "off"] => set_notify_only(false),
+        ["autoupdate", "channel", "stable"] => set_update_channel(false),
+        ["autoupdate", "channel", "developer"] => set_update_channel(true),
         #[cfg(debug_assertions)]
         ["--debug-check"] => {
             let online = internet_online();

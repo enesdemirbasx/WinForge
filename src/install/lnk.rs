@@ -48,12 +48,6 @@ pub(crate) fn recovery_shortcut(desktop: &str, exe: &Path) -> Result<(), String>
     shortcut(&lnk, exe, "recover --yes")
 }
 
-/// The installed exe a shortcut can call: `WinForge.exe`, else `WinForge Updater.exe`.
-pub(crate) fn installed_launcher() -> Option<std::path::PathBuf> {
-    let dir = Path::new(&winforge_common::launch::program_files_dir()).join("WinForge");
-    ["WinForge.exe", "WinForge Updater.exe"].iter().map(|n| dir.join(n)).find(|p| p.is_file())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

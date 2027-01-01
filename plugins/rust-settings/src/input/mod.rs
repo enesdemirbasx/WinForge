@@ -161,6 +161,10 @@ pub(super) unsafe fn display_or_mute(_hwnd: HWND, op: Op) {
             Some(on) => set_winforge_notify_only(!on),
             None => note(t!("WinForge не установлен в Program Files\\WinForge", "WinForge is not installed under Program Files\\WinForge", ar: "WinForge غير مثبت في Program Files\\WinForge", ja: "WinForge は Program Files\\WinForge にインストールされていません", pt: "WinForge não está instalado em Program Files\\WinForge", zh: "WinForge 未安装到 Program Files\\WinForge", es: "WinForge no está instalado en Program Files\\WinForge", de: "WinForge ist nicht unter Program Files\\WinForge installiert", fr: "WinForge n’est pas installé dans Program Files\\WinForge", tr: "WinForge, Program Files\\WinForge altında yüklü değil", tw: "WinForge 未安裝於 Program Files\\WinForge", ko: "WinForge가 Program Files\\WinForge에 설치되어 있지 않습니다", uk: "WinForge не встановлено в Program Files\\WinForge", pl: "WinForge nie jest zainstalowany w Program Files\\WinForge").into()),
         },
+        Op::WinForgeChannel => match winforge_channel_developer() {
+            Some(dev) => set_winforge_channel(!dev),
+            None => note(t!("WinForge не установлен в Program Files\\WinForge", "WinForge is not installed under Program Files\\WinForge", ar: "WinForge غير مثبت في Program Files\\WinForge", ja: "WinForge は Program Files\\WinForge にインストールされていません", pt: "WinForge não está instalado em Program Files\\WinForge", zh: "WinForge 未安装到 Program Files\\WinForge", es: "WinForge no está instalado en Program Files\\WinForge", de: "WinForge ist nicht unter Program Files\\WinForge installiert", fr: "WinForge n’est pas installé dans Program Files\\WinForge", tr: "WinForge, Program Files\\WinForge altında yüklü değil", tw: "WinForge 未安裝於 Program Files\\WinForge", ko: "WinForge가 Program Files\\WinForge에 설치되어 있지 않습니다", uk: "WinForge не встановлено в Program Files\\WinForge", pl: "WinForge nie jest zainstalowany w Program Files\\WinForge").into()),
+        },
         Op::BarFlag(id) => topbar_opts::toggle_flag(id),
         Op::Terminal => {
             use winforge_common::terminal;

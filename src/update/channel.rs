@@ -12,7 +12,9 @@ pub(crate) fn update_channel() -> &'static str {
 
 /// Stores the channel so the watcher and every later check follow it.
 pub(crate) fn set_update_channel(developer: bool) -> Result<String, String> {
-    run("reg", &["add", ARP, "/v", "AutoUpdateChannel", "/t", "REG_SZ", "/d", if developer { "developer" } else { "stable" }, "/f"])?;
+    if !winforge_common::reg::set_text(ARP, "AutoUpdateChannel", if developer { "developer" } else { "stable" }) {
+        return Err(t!("Не удалось сохранить канал обновлений в реестре", "Could not save the update channel to the registry", ar: "تعذر حفظ قناة التحديث في السجل", ja: "更新チャネルをレジストリに保存できませんでした", pt: "Não foi possível salvar o canal de atualização no registro", zh: "无法将更新通道保存到注册表", es: "No se pudo guardar el canal de actualización en el registro", de: "Update-Kanal konnte nicht in der Registrierung gespeichert werden", fr: "Impossible d’enregistrer le canal de mise à jour dans le registre", tr: "Güncelleme kanalı kayıt defterine kaydedilemedi", tw: "無法將更新通道儲存到登錄檔", uk: "Не вдалося зберегти канал оновлень у реєстрі", pl: "Nie udało się zapisać kanału aktualizacji w rejestrze").to_string());
+    }
     Ok(if developer {
         t!("канал разработчика включён", "developer update channel enabled", ar: "تم تفعيل قناة المطور", ja: "開発者チャネルを有効にしました", pt: "canal de desenvolvedor ativado", zh: "已启用开发者更新通道", es: "canal de desarrollador activado", de: "Entwickler-Kanal aktiviert", fr: "canal développeur activé", tr: "geliştirici kanalı etkin", tw: "已啟用開發人員更新通道", uk: "канал розробника увімкнено", pl: "kanał deweloperski włączony").to_string()
     } else {
@@ -71,7 +73,7 @@ pub(crate) fn parse_dev_tag(json: &str) -> Option<String> {
         let (tag, after) = json_string(after_key)?;
         let end = after.find("\"tag_name\"").unwrap_or(after.len());
         let object = &after[..end];
-        if field_true(object, "prerelease") && !field_true(object, "draft") && winforge_common::install::parse_ver(&tag).is_some() {
+        if field_true(object, "prerelease") && !field_true(object, "draft") && winforge_common::install::RelVer::parse(&tag).is_some_and(|v| v.is_pre()) {
             return Some(tag);
         }
         rest = &after[end..];

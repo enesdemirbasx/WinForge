@@ -41,6 +41,11 @@ pub(crate) fn forget() {
     *CHOSEN.lock().unwrap() = Some(None);
 }
 
+/// Read the file again on next use: another program may have changed or removed it.
+pub(crate) fn reread() {
+    *CHOSEN.lock().unwrap() = None;
+}
+
 /// Starts the chosen program for a Start click or a Win press. False when there is none, or when our Start is open and
 /// the press is to close it: the caller opens or closes ours.
 pub(crate) unsafe fn open_chosen() -> bool {

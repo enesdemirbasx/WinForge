@@ -12,6 +12,12 @@ mod service_state;
 use dword_snapshot::{Dword, backup_and_set, restore, restore_once};
 use service_control::{change_start, current_state, ensure_state, is_stopped};
 
+/// The installed exe a shortcut can call: `WinForge.exe`, else `WinForge Updater.exe`.
+fn installed_launcher() -> Option<std::path::PathBuf> {
+    let dir = std::path::Path::new(&winforge_common::launch::program_files_dir()).join("WinForge");
+    ["WinForge.exe", "WinForge Updater.exe"].iter().map(|n| dir.join(n)).find(|p| p.is_file())
+}
+
 pub(crate) fn rx_dir() -> PathBuf {
     program_files().join("rust-explorer")
 }

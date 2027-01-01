@@ -7,6 +7,7 @@
 //!   <sha256 hex> <file name>      one line per released exe
 use ed25519_dalek::{Signature, Verifier, VerifyingKey};
 use sha2::{Digest, Sha256};
+use winforge_common::install::RelVer;
 
 pub(crate) struct Manifest {
     pub version: String,
@@ -24,9 +25,10 @@ pub(crate) fn unhex(s: &str) -> Option<Vec<u8>> {
     (0..s.len()).step_by(2).map(|i| u8::from_str_radix(s.get(i..i + 2)?, 16).ok()).collect()
 }
 
-/// `v0.5.4` -> [0, 5, 4]; compared lexicographically.
-pub(crate) fn ver(s: &str) -> Option<Vec<u64>> {
-    s.strip_prefix('v')?.split('.').map(|p| p.parse().ok()).collect()
+/// `v0.5.4` -> 0.5.4, `v0.9.3-dev.2` -> a pre-release of 0.9.3; a leading `v` is required (a bare number is refused).
+pub(crate) fn ver(s: &str) -> Option<RelVer> {
+    s.strip_prefix('v')?;
+    RelVer::parse(s)
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -43,7 +45,7 @@ pub(crate) enum VersionAction {
 /// Rollbacks are checked against the highest known version so a fresh install or newer `WinForge.exe`
 /// never downgrades (#429). Up-to-date skips trust `recorded` when present so a partial update that
 /// replaced `WinForge.exe` before another file failed still retries the remaining files (#648).
-pub(crate) fn version_action(new_v: &[u64], recorded: Option<&[u64]>, running_own: Option<&[u64]>) -> VersionAction {
+pub(crate) fn version_action(new_v: &RelVer, recorded: Option<&RelVer>, running_own: Option<&RelVer>) -> VersionAction {
     if recorded.max(running_own).is_some_and(|floor| new_v < floor) {
         return VersionAction::Rollback;
     }

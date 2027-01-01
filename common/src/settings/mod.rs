@@ -137,10 +137,14 @@ pub fn native() -> bool {
     native_marker().is_some_and(|f| f.exists())
 }
 
+/// Writes the choice; an error is reported so the settings window can tell the user instead of silently doing nothing.
+pub fn try_set_native(on: bool) -> std::io::Result<()> {
+    let f = native_marker().ok_or_else(|| std::io::Error::other("APPDATA is not set"))?;
+    if on { std::fs::write(f, "1") } else { match std::fs::remove_file(f) { Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e), _ => Ok(()) } }
+}
+
 pub fn set_native(on: bool) {
-    if let Some(f) = native_marker() {
-        let _ = if on { std::fs::write(f, "1") } else { std::fs::remove_file(f) };
-    }
+    let _ = try_set_native(on);
 }
 
 /// The `ms-settings:` address of a rust-settings page: what "Open in Windows Settings" opens for it.

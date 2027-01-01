@@ -81,7 +81,7 @@ pub(crate) unsafe fn paint_update_panel(ui: &Ui, w: f32, hover: Option<usize>) {
             t!("ошибка", "failed", ar: "فشل", ja: "失敗", pt: "falhou", zh: "失败", es: "falló", de: "fehlgeschlagen", fr: "échec", tr: "başarısız", tw: "失敗", uk: "помилка", pl: "błąd")
         };
         let ch = if e.channel == "developer" { "dev" } else { "stable" };
-        let line = format!("{} · {} · {} · {}", update::format_time(e.ts), e.version, ch, state);
+        let line = format!("{} · {} · {} · {}", update::format_time_local(e.ts), e.version, ch, state);
         ui.text(&line, [x, y, d[2] - 24.0, y + 18.0], 11.5, 600, if e.ok { TEXT } else { rgb(255, 138, 128) }, left);
         ui.text(&e.note, [x, y + 18.0, d[2] - 24.0, y + 36.0], 11.0, 400, DIM, left);
     }

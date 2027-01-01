@@ -6,9 +6,11 @@ mod cleanup;
 mod night;
 mod proxy_vpn;
 mod sched;
+mod uninstall;
 
 pub use app_sizes::{kb_of as app_kb, measure as measure_app_sizes};
-pub use apps::{App, read_programs, take_programs, uninstall};
+pub use apps::{App, read_programs, take_programs};
+pub use uninstall::{uninstall, watch_uninstall};
 pub use cleanup::{bin_text, clean_temp, empty_bin, measure_bin, measure_temp, temp_text};
 pub use night::{NIGHT, NIGHT_STEPS, night_helper, night_kelvin, night_text, set_night};
 pub use proxy_vpn::{
@@ -25,7 +27,7 @@ pub(super) fn utf16(s: &[u16]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use super::apps::{Read, begin_read, expand, finish_read, icon_spec, packed_guid, removal_cmd, split_uninstall_cmd, uninstaller_exe};
+    use super::apps::{Read, begin_read, expand, finish_read, icon_spec, is_patch, packed_guid, pick_uninstall, removal_cmd, split_uninstall_cmd, uninstaller_exe};
     use super::night::{Base, calibrated, gains, neutral, ramp, ramp_toward};
 
     #[test]
@@ -127,13 +129,13 @@ mod tests {
     fn windows_installer_packages_are_removed_not_changed() {
         let key = "{688F0A74-4BAE-4779-9376-6687132B0239}";
         let cmd = |s: &str| removal_cmd(s.replace("KEY", key), key).replace(key, "KEY");
-        for s in ["MsiExec.exe /IKEY", "msiexec.exe /iKEY", " MSIEXEC.EXE  /I  KEY ", r#""MsiExec.exe" /I "KEY""#] {
-            assert_eq!(cmd(s), "MsiExec.exe /XKEY", "{s}");
+        for s in ["MsiExec.exe /IKEY", "msiexec.exe /iKEY", " MSIEXEC.EXE  /I  KEY ", r#""MsiExec.exe" /I "KEY""#, "MsiExec.exe /XKEY", "msiexec.exe /x KEY"] {
+            assert_eq!(cmd(s), "MsiExec.exe /XKEY /qn", "{s}");
         }
-        assert_eq!(removal_cmd(format!("MsiExec.exe /I{}", key.to_lowercase()), key), format!("MsiExec.exe /X{key}"));
-        // already a removal, more than the bare command, another product, a package file, another program: as registered
+        assert_eq!(removal_cmd(format!("MsiExec.exe /I{}", key.to_lowercase()), key), format!("MsiExec.exe /X{key} /qn"));
+        // more than the bare command, another product, a package file, another program: as registered
         for s in [
-            "MsiExec.exe /XKEY", "MsiExec.exe /IKEY REMOVE=ALL", "MsiExec.exe /IKEY /qb", "MsiExec.exe /IKEY TRANSFORMS=:inst1.mst",
+            "MsiExec.exe /IKEY REMOVE=ALL", "MsiExec.exe /IKEY /qb", "MsiExec.exe /IKEY TRANSFORMS=:inst1.mst",
             "MsiExec.exe /I{90120000-0030-0000-0000-0000000FF1CE}", r"MsiExec.exe /I C:\a\setup.msi", "MsiExec.exe /package KEY",
             r"C:\WINDOWS\SysWOW64\msiexec.exe /package KEY /uninstall {90120000-0030-0000-0000-0000000FF1CE} /qb+",
             r"C:\App\MyMsiExec.exe /IKEY", r"C:\App\remove.exe MsiExec.exe /IKEY",
@@ -141,6 +143,22 @@ mod tests {
             assert_eq!(cmd(s), s);
         }
         assert_eq!(removal_cmd("MsiExec.exe /IWinForge".into(), "WinForge"), "MsiExec.exe /IWinForge"); // not Windows Installer's own key
+    }
+
+    #[test]
+    fn removal_prefers_the_quiet_command() {
+        let key = "{688F0A74-4BAE-4779-9376-6687132B0239}";
+        assert_eq!(pick_uninstall(Some("C:\\a\\un.exe /x"), Some("C:\\a\\un.exe /x /S"), "App").as_deref(), Some("C:\\a\\un.exe /x /S"));
+        assert_eq!(pick_uninstall(Some("C:\\a\\un.exe /x"), Some("   "), "App").as_deref(), Some("C:\\a\\un.exe /x"));
+        assert_eq!(pick_uninstall(None, Some(" \"C:\\a\\un.exe\" -quiet "), "App").as_deref(), Some("\"C:\\a\\un.exe\" -quiet"));
+        let bare_x = format!("MsiExec.exe /X{key}");
+        assert_eq!(pick_uninstall(None, Some(&bare_x), key), Some(format!("MsiExec.exe /X{key} /qn")));
+        assert_eq!(pick_uninstall(Some("  "), None, "App"), None);
+        assert_eq!(pick_uninstall(None, None, "App"), None);
+        for patch in ["Security Update", "Hotfix", "UPDATE", "update rollup"] {
+            assert!(is_patch(Some(patch)), "{patch}");
+        }
+        assert!(!is_patch(Some("Application")) && !is_patch(None));
     }
 
     #[test]

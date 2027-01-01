@@ -27,8 +27,9 @@ pub use bar::{
     alttab_per_monitor, autohide, autohide_mode, bar_opacity, bar_size, floating, icon_size,
     reset_side, set_align_left, set_alttab_per_monitor, set_autohide_mode, set_bar_opacity, set_bar_size,
     set_floating, set_icon_size, set_side, set_start_left, set_tray_all, side, start_left,
-    tiling_top, tray_all, try_set_align_left, try_set_autohide_mode, try_set_bar_opacity, try_set_bar_size,
-    try_set_icon_size, try_set_side, try_set_start_left,
+    tiling_top, tray_all, try_reset_side, try_set_align_left, try_set_alttab_per_monitor, try_set_autohide_mode,
+    try_set_bar_opacity, try_set_bar_size, try_set_floating, try_set_icon_size, try_set_side,
+    try_set_start_left, try_set_tray_all,
 };
 pub use corners::{CORNERS, Corners, corners, try_set_corners};
 pub use fonts::{

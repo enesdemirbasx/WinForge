@@ -1,5 +1,5 @@
 //! Release version parsing, friendly update error formatting, and unelevated GitHub check.
-use super::write_update_state;
+use super::{RelVer, write_update_state};
 use crate::{t, tf};
 
 /// Official signed releases base URL.
@@ -34,7 +34,7 @@ pub fn parse_apply_uri(uri: &str) -> Option<String> {
             scheme.eq_ignore_ascii_case("winforge-update").then_some(tail)
         })?;
     let ver = rest.trim_end_matches('/');
-    parse_ver(ver)?;
+    RelVer::parse(ver)?;
     Some(if ver.starts_with('v') || ver.starts_with('V') {
         format!("v{}", &ver[1..])
     } else {
@@ -56,11 +56,11 @@ pub fn parse_manifest_version(text: &str) -> Option<String> {
         }
         if let Some(v) = l.strip_prefix("version=").or_else(|| l.strip_prefix("version ")) {
             let v = v.trim();
-            if parse_ver(v).is_some() {
+            if RelVer::parse(v).is_some() {
                 return Some(norm(v));
             }
         }
-        if parse_ver(l).is_some() {
+        if RelVer::parse(l).is_some() {
             return Some(norm(l));
         }
     }
@@ -78,7 +78,7 @@ const UP_TO_DATE: [&str; 11] = ["всё актуально", "up to date", "最�
 /// A saved update note or log line that says "nothing to update", in whatever language it was written.
 pub fn is_up_to_date(note: &str) -> bool {
     note == "Up to date" || !note.is_empty() && note.split("; ").all(|n| {
-        n.split_once([':', '：']).is_some_and(|(v, rest)| parse_ver(v.trim()).is_some() && UP_TO_DATE.contains(&rest.trim()))
+        n.split_once([':', '：']).is_some_and(|(v, rest)| RelVer::parse(v.trim()).is_some() && UP_TO_DATE.contains(&rest.trim()))
     })
 }
 
@@ -254,7 +254,7 @@ pub fn check_latest_unelevated(installed_ver: &str) -> Result<Option<String>, St
     let Some(latest) = parse_manifest_version(body) else {
         return Err(friendly_update_error(if !body.trim().is_empty() { body } else { "invalid manifest response" }));
     };
-    let Some(cur) = parse_ver(installed_ver.trim()) else {
+    let Some(cur) = RelVer::parse(installed_ver.trim()) else {
         return Err(t!(
             "Версия установленного WinForge не найдена.",
             "Installed WinForge version not found.", ar: "لم يتم العثور على إصدار WinForge المثبت.",
@@ -269,7 +269,7 @@ pub fn check_latest_unelevated(installed_ver: &str) -> Result<Option<String>, St
             ko: "설치된 WinForge 버전을 찾을 수 없습니다.", uk: "Версію встановленого WinForge не знайдено.", pl: "Nie znaleziono zainstalowanej wersji WinForge."
         ).into());
     };
-    let new_v = parse_ver(&latest).ok_or_else(|| format!("Invalid version: {latest}"))?;
+    let new_v = RelVer::parse(&latest).ok_or_else(|| format!("Invalid version: {latest}"))?;
     let newer = (new_v > cur).then_some(latest.clone());
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
     let note = match &newer {

@@ -47,13 +47,25 @@ pub(crate) fn autoupdate_watch() -> Result<String, String> {
     if !autoupdate_enabled() {
         return Ok(t!("автообновление отключено", "autoupdate: disabled", ar: "التحديث التلقائي: معطّل", ja: "自動更新: 無効", pt: "autoupdate: desativado", zh: "自动更新：已禁用", es: "autoupdate: desactivado", de: "autoupdate: deaktiviert", fr: "autoupdate : désactivé", tr: "autoupdate: devre dışı", tw: "自動更新：已停用", ko: "자동 업데이트: 사용 안 함", uk: "автооновлення: вимкнено", pl: "autoupdate: wyłączone").into());
     }
+    // An uninstaller, an antivirus or a failed upgrade can remove the task while AutoUpdate stays on; put it back.
+    if !crate::task::exists(TASK) {
+        if let Err(e) = register_watch_task() {
+            log(&format!("autoupdate watch: restore task: {e}"));
+        }
+    }
     if !internet_online() {
         return Ok("autoupdate watch: offline".into()); // the task only knows that some network is up
     }
     // Notify-only and metered links never download on their own: they only tell about a newer release (M4).
     if i18n::install::notify_only_enabled() || metered_connection() {
-        if let Some(v) = probe_latest().inspect_err(|e| log(&format!("autoupdate watch: {e}")))? {
-            remind(&v, Some(schedule::AGAIN));
+        match probe_latest() {
+            Ok(Some(v)) => remind(&v, Some(schedule::AGAIN)),
+            Ok(None) => {}
+            Err(e) => {
+                log(&format!("autoupdate watch: {e}"));
+                // no autoupdate_run on this path, so the failure would never reach the update history
+                history::record(&history_file(), UpdateLog { ts: now_secs(), channel: update_channel().to_string(), version: tracked_version(), ok: false, note: i18n::install::friendly_update_error(&e) });
+            }
         }
         return Ok(String::new());
     }

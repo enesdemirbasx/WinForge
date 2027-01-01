@@ -15,6 +15,12 @@ pub enum AutoHide {
     Smart,
 }
 
+/// A successful write is announced to every program: they drop the 1 s cache and relayout at once.
+fn announced(r: io::Result<()>) -> io::Result<()> {
+    if r.is_ok() { super::broadcast(); }
+    r
+}
+
 static HIDE: CachedU8 = CachedU8::new("autohide.txt", 0);
 
 /// Re-read once a second.
@@ -32,7 +38,7 @@ pub fn autohide() -> bool {
 }
 
 pub fn try_set_autohide_mode(m: AutoHide) -> io::Result<()> {
-    HIDE.set(m as u8, &(m as u8).to_string())
+    announced(HIDE.set(m as u8, &(m as u8).to_string()))
 }
 
 pub fn set_autohide_mode(m: AutoHide) {
@@ -46,8 +52,12 @@ pub fn floating() -> bool {
     FLOATING.get(|| false)
 }
 
+pub fn try_set_floating(on: bool) -> io::Result<()> {
+    announced(FLOATING.set(on))
+}
+
 pub fn set_floating(on: bool) {
-    let _ = FLOATING.set(on);
+    let _ = try_set_floating(on);
 }
 
 static ALIGN_LEFT: Flag = Flag::new("align-left.txt");
@@ -62,7 +72,7 @@ pub fn align_left() -> bool {
 }
 
 pub fn try_set_align_left(on: bool) -> io::Result<()> {
-    ALIGN_LEFT.set(on)
+    announced(ALIGN_LEFT.set(on))
 }
 
 pub fn set_align_left(on: bool) {
@@ -77,8 +87,12 @@ pub fn tray_all() -> bool {
     TRAY_ALL.get(|| !crate::win11() && crate::reg::get_dword(r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer", "EnableAutoTray") == Some(0))
 }
 
+pub fn try_set_tray_all(on: bool) -> io::Result<()> {
+    announced(TRAY_ALL.set(on))
+}
+
 pub fn set_tray_all(on: bool) {
-    let _ = TRAY_ALL.set(on);
+    let _ = try_set_tray_all(on);
 }
 
 static START_LEFT: Flag = Flag::new("start-left.txt");
@@ -92,7 +106,7 @@ pub fn start_left() -> bool {
 }
 
 pub fn try_set_start_left(on: bool) -> io::Result<()> {
-    START_LEFT.set(on)
+    announced(START_LEFT.set(on))
 }
 
 pub fn set_start_left(on: bool) {
@@ -154,7 +168,7 @@ pub fn side() -> Side {
 }
 
 pub fn try_set_side(s: Side) -> io::Result<()> {
-    SIDE.set(side_code(s), s.name())
+    announced(SIDE.set(side_code(s), s.name()))
 }
 
 pub fn set_side(s: Side) {
@@ -162,8 +176,12 @@ pub fn set_side(s: Side) {
 }
 
 /// Back to no chosen edge. The file is emptied, not deleted: users may only write it.
+pub fn try_reset_side() -> io::Result<()> {
+    announced(SIDE.set(0, ""))
+}
+
 pub fn reset_side() {
-    let _ = SIDE.set(0, "");
+    let _ = try_reset_side();
 }
 
 /// The tiling style's strip sits at the top until an edge is chosen; a chosen bottom counts too (#1745).
@@ -187,6 +205,7 @@ pub fn try_set_bar_opacity(v: u8) -> io::Result<()> {
     let v = v.min(100);
     OPACITY.set(v, &v.to_string())?;
     windows_looks::clear(); // a manual change ends "Follow Windows"
+    super::broadcast();
     Ok(())
 }
 
@@ -208,7 +227,7 @@ pub const BAR_SIZES: [u8; 4] = [3, 0, 1, 2];
 
 pub fn try_set_bar_size(v: u8) -> io::Result<()> {
     let v = v.min(3);
-    SIZE.set(v, &v.to_string())
+    announced(SIZE.set(v, &v.to_string()))
 }
 
 pub fn set_bar_size(v: u8) {
@@ -228,7 +247,7 @@ pub fn icon_size() -> u8 {
 
 pub fn try_set_icon_size(v: u8) -> io::Result<()> {
     let v = valid_icon_size(v).unwrap_or(60);
-    ICON_SIZE.set(v, &v.to_string())
+    announced(ICON_SIZE.set(v, &v.to_string()))
 }
 
 pub fn set_icon_size(v: u8) {
@@ -242,8 +261,12 @@ pub fn alttab_per_monitor() -> bool {
     ALTTAB_MON.get(|| false)
 }
 
+pub fn try_set_alttab_per_monitor(on: bool) -> io::Result<()> {
+    announced(ALTTAB_MON.set(on))
+}
+
 pub fn set_alttab_per_monitor(on: bool) {
-    let _ = ALTTAB_MON.set(on);
+    let _ = try_set_alttab_per_monitor(on);
 }
 
 

@@ -99,8 +99,8 @@ fn localize_saved_note(note: &str) -> String {
 
 pub(crate) fn run(#[cfg_attr(not(debug_assertions), allow(unused_variables))] demo: bool, apply_now: Option<String>) {
     let (checked, raw_latest, raw_note) = i18n::install::read_update_state();
-    let cur_ver = i18n::install::parse_ver(&update::tracked_version());
-    let latest = raw_latest.filter(|l| match (i18n::install::parse_ver(l), &cur_ver) {
+    let cur_ver = i18n::install::RelVer::parse(&update::tracked_version());
+    let latest = raw_latest.filter(|l| match (i18n::install::RelVer::parse(l), &cur_ver) {
         (Some(lv), Some(cv)) => lv > *cv,
         (Some(_), None) => true,
         (None, _) => false,
@@ -173,8 +173,8 @@ pub(crate) fn run(#[cfg_attr(not(debug_assertions), allow(unused_variables))] de
         #[cfg(not(debug_assertions))]
         let skip_auto_check = false;
         if let Some(ver) = apply_now {
-            let already = i18n::install::parse_ver(&update::tracked_version())
-                .zip(i18n::install::parse_ver(&ver))
+            let already = i18n::install::RelVer::parse(&update::tracked_version())
+                .zip(i18n::install::RelVer::parse(&ver))
                 .is_some_and(|(cur, tgt)| cur >= tgt);
             if !already {
                 spawn_apply(hwnd, st, ver);

@@ -47,9 +47,17 @@ pub(crate) fn load(path: &Path) -> Vec<UpdateLog> {
     fs::read_to_string(path).map(|t| parse(&t)).unwrap_or_default()
 }
 
-/// Appends one entry, keeping the newest `LIMIT` lines. Best effort: a failed write never fails an update.
+/// Appends one entry, keeping the newest `LIMIT` lines. The same result as the last line is not repeated (an hourly
+/// "Up to date" run would otherwise fill the whole history and push real updates out). Best effort: a failed write
+/// never fails an update.
 pub(crate) fn record(path: &Path, entry: UpdateLog) {
     let mut lines: Vec<String> = fs::read_to_string(path).map(|t| t.lines().map(str::to_string).collect()).unwrap_or_default();
+    let same = lines.iter().rev().filter_map(|l| parse_line(l)).next().is_some_and(|last| {
+        last.ok == entry.ok && last.channel == clean(&entry.channel) && last.version == clean(&entry.version) && last.note == clean(&entry.note)
+    });
+    if same {
+        return;
+    }
     lines.push(encode_line(&entry));
     let over = lines.len().saturating_sub(LIMIT);
     lines.drain(..over);
@@ -76,6 +84,31 @@ pub(crate) fn format_time(ts: u64) -> String {
     let secs = ts % 86_400;
     let (y, m, d) = civil_from_days(days);
     format!("{y:04}-{m:02}-{d:02} {:02}:{:02}", secs / 3600, secs % 3600 / 60)
+}
+
+/// `YYYY-MM-DD HH:MM` in the computer's own time zone (what the taskbar clock shows);
+/// falls back to the UTC text when the conversion fails.
+pub(crate) fn format_time_local(ts: u64) -> String {
+    use windows::Win32::Foundation::SYSTEMTIME;
+    use windows::Win32::System::Time::SystemTimeToTzSpecificLocalTime;
+    let days = (ts / 86_400) as i64;
+    let secs = ts % 86_400;
+    let (y, m, d) = civil_from_days(days);
+    let utc = SYSTEMTIME {
+        wYear: y as u16,
+        wMonth: m as u16,
+        wDayOfWeek: 0,
+        wDay: d as u16,
+        wHour: (secs / 3600) as u16,
+        wMinute: (secs % 3600 / 60) as u16,
+        wSecond: (secs % 60) as u16,
+        wMilliseconds: 0,
+    };
+    let mut local = SYSTEMTIME::default();
+    if unsafe { SystemTimeToTzSpecificLocalTime(None, &utc, &mut local) }.is_ok() && local.wYear > 0 {
+        return format!("{:04}-{:02}-{:02} {:02}:{:02}", local.wYear, local.wMonth, local.wDay, local.wHour, local.wMinute);
+    }
+    format_time(ts)
 }
 
 #[cfg(test)]
@@ -116,6 +149,24 @@ mod tests {
         assert_eq!(all.len(), LIMIT);
         assert_eq!(all.first().unwrap().ts, 10);
         assert_eq!(all.last().unwrap().ts, 59);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn repeated_results_are_not_written_again() {
+        let dir = env::temp_dir().join(format!("winforge-hist-rep-{}", std::process::id()));
+        let f = dir.join("h.txt");
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let e = |ts, ok, note: &str| UpdateLog { ts, channel: "stable".into(), version: "v0.9.0".into(), ok, note: note.into() };
+        record(&f, e(1, true, "Up to date"));
+        record(&f, e(2, true, "Up to date"));
+        assert_eq!(load(&f).len(), 1);
+        record(&f, e(3, false, "HTTP 404"));
+        record(&f, e(4, false, "HTTP 404"));
+        record(&f, e(5, true, "Up to date"));
+        let all = load(&f);
+        assert_eq!(all.iter().map(|x| x.ts).collect::<Vec<_>>(), vec![1, 3, 5]);
         let _ = fs::remove_dir_all(&dir);
     }
 }

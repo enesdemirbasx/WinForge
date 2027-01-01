@@ -182,8 +182,8 @@ fn main() {
         UpdateWindow(hwnd);
         if let Some(ver) = apply_ver {
             let already = winforge_common::install::installed_version()
-                .and_then(|cur| winforge_common::install::parse_ver(&cur))
-                .zip(winforge_common::install::parse_ver(&ver))
+                .and_then(|cur| winforge_common::install::RelVer::parse(&cur))
+                .zip(winforge_common::install::RelVer::parse(&ver))
                 .is_some_and(|(cur, tgt)| cur >= tgt);
             if !already {
                 run_winforge_apply(ver);

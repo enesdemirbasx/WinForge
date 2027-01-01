@@ -1,5 +1,4 @@
 //! Metered connection detection (M4): reads Windows' connection cost so a background update never spends a data allowance.
-use super::*;
 
 /// Cost flags that mean a link may be metered: fixed data plan, variable, over or near the limit, congested, roaming.
 const METERED: u32 = 2 | 4 | 0x10000 | 0x20000 | 0x40000 | 0x80000;
@@ -16,11 +15,12 @@ pub(crate) fn metered_connection() -> bool {
     use windows::core::Interface;
     unsafe {
         let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+        // Cost unknown (COM unavailable): treat the link as metered so a background check never spends data by mistake.
         let Ok(nlm) = CoCreateInstance::<_, INetworkListManager>(&NetworkListManager, None, CLSCTX_ALL) else {
-            return false;
+            return true;
         };
         let Ok(conns) = nlm.GetNetworkConnections() else {
-            return false;
+            return true;
         };
         let mut buf = [None; 1];
         while conns.Next(&mut buf, None).is_ok() {

@@ -25,10 +25,16 @@ mod channel;
 mod history;
 mod locks;
 mod net;
+mod proxy;
 mod settings;
 mod release_targets;
 mod stage2;
 mod watch;
+
+/// A registry write failed (no administrator rights, or the key is read-only).
+pub(super) fn reg_failed() -> String {
+    t!("Не удалось сохранить настройку обновлений в реестре", "Could not save the update setting to the registry", ar: "تعذر حفظ إعداد التحديث في السجل", ja: "更新設定をレジストリに保存できませんでした", pt: "Não foi possível salvar a configuração de atualização no registro", zh: "无法将更新设置保存到注册表", es: "No se pudo guardar la configuración de actualización en el registro", de: "Update-Einstellung konnte nicht in der Registrierung gespeichert werden", fr: "Impossible d’enregistrer le paramètre de mise à jour dans le registre", tr: "Güncelleme ayarı kayıt defterine kaydedilemedi", tw: "無法將更新設定儲存到登錄檔", ko: "업데이트 설정을 레지스트리에 저장할 수 없습니다", uk: "Не вдалося зберегти налаштування оновлень у реєстрі", pl: "Nie udało się zapisać ustawienia aktualizacji w rejestrze").to_string()
+}
 
 use apply::*;
 use channel::*;
@@ -40,7 +46,7 @@ use watch::*;
 
 pub(crate) use apply::{autoupdate, autoupdate_apply, autoupdate_selected};
 pub(crate) use channel::{set_update_channel, update_channel};
-pub(crate) use history::{UpdateLog, format_time, history_file, load as load_history};
+pub(crate) use history::{UpdateLog, format_time_local, history_file, load as load_history};
 pub(crate) use net::metered_connection;
 pub(crate) use settings::{
     manual_check, probe_latest, set_autoupdate, set_notify_only, sync_updater_presence,

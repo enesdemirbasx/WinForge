@@ -25,8 +25,8 @@ pub(super) fn sweep() {
 
 pub(super) fn sync_arp_version(version: &str) {
     let v = version.trim().trim_start_matches('v');
-    if !v.is_empty() {
-        let _ = run("reg", &["add", ARP, "/v", "DisplayVersion", "/t", "REG_SZ", "/d", v, "/f"]);
+    if !v.is_empty() && !winforge_common::reg::set_text(ARP, "DisplayVersion", v) {
+        log(&format!("autoupdate: could not update DisplayVersion to {v}"));
     }
 }
 
@@ -81,7 +81,9 @@ pub(crate) fn autoupdate_apply() -> Result<String, String> {
     let _ = fs::remove_dir_all(&work);
     sync_updater_presence(&self_exe());
     if autoupdate_enabled() && PLUGINS.iter().any(|p| (p.installed)()) {
-        let _ = register_watch_task();
+        if let Err(e) = register_watch_task() {
+            log(&format!("autoupdate: watch task: {e}"));
+        }
     }
     r
 }

@@ -8,6 +8,9 @@ use std::{
 mod close;
 mod stale;
 mod updates;
+mod ver;
+
+pub use ver::RelVer;
 
 pub use stale::{
     CompState, component_exe_paths, component_statuses, is_running_stale, matches_exe_or_old,
@@ -60,7 +63,7 @@ fn installed_version_in(home_dir: &Path, arp_display_version: Option<&str>) -> O
     // If WinForge.exe updated but an interrupted run left plugins on an older version, report the older plugin version
     // so the updater still offers to finish applying the release.
     if let (Some(v), Some(p)) = (&ver_txt, &plug_txt) {
-        if let (Some(vv), Some(pv)) = (parse_ver(v), parse_ver(p)) {
+        if let (Some(vv), Some(pv)) = (RelVer::parse(v), RelVer::parse(p)) {
             if pv < vv {
                 return Some(p.clone());
             }
@@ -119,7 +122,7 @@ pub fn parse_update_state(text: &str) -> (Option<u64>, Option<String>, String) {
             checked = v.trim().parse::<u64>().ok();
         } else if let Some(v) = line.strip_prefix("latest=") {
             let v = v.trim();
-            latest = parse_ver(v).map(|_| v.to_string());
+            latest = RelVer::parse(v).map(|_| v.to_string());
         } else if let Some(v) = line.strip_prefix("note=") {
             note = v.trim().to_string();
         }
@@ -142,7 +145,7 @@ pub fn write_update_state(checked_secs: u64, latest: Option<&str>, note: &str) -
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
     }
-    let clean_latest = latest.filter(|v| parse_ver(v).is_some()).unwrap_or("");
+    let clean_latest = latest.filter(|v| RelVer::parse(v).is_some()).unwrap_or("");
     let clean_note = note.replace(['\r', '\n'], " ");
     let body = format!("checked={checked_secs}\nlatest={clean_latest}\nnote={clean_note}\n");
     fs::write(path, body)
@@ -356,6 +359,11 @@ mod tests {
             parse_update_state("checked=42\nlatest=  0.9.0 \r\nnote=Up to date\r\n"),
             (Some(42), Some("0.9.0".into()), "Up to date".into())
         );
+        // The developer channel offers prereleases, so a prerelease tag is a valid `latest`.
+        assert_eq!(
+            parse_update_state("checked=7\nlatest=v0.9.1-dev.2\nnote=x\n"),
+            (Some(7), Some("v0.9.1-dev.2".into()), "x".into())
+        );
 
         for bad in [
             "",
@@ -366,7 +374,7 @@ mod tests {
             "v0.9.0\t--lang=en",
             "+0.9.0",
             "arbitrary text",
-            "v0.9.0-beta",
+            "v0.9.0-",
         ] {
             let body = format!("checked=123\nlatest={bad}\nnote=Update available: {bad}\n");
             let (checked, latest, note) = parse_update_state(&body);

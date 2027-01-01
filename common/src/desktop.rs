@@ -237,18 +237,14 @@ pub fn primary_only() -> bool {
     primary_marker().is_some_and(|f| marked(&f))
 }
 
-pub fn set_primary_only(on: bool) {
-    if let Some(f) = primary_marker() {
-        mark(&f, on);
-    }
+/// Writes the choice; an error is reported so the settings window can tell the user instead of silently doing nothing.
+pub fn try_set_primary_only(on: bool) -> std::io::Result<()> {
+    mark(&primary_marker().ok_or_else(|| std::io::Error::other("APPDATA is not set"))?, on)
 }
-
-fn marked(f: &Path) -> bool {
-    f.exists()
-}
-
-fn mark(f: &Path, on: bool) {
-    let _ = if on { std::fs::write(f, "1") } else { std::fs::remove_file(f) };
+pub fn set_primary_only(on: bool) { let _ = try_set_primary_only(on); }
+fn marked(f: &Path) -> bool { f.exists() }
+fn mark(f: &Path, on: bool) -> std::io::Result<()> {
+    if on { std::fs::write(f, "1") } else { match std::fs::remove_file(f) { Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e), _ => Ok(()) } }
 }
 
 /// What the Show desktop shortcut runs: every monitor, or the primary one only.
@@ -325,13 +321,13 @@ mod tests {
         std::fs::create_dir(&dir).unwrap(); // fails if it already exists: never reuse or clear someone else's directory
         let f = dir.join("winforge-desktop-primary.txt");
         assert!(!super::marked(&f)); // every monitor by default
-        super::mark(&f, true);
+        super::mark(&f, true).unwrap();
         assert!(super::marked(&f));
-        super::mark(&f, true); // again: still on
+        super::mark(&f, true).unwrap(); // again: still on
         assert!(super::marked(&f));
-        super::mark(&f, false);
+        super::mark(&f, false).unwrap();
         assert!(!super::marked(&f));
-        super::mark(&f, false); // nothing to remove: still off
+        super::mark(&f, false).unwrap(); // nothing to remove: still off
         assert!(!super::marked(&f));
         std::fs::remove_dir(&dir).unwrap(); // mark(false) removed the marker, so only the empty directory is left
     }

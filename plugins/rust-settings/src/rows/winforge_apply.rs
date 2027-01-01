@@ -4,7 +4,7 @@ use super::*;
 use super::winforge_updates::{WR_CHECK, WrCheck, current_wr_state};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum ElevatedErr {
+pub(super) enum ElevatedErr {
     Missing,
     Canceled,
     Blocked,
@@ -12,7 +12,7 @@ enum ElevatedErr {
 }
 
 /// Runs `exe` with `args_str` silently elevated (`runas` + `SW_HIDE`), distinguishing user cancel vs antivirus/missing exe.
-fn run_elevated_hidden(exe: &std::path::Path, args_str: &str) -> Result<u32, ElevatedErr> {
+pub(super) fn run_elevated_hidden(exe: &std::path::Path, args_str: &str) -> Result<u32, ElevatedErr> {
     use windows_sys::Win32::{
         Foundation::GetLastError,
         System::Threading::{GetExitCodeProcess, INFINITE, WaitForSingleObject},
@@ -50,7 +50,7 @@ fn run_elevated_hidden(exe: &std::path::Path, args_str: &str) -> Result<u32, Ele
 }
 
 fn approved_apply_args(version: &str) -> Option<String> {
-    winforge_common::install::parse_ver(version).map(|_| format!("autoupdate approved {version}"))
+    winforge_common::install::RelVer::parse(version).map(|_| format!("autoupdate approved {version}"))
 }
 
 /// Applies a detected update silently in-place inside Settings (never opens `WinForge Updater.exe` GUI).
@@ -118,8 +118,8 @@ pub(crate) fn run_winforge_apply(version: String) {
         done.store(true, std::sync::atomic::Ordering::Relaxed);
 
         let now_ver = winforge_common::install::installed_version().unwrap_or_default();
-        let reached_target = winforge_common::install::parse_ver(&now_ver)
-            .zip(winforge_common::install::parse_ver(&version))
+        let reached_target = winforge_common::install::RelVer::parse(&now_ver)
+            .zip(winforge_common::install::RelVer::parse(&version))
             .is_some_and(|(cur, tgt)| cur >= tgt);
         let (disk_ts, _, disk_note) = winforge_common::install::read_update_state();
         let fresh_disk_err = disk_ts.is_some_and(|ts| ts >= started_at)
@@ -273,7 +273,7 @@ pub(crate) fn run_winforge(args: &'static str) {
     if !exe.is_file() {
         return;
     }
-    let toggle = matches!(args, "autoupdate on" | "autoupdate off" | "autoupdate notify on" | "autoupdate notify off");
+    let toggle = matches!(args, "autoupdate on" | "autoupdate off" | "autoupdate notify on" | "autoupdate notify off" | "autoupdate channel developer" | "autoupdate channel stable");
     std::thread::spawn(move || {
         let code = run_elevated_hidden(&exe, args);
         let notice = match code {

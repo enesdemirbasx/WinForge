@@ -27,8 +27,8 @@ fn localize_saved_note(note: &str) -> String {
 }
 
 fn filter_latest_version(raw_latest: Option<String>, installed_ver: Option<&str>) -> Option<String> {
-    let cur = installed_ver.and_then(winforge_common::install::parse_ver);
-    raw_latest.filter(|l| match (winforge_common::install::parse_ver(l), &cur) {
+    let cur = installed_ver.and_then(winforge_common::install::RelVer::parse);
+    raw_latest.filter(|l| match (winforge_common::install::RelVer::parse(l), &cur) {
         (Some(lv), Some(cv)) => lv > *cv,
         (Some(_), None) => true,
         (None, _) => false,
@@ -61,7 +61,7 @@ pub(crate) fn maybe_auto_check_winforge() {
 }
 
 pub(crate) fn check_winforge_unelevated() {
-    let known = current_wr_state().latest.filter(|v| winforge_common::install::parse_ver(v).is_some());
+    let known = current_wr_state().latest.filter(|v| winforge_common::install::RelVer::parse(v).is_some());
     {
         let mut g = WR_CHECK.lock().unwrap();
         if g.as_ref().is_some_and(|c| c.busy) {
@@ -81,7 +81,7 @@ pub(crate) fn check_winforge_unelevated() {
     std::thread::spawn(move || {
         let res = winforge_common::install::check_latest_unelevated(&installed);
         let next = match res {
-            Ok(Some(v)) if winforge_common::install::parse_ver(&v).is_some() => WrCheck {
+            Ok(Some(v)) if winforge_common::install::RelVer::parse(&v).is_some() => WrCheck {
                 busy: false,
                 is_error: false,
                 prog_label: None,
@@ -151,13 +151,18 @@ pub(crate) fn winforge_update_rows() -> Vec<Row> {
         winforge_notify_only_on,
         Op::WinForgeNotifyOnly,
     ));
+    rows.push(Row::Switch(
+        t!("Канал разработчика (предварительные версии)", "Developer channel (pre-release builds)", ar: "قناة المطور (الإصدارات التجريبية)", ja: "開発者チャネル (プレリリース版)", pt: "Canal de desenvolvedor (versões preliminares)", zh: "开发人员频道（预发行版本）", es: "Canal de desarrollador (versiones preliminares)", de: "Entwickler-Kanal (Vorabversionen)", fr: "Canal développeur (versions préliminaires)", tr: "Geliştirici kanalı (ön sürümler)", tw: "開發人員通道（發行前版本）", ko: "개발자 채널 (사전 릴리스 버전)", uk: "Канал розробника (попередні версії)", pl: "Kanał deweloperski (wersje wstępne)").into(),
+        winforge_channel_developer,
+        Op::WinForgeChannel,
+    ));
     if !st.busy {
         rows.push(Row::Item(
             t!("Проверить обновления WinForge", "Check for WinForge updates", ar: "التحقق من تحديثات WinForge", ja: "WinForge の更新を確認", pt: "Procurar atualizações do WinForge", zh: "检查 WinForge 更新", es: "Buscar actualizaciones de WinForge", de: "Nach WinForge-Updates suchen", fr: "Rechercher des mises à jour de WinForge", tr: "WinForge güncellemelerini denetle", tw: "檢查 WinForge 更新", ko: "WinForge 업데이트 확인", uk: "Перевірити оновлення WinForge", pl: "Sprawdź aktualizacje WinForge").into(),
             String::new(),
             Cmd::WinForgeUpdate,
         ));
-        if let Some(v) = st.latest.as_deref().filter(|v| winforge_common::install::parse_ver(v).is_some()) {
+        if let Some(v) = st.latest.as_deref().filter(|v| winforge_common::install::RelVer::parse(v).is_some()) {
             rows.push(Row::Item(
                 tf!("Обновить сейчас ({v})", "Update now ({v})", ar: "التحديث الآن ({v})", ja: "今すぐ更新 ({v})", pt: "Atualizar agora ({v})", zh: "立即更新 ({v})", es: "Actualizar ahora ({v})", de: "Jetzt aktualisieren ({v})", fr: "Mettre à jour maintenant ({v})", tr: "Şimdi güncelle ({v})", tw: "立即更新 ({v})", ko: "지금 업데이트 ({v})", uk: "Оновити зараз ({v})", pl: "Aktualizuj teraz ({v})"),
                 String::new(),
@@ -171,7 +176,13 @@ pub(crate) fn winforge_update_rows() -> Vec<Row> {
                 Cmd::WinForgeRestartAll,
             ));
         }
+        rows.push(Row::Item(
+            t!("Удалить WinForge", "Uninstall WinForge", ar: "إلغاء تثبيت WinForge", ja: "WinForge をアンインストール", pt: "Desinstalar WinForge", zh: "卸载 WinForge", es: "Desinstalar WinForge", de: "WinForge deinstallieren", fr: "Désinstaller WinForge", tr: "WinForge'u kaldır", tw: "解除安裝 WinForge", ko: "WinForge 제거", uk: "Видалити WinForge", pl: "Odinstaluj WinForge").into(),
+            String::new(),
+            Cmd::RemoveWinForge,
+        ));
     }
+    rows.extend(super::winforge_history::history_rows());
 
     rows.push(head(if stale_count > 0 {
         t!("Установленные компоненты — нажмите, чтобы перезапустить", "Installed components — click an app to restart it", ar: "المكونات المثبّتة — انقر على تطبيق لإعادة تشغيله", ja: "インストール済みコンポーネント — クリックして再起動", pt: "Componentes instalados — clique para reiniciar", zh: "已安装组件 — 点击单个应用进行重启", es: "Componentes instalados — haz clic para reiniciar", de: "Installierte Komponenten — zum Neustarten klicken", fr: "Composants installés — cliquez pour redémarrer", tr: "Kurulu bileşenler — yeniden başlatmak için tıklayın", tw: "已安裝元件 — 按一下應用程式即可重新啟動", ko: "설치된 구성 요소 — 클릭하여 앱 다시 시작", uk: "Встановлені компоненти — натисніть, щоб перезапустити", pl: "Zainstalowane składniki — kliknij aplikację, aby ją ponownie uruchomić")
@@ -214,8 +225,14 @@ pub(crate) fn winforge_version() -> String {
     winforge_common::install::installed_version().unwrap_or_else(|| "-".into())
 }
 
+/// The stored preference only counts when the hourly task is really registered: without the task nothing runs,
+/// so the switch must not look on (turning it on registers the task through `autoupdate on`).
 pub(crate) fn winforge_autoupdate_on() -> Option<bool> {
-    winforge_common::install::autoupdate_state()
+    let stored = winforge_common::install::autoupdate_state()?;
+    if !stored {
+        return Some(false);
+    }
+    Some(watch_task_registered().unwrap_or(true))
 }
 
 pub(crate) fn set_winforge_autoupdate(on: bool) {
@@ -228,6 +245,16 @@ pub(crate) fn winforge_notify_only_on() -> Option<bool> {
 
 pub(crate) fn set_winforge_notify_only(on: bool) {
     run_winforge(if on { "autoupdate notify on" } else { "autoupdate notify off" });
+}
+
+pub(crate) fn winforge_channel_developer() -> Option<bool> {
+    winforge_common::install::self_exe().is_file().then(|| {
+        winforge_common::reg::get_text(winforge_common::install::ARP_KEY, "AutoUpdateChannel").as_deref() == Some("developer")
+    })
+}
+
+pub(crate) fn set_winforge_channel(developer: bool) {
+    run_winforge(if developer { "autoupdate channel developer" } else { "autoupdate channel stable" });
 }
 
 #[cfg(test)]

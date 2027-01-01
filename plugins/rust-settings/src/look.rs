@@ -11,7 +11,7 @@ pub(super) const SWATCHES: usize = 7;
 /// The looks offered for wintools: the bar's, or light / dark with Windows' apps.
 const TOOLS_STYLES: [st::OwnStyle; 2] = [st::OwnStyle::Bar, st::OwnStyle::Windows];
 
-fn write_denied_note() {
+pub(crate) fn write_denied_note() {
     note(t!("Этот параметр пока закрыт для записи: обновите и перезапустите панель задач WinForge.", "This setting cannot be written yet: update and restart the WinForge taskbar.", ar: "لا يمكن كتابة هذا الإعداد بعد: حدّث شريط مهام WinForge وأعد تشغيله.", ja: "この設定はまだ書き込めません。WinForge タスクバーを更新して再起動してください。", pt: "Ainda não é possível gravar: atualize e reinicie a barra WinForge.", zh: "暂时无法写入：请更新并重启 WinForge 任务栏。", es: "Aún no se puede guardar: actualiza y reinicia la barra de WinForge.", de: "Noch nicht beschreibbar: WinForge-Taskleiste aktualisieren und neu starten.", fr: "Écriture impossible : mettez à jour et relancez la barre WinForge.", tr: "Henüz yazılamıyor: WinForge çubuğunu güncelleyip yeniden başlatın.", tw: "暫時無法寫入：請更新並重新啟動 WinForge 工作列。", ko: "아직 쓸 수 없습니다. WinForge 작업 표시줄을 업데이트하고 다시 시작하세요.", uk: "Цей параметр поки закритий для запису: оновіть і перезапустіть панель завдань WinForge.", pl: "Tego ustawienia nie można jeszcze zapisać: zaktualizuj i uruchom ponownie pasek zadań WinForge.").to_string());
 }
 

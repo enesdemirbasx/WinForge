@@ -60,7 +60,7 @@ pub(super) fn check(work: &Path, approved: Option<&str>, only: Option<&[&str]>) 
         None
     };
     let tag = if update_channel() == "developer" { developer_tag(work, &CurlTransport)? } else { None };
-    let cfg = ReleaseConfig { base: BASE, approved, work, home: &home(), running_own: running_own.as_deref(), key: KEY, tag: tag.as_deref(), only };
+    let cfg = ReleaseConfig { base: BASE, approved, work, home: &home(), running_own: running_own.as_ref(), key: KEY, tag: tag.as_deref(), only };
     // Module-level update: a payload file is touched only when it belongs to one of the chosen plugins.
     let resolve = |name: &str| match only {
         Some(list) if !list.iter().any(|p| plugin_files(p).iter().any(|(n, _)| *n == name)) => Vec::new(),
@@ -80,19 +80,52 @@ pub(crate) fn updater_sync() {
         let _ = fs::remove_file(start_lnk(UPDATER_LNK));
         let _ = fs::remove_file(i18n::install::updater_exe());
         notify_ui::unregister_toast();
-        let _ = run("reg", &["delete", ARP, "/f"]);
+        let _ = winforge_common::reg::delete_key(ARP);
         // removed from "Installed apps" this very copy runs from there: its own exe has to stay
         let own = env::current_exe().and_then(|p| p.canonicalize()).ok().zip(home().canonicalize().ok()).is_some_and(|(me, h)| me.starts_with(h));
         let r = swap::remove_dir(&home(), if own { 1 } else { 50 });
-        if !own {
+        if own {
+            // the running WinForge.exe cannot delete itself: whatever is left goes on reboot
+            if home().is_dir() {
+                remove_at_reboot(&home());
+            }
+        } else {
             soft("WinForge", r);
         }
     }
 }
 
+/// Marks `dir` and everything below it for deletion at the next reboot (`MoveFileExW` delay-until-reboot).
+fn remove_at_reboot(dir: &Path) {
+    use std::os::windows::ffi::OsStrExt;
+    use windows_sys::Win32::Storage::FileSystem::{MOVEFILE_DELAY_UNTIL_REBOOT, MoveFileExW};
+    fn mark(p: &Path) {
+        let w: Vec<u16> = p.as_os_str().encode_wide().chain(std::iter::once(0)).collect();
+        unsafe {
+            MoveFileExW(w.as_ptr(), std::ptr::null(), MOVEFILE_DELAY_UNTIL_REBOOT);
+        }
+    }
+    fn walk(dir: &Path) {
+        if let Ok(rd) = fs::read_dir(dir) {
+            for e in rd.flatten() {
+                let p = e.path();
+                if p.is_dir() {
+                    walk(&p);
+                } else {
+                    mark(&p);
+                }
+            }
+        }
+        mark(dir);
+    }
+    walk(dir);
+}
+
 /// Switches between silent auto-install (default) and notify-only (popup with Not now / Update now).
 pub(crate) fn set_notify_only(on: bool) -> Result<String, String> {
-    run("reg", &["add", ARP, "/v", "AutoUpdateNotifyOnly", "/t", "REG_DWORD", "/d", if on { "1" } else { "0" }, "/f"])?;
+    if !winforge_common::reg::set_dword(ARP, "AutoUpdateNotifyOnly", on as u32) {
+        return Err(reg_failed());
+    }
     let msg = if on {
         t!("уведомления перед установкой включены", "notify before installing enabled", ar: "الإعلام قبل التثبيت مفعّل", ja: "インストール前の通知を有効にしました", pt: "notificação antes de instalar ativada", zh: "已启用安装前通知", es: "aviso antes de instalar activado", de: "Benachrichtigung vor der Installation aktiviert", fr: "notification avant installation activée", tr: "yüklemeden önce bildirim etkin", tw: "已啟用安裝前通知", ko: "설치 전 알림 사용", uk: "сповіщення перед встановленням увімкнено", pl: "powiadamianie przed instalacją włączone").to_string()
     } else {
@@ -107,7 +140,9 @@ pub(crate) fn set_autoupdate(on: bool) -> Result<String, String> {
     if on && !i18n::install::RELEASES_FIT_CPU {
         return Err(i18n::install::no_release_for_cpu());
     }
-    run("reg", &["add", ARP, "/v", "AutoUpdate", "/t", "REG_DWORD", "/d", if on { "1" } else { "0" }, "/f"])?;
+    if !winforge_common::reg::set_dword(ARP, "AutoUpdate", on as u32) {
+        return Err(reg_failed());
+    }
     if on {
         enable()?;
         let msg = t!("автообновление включено", "automatic updates enabled", ar: "التحديثات التلقائية مفعّلة", ja: "自動更新を有効にしました", pt: "atualizações automáticas ativadas", zh: "已启用自动更新", es: "actualizaciones automáticas activadas", tw: "已啟用自動更新", uk: "автооновлення ввімкнено", tr: "otomatik güncellemeler açık", pl: "automatyczne aktualizacje włączone").to_string();
@@ -191,9 +226,19 @@ pub(super) fn enable() -> Result<(), String> {
     }
     let exe = self_exe().display().to_string();
     let uninstall = format!("\"{exe}\" rollback --yes");
-    let vals = [("DisplayName", "REG_SZ", "WinForge"), ("DisplayVersion", "REG_SZ", env!("CARGO_PKG_VERSION")), ("Publisher", "REG_SZ", "Lemxy"), ("DisplayIcon", "REG_SZ", &exe), ("UninstallString", "REG_SZ", &uninstall), ("NoModify", "REG_DWORD", "1"), ("NoRepair", "REG_DWORD", "1")];
-    for (name, kind, data) in vals {
-        soft(t!("нет записи в «Установленных приложениях»", "no entry in Installed apps", ar: "لا يوجد إدخال في التطبيقات المثبّتة", ja: "インストール済みアプリに登録されませんでした", pt: "sem entrada em Aplicativos instalados", zh: "未添加到“已安装的应用”", es: "no hay entrada en Aplicaciones instaladas", de: "kein Eintrag unter „Installierte Apps“", fr: "aucune entrée dans les applications installées", tr: "Yüklü uygulamalar listesinde kayıt yok", tw: "「已安裝的應用程式」中沒有項目", uk: "немає запису в «Установлених програмах»", pl: "brak wpisu w Zainstalowanych aplikacjach"), run("reg", &["add", ARP, "/v", name, "/t", kind, "/d", data, "/f"]));
+    // Write every value even when one fails, so a partial entry is still as complete as possible.
+    let writes = [
+        winforge_common::reg::set_text(ARP, "DisplayName", "WinForge"),
+        winforge_common::reg::set_text(ARP, "DisplayVersion", env!("CARGO_PKG_VERSION")),
+        winforge_common::reg::set_text(ARP, "Publisher", "Lemxy"),
+        winforge_common::reg::set_text(ARP, "DisplayIcon", &exe),
+        winforge_common::reg::set_text(ARP, "UninstallString", &uninstall),
+        winforge_common::reg::set_text(ARP, "QuietUninstallString", &uninstall),
+        winforge_common::reg::set_dword(ARP, "NoModify", 1),
+        winforge_common::reg::set_dword(ARP, "NoRepair", 1),
+    ];
+    if writes.contains(&false) {
+        soft(t!("нет записи в «Установленных приложениях»", "no entry in Installed apps", ar: "لا يوجد إدخال في التطبيقات المثبّتة", ja: "インストール済みアプリに登録されませんでした", pt: "sem entrada em Aplicativos instalados", zh: "未添加到“已安装的应用”", es: "no hay entrada en Aplicaciones instaladas", de: "kein Eintrag unter „Installierte Apps“", fr: "aucune entrée dans les applications installées", tr: "Yüklü uygulamalar listesinde kayıt yok", tw: "「已安裝的應用程式」中沒有項目", uk: "немає запису в «Установлених програмах»", pl: "brak wpisu w Zainstalowanych aplikacjach"), Err("registry write failed".to_string()));
     }
     if let Some(v) = &newer {
         sync_arp_version(v); // the loop above wrote this older copy's version

@@ -96,18 +96,32 @@ impl StaleCheck {
     }
 }
 
+/// The system proxy of the user the update runs for: the signed-in user passed by the installer, else this process's
+/// own HKCU; under SYSTEM (session 0 watcher) the active console user's hive.
+fn system_proxy() -> Option<String> {
+    let explicit = env::var(winforge_common::reg::SID_ENV).ok().filter(|s| winforge_common::reg::valid_sid(s));
+    let own = explicit.as_ref().map_or_else(|| "HKCU".to_string(), |sid| format!(r"HKU\{sid}"));
+    proxy::proxy_for_hive(&own).or_else(|| {
+        if explicit.is_some() {
+            return None;
+        }
+        proxy::proxy_for_hive(&format!(r"HKU\{}", crate::install::console_user_sid()?))
+    })
+}
+
 /// curl.exe ships with Windows 10 1803+ and Windows 11 (schannel TLS, the system's certificates).
-/// shortcut: no proxy from the user's settings (the task runs as SYSTEM); switch to WinHTTP if someone needs one.
+/// The Windows proxy setting is passed with -x (see proxy.rs): curl alone only reads environment variables.
 pub(super) struct CurlTransport;
 
 impl ReleaseTransport for CurlTransport {
     fn fetch(&self, url: &str, dst: &Path) -> Result<(), String> {
-        let o = Command::new(i18n::launch::system_program("curl.exe"))
-            // -q first: the .curlrc of the user would be read with our rights, and it can name a file to write
-            .args(["-q", "-sSL", "--proto", "=https", "--proto-redir", "=https", "--retry", "2", "--max-time", "600", "-w", "%{http_code}", "-o", &dst.to_string_lossy(), url])
-            .creation_flags(0x0800_0000)
-            .output()
-            .map_err(|e| i18n::install::friendly_update_error(&e.to_string()))?;
+        let mut cmd = Command::new(i18n::launch::system_program("curl.exe"));
+        // -q first: the .curlrc of the user would be read with our rights, and it can name a file to write
+        cmd.args(["-q", "-sSL", "--proto", "=https", "--proto-redir", "=https", "--retry", "2", "--max-time", "600", "-w", "%{http_code}", "-o", &dst.to_string_lossy(), url]);
+        if let Some(p) = system_proxy() {
+            cmd.args(["-x", &p]);
+        }
+        let o = cmd.creation_flags(0x0800_0000).output().map_err(|e| i18n::install::friendly_update_error(&e.to_string()))?;
         let code = String::from_utf8_lossy(&o.stdout).trim().parse::<u16>().unwrap_or(0);
         let stderr = String::from_utf8_lossy(&o.stderr);
         if code == 429 || code == 403 {

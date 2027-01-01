@@ -105,6 +105,11 @@ pub fn run_prefix(prefix: &str) -> usize {
     started
 }
 
+/// Whether a task with this name is registered in the root folder.
+pub fn exists(name: &str) -> bool {
+    root().and_then(|f| unsafe { f.GetTask(&BSTR::from(name)) }.map_err(|e| e.to_string())).is_ok()
+}
+
 /// Ends the running copies of a task: `delete` leaves them running (#1569).
 pub fn stop(name: &str) -> Result<(), String> {
     unsafe { root()?.GetTask(&BSTR::from(name)).and_then(|t| t.Stop(0)) }.map_err(|e| format!("task {name}: {e}"))
@@ -189,6 +194,11 @@ mod tests {
         let d = Task { name: "d", exe: Path::new(r"C:\d.exe"), args: "", user: Some("S-1-5-21-1"), highest: true, when: When::OnDemand }.xml();
         assert!(d.contains("<Triggers></Triggers>") && d.contains("<MultipleInstancesPolicy>Parallel</MultipleInstancesPolicy>"));
     }
+}
+
+#[test]
+fn a_missing_task_is_not_reported_as_existing() {
+    assert!(!exists("WinForge-test-no-such-task-9f3a"));
 }
 
 #[test]

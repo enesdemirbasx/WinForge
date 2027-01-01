@@ -125,6 +125,7 @@ pub(crate) enum Op {
     BarFlag(u8), // a %APPDATA% toggle of topbar, see topbar_opts
     WinForgeAutoUpdate, // turns WinForge's scheduled auto-update on/off
     WinForgeNotifyOnly, // switch between silent auto-install and notify-before-install
+    WinForgeChannel, // stable vs developer (pre-release) update channel
     PictureScreen, LiveScreen, // which display "Choose a picture…" and the video rows act on
     LiveVolume,
     LiveSpeed,
@@ -146,12 +147,11 @@ pub(crate) enum Cmd {
     EmptyBin,
     /// Check for a newer WinForge without admin rights (read-only).
     WinForgeUpdate,
-    /// Apply a detected WinForge update in-place inside Settings (asks UAC when clicked).
-    WinForgeApply(String),
+    WinForgeApply(String), // apply a detected update in-place inside Settings (asks UAC when clicked)
     /// Restart one stale updated component in-place from Settings.
     WinForgeRestart(&'static str),
-    /// Restart all stale updated components in-place from Settings.
-    WinForgeRestartAll,
+    /// Restart all stale updated components in-place from Settings, or uninstall WinForge itself (`rollback --yes`).
+    WinForgeRestartAll, RemoveWinForge,
     /// The uninstall command and the program's icon (file, index).
     Uninstall(String, Option<(String, i32)>),
     BtPair(String),

@@ -50,15 +50,21 @@ pub(crate) fn extra_flag_state(id: u8) -> Option<bool> {
     })
 }
 
+/// A refused write tells the user why instead of flipping the switch back without a word.
+fn style_wrote(r: std::io::Result<()>) -> bool {
+    if r.is_err() { crate::look::write_denied_note(); }
+    r.is_ok()
+}
+
 pub(crate) fn extra_toggle_flag(id: u8) {
     match id {
         60 => write_opt("topbar-preview-glass.txt", (read_opt("topbar-preview-glass.txt") == 0) as u32, 0),
         61 => write_opt("topbar-dim-idle.txt", (read_opt("topbar-dim-idle.txt") == 0) as u32, 0),
-        62 => st::set_tray_all(!st::tray_all()),
-        63 => st::set_alttab_per_monitor(!st::alttab_per_monitor()),
-        64 => st::set_floating(!st::floating()),
-        65 => winforge_common::settings::set_native(!winforge_common::settings::native()),
-        66 => winforge_common::desktop::set_primary_only(!winforge_common::desktop::primary_only()),
+        62 => { if !style_wrote(st::try_set_tray_all(!st::tray_all())) { return; } } // try_set_* broadcasts the style message itself
+        63 => { if !style_wrote(st::try_set_alttab_per_monitor(!st::alttab_per_monitor())) { return; } }
+        64 => { if !style_wrote(st::try_set_floating(!st::floating())) { return; } }
+        65 => { if !style_wrote(winforge_common::settings::try_set_native(!winforge_common::settings::native())) { return; } }
+        66 => { if !style_wrote(winforge_common::desktop::try_set_primary_only(!winforge_common::desktop::primary_only())) { return; } }
         67 => write_opt("topbar-no-power.txt", (read_opt("topbar-no-power.txt") == 0) as u32, 0),
         68 => write_opt("topbar-primary-only.txt", (read_opt("topbar-primary-only.txt") == 0) as u32, 0),
         69 => write_opt("topbar-stick.txt", (read_opt("topbar-stick.txt") == 0) as u32, 0),

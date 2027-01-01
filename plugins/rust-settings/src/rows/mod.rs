@@ -11,6 +11,9 @@ mod pages;
 mod privacy;
 mod system;
 mod winforge_apply;
+mod winforge_history;
+mod winforge_remove;
+mod winforge_task;
 mod winforge_updates;
 
 pub(super) use layout::{max_scroll, reveal_open_menu, row_at, row_height, row_top, row_tops};
@@ -23,10 +26,12 @@ pub(super) use pages::{drive_used_text, page_visible, page_visible_with, pages, 
 pub(super) use system::apps_rows;
 pub(super) use system::{dynamic, filter_apps, menu_rows, shortcuts_rows, wu_rows, wu_status};
 pub(super) use winforge_apply::{run_winforge, run_winforge_apply, run_winforge_restart};
+pub(super) use winforge_remove::remove_winforge;
+pub(super) use winforge_task::watch_task_registered;
 pub(super) use winforge_updates::{
     check_winforge_unelevated, maybe_auto_check_winforge, set_winforge_autoupdate,
-    set_winforge_notify_only, winforge_autoupdate_on, winforge_notify_only_on, winforge_update_rows,
-    winforge_version,
+    set_winforge_channel, set_winforge_notify_only, winforge_autoupdate_on,
+    winforge_channel_developer, winforge_notify_only_on, winforge_update_rows, winforge_version,
 };
 
 #[cfg(test)]

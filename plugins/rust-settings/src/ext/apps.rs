@@ -3,7 +3,7 @@
 use crate::sys::{self, wide};
 use std::{
     path::Path,
-    ptr::{null, null_mut},
+    ptr::null_mut,
     sync::Mutex,
 };
 use windows_sys::Win32::{
@@ -131,13 +131,18 @@ pub(super) fn programs() -> Vec<App> {
             if unsafe { RegOpenKeyExW(root, path.as_ptr(), 0, KEY_QUERY_VALUE, &mut h) } != ERROR_SUCCESS { continue; }
             let key = Key(h);
             let Some(name) = sys::string_long(key.0, "", "DisplayName").filter(|n| !n.trim().is_empty()) else { continue };
-            let Some(cmd) = sys::string_long(key.0, "", "UninstallString").filter(|c| !c.trim().is_empty()) else { continue };
-            if sys::dword(key.0, "", "SystemComponent") == Some(1) || sys::string_long(key.0, "", "ParentKeyName").is_some() {
+            let normal = sys::string_long(key.0, "", "UninstallString");
+            let quiet = sys::string_long(key.0, "", "QuietUninstallString");
+            let Some(cmd) = pick_uninstall(normal.as_deref(), quiet.as_deref(), &sub) else { continue };
+            if sys::dword(key.0, "", "SystemComponent") == Some(1) || sys::dword(key.0, "", "NoRemove") == Some(1) || sys::string_long(key.0, "", "ParentKeyName").is_some() {
+                continue;
+            }
+            if is_patch(sys::string_long(key.0, "", "ReleaseType").as_deref()) {
                 continue;
             }
             if !out.iter().any(|a| a.name == name) {
                 let icon = app_icon(key.0, "", &sub, &cmd);
-                out.push(App { date: sys::string(key.0, "", "InstallDate").unwrap_or_default(), kb: sys::dword(key.0, "", "EstimatedSize").unwrap_or(0), location: sys::string_long(key.0, "", "InstallLocation").unwrap_or_default(), version: sys::string_long(key.0, "", "DisplayVersion").unwrap_or_default(), search_name: name.to_lowercase(), name, uninstall: removal_cmd(cmd, &sub), icon });
+                out.push(App { date: sys::string(key.0, "", "InstallDate").unwrap_or_default(), kb: sys::dword(key.0, "", "EstimatedSize").unwrap_or(0), location: sys::string_long(key.0, "", "InstallLocation").unwrap_or_default(), version: sys::string_long(key.0, "", "DisplayVersion").unwrap_or_default(), search_name: name.to_lowercase(), name, uninstall: cmd, icon });
             }
         }
     }
@@ -204,45 +209,26 @@ pub(super) fn split_uninstall_cmd(cmd: &str) -> (String, String) {
 /// changed: /X removes it. Only its own entry (the key is the product code) and nothing but that command; the rest stays as registered.
 pub(super) fn removal_cmd(cmd: String, key: &str) -> String {
     let bare: String = cmd.chars().filter(|c| !c.is_whitespace() && *c != '"').collect();
-    if packed_guid(key).is_some() && bare.eq_ignore_ascii_case(&format!("MsiExec.exe/I{key}")) { format!("MsiExec.exe /X{key}") } else { cmd }
-}
-
-/// Starts a program's own uninstaller (the command line it registered, see `removal_cmd` for Windows Installer's).
-pub fn uninstall(cmd: &str) -> bool {
-    use windows_sys::Win32::{
-        Foundation::{ERROR_ELEVATION_REQUIRED, GetLastError},
-        System::Threading::*,
-        UI::{
-            Shell::{SEE_MASK_FLAG_NO_UI, SHELLEXECUTEINFOW, ShellExecuteExW},
-            WindowsAndMessaging::SW_SHOWNORMAL,
-        },
-    };
-    unsafe {
-        let mut si: STARTUPINFOW = std::mem::zeroed();
-        si.cb = size_of::<STARTUPINFOW>() as u32;
-        let mut pi: PROCESS_INFORMATION = std::mem::zeroed();
-        let mut line = wide(cmd);
-        if CreateProcessW(null(), line.as_mut_ptr(), null(), null(), 0, 0, null(), null(), &si, &mut pi) == 0 {
-            if GetLastError() == ERROR_ELEVATION_REQUIRED {
-                let (exe, args) = split_uninstall_cmd(cmd);
-                if !exe.is_empty() {
-                    let verb = wide("runas");
-                    let file = wide(&exe);
-                    let params = wide(&args);
-                    let mut sei: SHELLEXECUTEINFOW = std::mem::zeroed();
-                    sei.cbSize = size_of::<SHELLEXECUTEINFOW>() as u32;
-                    sei.fMask = SEE_MASK_FLAG_NO_UI;
-                    sei.lpVerb = verb.as_ptr();
-                    sei.lpFile = file.as_ptr();
-                    sei.lpParameters = if args.is_empty() { null() } else { params.as_ptr() };
-                    sei.nShow = SW_SHOWNORMAL;
-                    return ShellExecuteExW(&mut sei) != 0;
-                }
-            }
-            return false;
-        }
-        CloseHandle(pi.hThread);
-        CloseHandle(pi.hProcess);
-        true
+    if packed_guid(key).is_some() && (bare.eq_ignore_ascii_case(&format!("MsiExec.exe/I{key}")) || bare.eq_ignore_ascii_case(&format!("MsiExec.exe/X{key}"))) {
+        // /qn: no "are you sure" box, the click in Settings is the confirmation
+        format!("MsiExec.exe /X{key} /qn")
+    } else {
+        cmd
     }
 }
+
+/// A patch (update, hotfix, security fix) is not a program of its own: Windows leaves it out of its list too.
+pub(super) fn is_patch(release_type: Option<&str>) -> bool {
+    release_type.is_some_and(|r| {
+        let r = r.to_ascii_lowercase();
+        ["update", "hotfix", "security"].iter().any(|p| r.contains(p))
+    })
+}
+
+/// The uninstall command to run: the quiet one when the program registered it, else the normal one. None when it
+/// registered neither (nothing to run).
+pub(super) fn pick_uninstall(normal: Option<&str>, quiet: Option<&str>, key: &str) -> Option<String> {
+    let cmd = quiet.filter(|q| !q.trim().is_empty()).or_else(|| normal.filter(|c| !c.trim().is_empty()))?;
+    Some(removal_cmd(cmd.trim().to_string(), key))
+}
+

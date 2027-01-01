@@ -4,7 +4,7 @@ use std::{
     io::ErrorKind,
     path::{Path, PathBuf},
 };
-use winforge_common::tf;
+use winforge_common::{install::RelVer, tf};
 
 use super::{manifest, swap};
 use manifest::{Manifest, VersionAction, sha256_hex, ver, version_action, verify};
@@ -20,7 +20,7 @@ pub(crate) struct ReleaseConfig<'a> {
     pub base: &'a str,
     pub work: &'a Path,
     pub home: &'a Path,
-    pub running_own: Option<&'a [u64]>,
+    pub running_own: Option<&'a RelVer>,
     pub approved: Option<&'a str>, // manual updates must match the version shown to the user
     pub key: &'a str,
     pub tag: Option<&'a str>,   // developer channel: the release tag whose manifest to read instead of `latest`
@@ -115,8 +115,10 @@ fn fetch_manifest(base: &str, work: &Path, key: &str, tag: Option<&str>, transpo
 /// Fetches and verifies the latest signed manifest, returning its version string only when newer than `current_ver`.
 pub(crate) fn available_version(base: &str, work: &Path, key: &str, tag: Option<&str>, current_ver: &str, transport: &impl ReleaseTransport) -> Result<Option<String>, String> {
     let m = fetch_manifest(base, work, key, tag, transport)?;
-    let parse = |v: &str| ver(v).ok_or_else(|| tf!("Неверная версия: {v}", "Invalid version: {v}", ar: "إصدار غير صالح: {v}", tw: "無法辨識版本 {v}", uk: "Неправильна версія: {v}", es: "Versión no válida: {v}", tr: "Geçersiz sürüm: {v}", pl: "Nieprawidłowa wersja: {v}"));
-    Ok((parse(&m.version)? > parse(current_ver)?).then_some(m.version))
+    let inv = |v: &str| tf!("Неверная версия: {v}", "Invalid version: {v}", ar: "إصدار غير صالح: {v}", tw: "無法辨識版本 {v}", uk: "Неправильна версія: {v}", es: "Versión no válida: {v}", tr: "Geçersiz sürüm: {v}", pl: "Nieprawidłowa wersja: {v}");
+    let new_v = ver(&m.version).ok_or_else(|| inv(&m.version))?; // a signed manifest always spells its tag with `v`
+    let cur = RelVer::parse(current_ver).ok_or_else(|| inv(current_ver))?;
+    Ok((new_v > cur).then_some(m.version))
 }
 
 /// The read-only probe has no handle to the installer. Only an explicit Yes may enter the apply stage.
@@ -147,7 +149,7 @@ pub(crate) fn check_release(
     let new_v = ver(&m.version).ok_or("manifest version is not like v1.2.3")?;
     let vfile = cfg.home.join("version.txt");
     let recorded = fs::read_to_string(&vfile).ok().and_then(|s| ver(s.trim()));
-    match version_action(&new_v, recorded.as_deref(), cfg.running_own) {
+    match version_action(&new_v, recorded.as_ref(), cfg.running_own) {
         VersionAction::Rollback => {
             return Err(tf!("{}: релиз старше установленного, отказ", "{}: older than the installed release, refused", ar: "{}: أقدم من الإصدار المثبّت، رُفض", ja: "{}: インストール済みのリリースより古いため拒否しました", pt: "{}: mais antiga que a versão instalada, recusada", zh: "{}：比已安装的版本旧，已拒绝", es: "{}: es anterior a la versión instalada, rechazada", de: "{}: Version älter als die installierte, abgelehnt", fr: "{} : version antérieure à celle installée, mise à jour refusée", tr: "{}: kurulu sürümden eski; reddedildi", tw: "{}：版本舊於目前已安裝的發行版本，已拒絕", uk: "{}: реліз старіший за встановлений, відмова", pl: "{}: starsze niż zainstalowane wydanie, odrzucono", m.version));
         }
@@ -174,8 +176,9 @@ pub(crate) fn check_release(
             continue; // failed to read an installed target, not installed, or already this version
         }
         let tmp = cfg.work.join(name);
-        // GitHub turns spaces in asset names into dots
-        let got = transport.fetch(&format!("{}/download/{}/{}", cfg.base, m.version, name.replace(' ', ".")), &tmp).and_then(|_| {
+        // GitHub turns spaces in asset names into dots; a release tag names the download folder (the manifest may spell it without the tag's suffix)
+        let rel = cfg.tag.unwrap_or(&m.version);
+        let got = transport.fetch(&format!("{}/download/{}/{}", cfg.base, rel, name.replace(' ', ".")), &tmp).and_then(|_| {
             let b = fs::read(&tmp).map_err(|e| e.to_string())?;
             if sha256_hex(&b) == *sha { Ok(()) } else { Err(tf!("{name}: хеш не совпадает с манифестом", "{name}: hash does not match the manifest", ar: "{name}: لا تتطابق البصمة مع البيان", ja: "{name}: ハッシュがマニフェストと一致しません", pt: "{name}: o hash não corresponde ao manifesto", zh: "{name}：哈希与清单不匹配", es: "{name}: el hash no coincide con el manifiesto", de: "{name}: Hash stimmt nicht mit dem Manifest überein", fr: "{name} : le hachage ne correspond pas au manifeste", tr: "{name}: hash değeri manifestoyla uyuşmuyor", tw: "{name}：雜湊值與資訊清單不符", uk: "{name}: хеш не збігається з маніфестом", pl: "{name}: skrót nie zgadza się z manifestem")) }
         });

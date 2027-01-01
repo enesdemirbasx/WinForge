@@ -49,35 +49,38 @@ fn toast_command() -> String {
 }
 
 fn register_toast() {
+    use winforge_common::reg::{set_dword, set_text};
     let cmd = toast_command();
-    let _ = run("reg", &["add", AUMID_KEY, "/v", "DisplayName", "/t", "REG_SZ", "/d", "WinForge Updater", "/f"]);
-    let _ = run("reg", &["add", AUMID_KEY, "/v", "ShowInSettings", "/t", "REG_DWORD", "/d", "1", "/f"]);
-    let _ = run("reg", &["add", PROTO_KEY, "/ve", "/t", "REG_SZ", "/d", "URL:WinForge Update", "/f"]);
-    let _ = run("reg", &["add", PROTO_KEY, "/v", "URL Protocol", "/t", "REG_SZ", "/d", "", "/f"]);
-    let _ = run("reg", &["add", &format!(r"{PROTO_KEY}\shell\open\command"), "/ve", "/t", "REG_SZ", "/d", &cmd, "/f"]);
+    // Written natively: no console window flashes for a reg.exe call (M17).
+    let _ = set_text(AUMID_KEY, "DisplayName", "WinForge Updater");
+    let _ = set_dword(AUMID_KEY, "ShowInSettings", 1);
+    let _ = set_text(PROTO_KEY, "", "URL:WinForge Update");
+    let _ = set_text(PROTO_KEY, "URL Protocol", "");
+    let _ = set_text(&format!(r"{PROTO_KEY}\shell\open\command"), "", &cmd);
 }
 
 /// Keeps an existing `winforge-update://` protocol registration pointing at `rust-settings.exe` when Settings is
 /// installed, or at `WinForge Updater.exe` when Settings is removed.
 pub(crate) fn refresh_toast_if_registered() {
-    if out("reg", &["query", PROTO_KEY]).is_ok() {
+    if winforge_common::reg::exists(PROTO_KEY, None) {
         register_toast();
     }
 }
 
 pub(crate) fn unregister_toast() {
-    let _ = run("reg", &["delete", AUMID_KEY, "/f"]);
-    let _ = run("reg", &["delete", PROTO_KEY, "/f"]);
+    let del = winforge_common::reg::delete_key;
+    let _ = del(AUMID_KEY);
+    let _ = del(PROTO_KEY);
     if let Ok(session) = init() {
-        let _ = run("reg", &["delete", &i18n::reg::for_user(AUMID_KEY, &session.sid), "/f"]);
-        let _ = run("reg", &["delete", &i18n::reg::for_user(PROTO_KEY, &session.sid), "/f"]);
+        let _ = del(&i18n::reg::for_user(AUMID_KEY, &session.sid));
+        let _ = del(&i18n::reg::for_user(PROTO_KEY, &session.sid));
     }
 }
 
 /// The popup has two reasons: a version to get, or one that is installed while programs still run their old copy.
 fn installed(ver: &str) -> bool {
-    use i18n::install::parse_ver;
-    parse_ver(&update::tracked_version()).zip(parse_ver(ver)).is_some_and(|(cur, v)| cur >= v)
+    use i18n::install::RelVer;
+    RelVer::parse(&update::tracked_version()).zip(RelVer::parse(ver)).is_some_and(|(cur, v)| cur >= v)
 }
 
 pub(super) fn notify_title(ver: &str) -> String {

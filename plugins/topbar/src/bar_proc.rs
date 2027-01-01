@@ -38,7 +38,7 @@ pub(super) unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, l
         }
     }
     // another program (Settings) changed the look: the bar moves, resizes and repaints at once
-    if msg == i18n::style::msg() && BAR.load(Relaxed) == hwnd as isize {
+    if msg != 0 && msg == i18n::style::msg() && BAR.load(Relaxed) == hwnd as isize {
         i18n::style::reload();
         bar_timer::apply_style_change(hwnd);
     }
@@ -268,6 +268,7 @@ unsafe fn reload_bar_opts(hwnd: HWND, hint: usize) {
     let clock_changed = settings::clock_format::reload();
     if clock_changed { clear_clock_prefs(); }
     snap::reload_stick(); tiler::reload();
+    start_program::reread(); // the Start program file may have been written by another program, or removed
     if diff(Opt::Attention) { PostMessageW(hwnd, ATTENTION_CHANGED, 0, 0); }
     if diff(Opt::DimIdle) || diff(Opt::DimStrength) || diff(Opt::DimDelay) { PostMessageW(hwnd, DIM_CHANGED, 0, 0); }
     if diff(Opt::NoStartPins) { fly::pinned_page_option_changed(); }

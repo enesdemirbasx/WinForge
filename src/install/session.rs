@@ -157,6 +157,16 @@ pub(crate) fn init_soft() {
     }
 }
 
+/// SID of the user signed in at the console; None when nobody is signed in or it cannot be read. The SYSTEM watcher
+/// (session 0) needs it for that user's settings, e.g. the system proxy.
+pub(crate) fn console_user_sid() -> Option<String> {
+    let session = unsafe { windows_sys::Win32::System::RemoteDesktop::WTSGetActiveConsoleSessionId() };
+    if session == u32::MAX {
+        return None;
+    }
+    wts_user(session).and_then(|a| name_sid(&a)).or_else(|| shell_sid(session))
+}
+
 /// The SID scheduled tasks are registered for: the desktop user's (WINFORGE_SID), else this process's own.
 pub(crate) fn task_sid() -> String {
     env::var(i18n::reg::SID_ENV).ok().filter(|s| i18n::reg::valid_sid(s)).or_else(|| process_sid(std::process::id())).unwrap_or_default()

@@ -21,6 +21,8 @@ oxid-settings · reshell
 
 ## Öne çıkanlar
 
+- Yeni **WinForge** kimliği: Window-Anvil logosu (uygulama simgesi, topbar logosu, terminaller ve README)
+- Ayarlar penceresinden yapılan değişiklikler çubukta (topbar) anında uygulanır; çalışan çubuk yoksa ya da WinForge kurulu değilse ayar penceresi artık sessizce düşürmek yerine uyarı gösterir
 - Tek EXE kurulum: dil seçimi (English, Русский, Türkçe), bileşen kartları, her değişikliğin işlem günlüğü (transaction ID)
 - `rollback`, `uninstall`, `recover`, `try` (15 dakikalık deneme modu), imzalı manifest'li otomatik güncelleme (Auto / Notify)
 - Explorer değiştirme ayrı seçenek ve **varsayılan kapalı**; Purge asla otomatik değil; VBS/HVCI varsayılan kapalı

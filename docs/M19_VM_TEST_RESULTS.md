@@ -59,7 +59,7 @@ Bu belge talimatın §20/§21 kurallarına göre **başarısız, kısmi ve yapı
   true görüp `\WinForge-update` görevini, `C:\Program Files\WinForge\WinForge.exe`, `WinForge Updater.exe`, `version.txt`
   dosyalarını **silmedi**. `rollback --yes` sonrasında bunlar da silindi.
   Kök neden: `src/install/topbar.rs::bar_uninstall` içindeki `let _ = fs::remove_dir_all(bar_dir())` hatayı yutuyordu
-  (topbar.exe `--claude-hooks off` çağrısından sonra 1,5 sn bekleme yeterli olmayabilir; kilitli dosya ya da geç
+  (eski sürümdeki kanca kapatma çağrısından sonra 1,5 sn bekleme yeterli olmayabilir; kilitli dosya ya da geç
   kapanan süreç). Düzeltme: `swap::remove_dir(&bar_dir(), 30)` (30 × 100 ms deneme) ve hata olursa `Err` döndürmek.
 - **Kusur 2 — boş `HKLM\SOFTWARE\WinForge` anahtarı**: `before`'da yoktu; `pv_uninstall` yalnız `...\WinForge\PhotoView`
   alt anahtarını siliyor, üst anahtar boş kalıyordu (after-uninstall, after-rollback, after-recover, after-trial).

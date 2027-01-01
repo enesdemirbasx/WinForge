@@ -74,6 +74,15 @@ impl Ui {
         GdipFillPolygon(self.g, br as *mut GpBrush, p.as_ptr(), p.len() as i32, FillModeAlternate);
         GdipDeleteBrush(br as *mut GpBrush);
     }
+    /// The WinForge mark (assets/logo/winforge-mark.svg on a 64-unit grid) in a square of `size` at (x, y).
+    /// The pane hole is painted in `bg`, the solid colour behind the mark.
+    pub(crate) unsafe fn mark(&self, x: f32, y: f32, size: f32, color: u32, bg: u32) {
+        const OUTER: [(f32, f32); 11] = [(13., 10.), (60., 10.), (60., 24.), (47., 24.), (47., 42.), (57., 54.), (7., 54.), (17., 42.), (17., 24.), (13., 24.), (4., 17.)];
+        const HOLE: [(f32, f32); 4] = [(25., 24.), (39., 24.), (39., 42.), (25., 42.)];
+        let fit = |pts: &[(f32, f32)]| -> Vec<(f32, f32)> { pts.iter().map(|&(px, py)| (x + px * size / 64.0, y + py * size / 64.0)).collect() };
+        self.polygon(&fit(&OUTER), color);
+        self.polygon(&fit(&HOLE), bg);
+    }
     pub(crate) unsafe fn polyline(&self, pts: &[(f32, f32)], width: f32, color: u32) {
         let p = self.points(pts);
         let mut pen = null_mut::<GpPen>();

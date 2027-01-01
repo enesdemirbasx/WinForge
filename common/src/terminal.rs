@@ -114,25 +114,17 @@ fn scheme(p: &Pal) -> String {
     )
 }
 
-/// The right half of assets/logo.svg (the Rust gear with its R) rasterized into half blocks; the left half is two squares.
-const GEAR: [&str; 17] = [
-    "█▄██▄▄█",
-    "██████████",
-    "    ▀▀███████",
-    "        ▀████▄▄",
-    "▄█████▄   ▀████",
-    "████████▄  ▀████▀",
-    "   ██████   ▀███▄",
-    "▄▄▄█████▀    ███▀",
-    "███████      ████",
-    "  ██████    ████▄",
-    "   ██████▄▄█████▀",
-    "   ▀████████████▄",
-    "     ▀▀▀▀▀█████",
-    "        ▄████▀▀",
-    "    ▄▄███████",
-    "██████████",
-    "█▀██▀▀█",
+/// The WinForge mark (assets/logo/winforge-mark.svg, the window-anvil) rasterized into half blocks.
+const MARK: [&str; 9] = [
+    "    ▄▄▄▄▄▄▄▄▄▄▄▄▄",
+    "  ▄███████████████",
+    "  ▀███████████████",
+    "     ██▀   ▀██",
+    "     ██     ██",
+    "     ██     ██",
+    "    ▄█████████▄",
+    "   ▄███████████▄",
+    "   ▀▀▀▀▀▀▀▀▀▀▀▀▀",
 ];
 
 fn color(c: u32) -> String {
@@ -142,11 +134,11 @@ fn color(c: u32) -> String {
 
 /// Logo rows beside `info` rows (label, value); an empty value makes the label a title.
 fn layout(info: &[(String, String)], p: &Pal) -> String {
-    let blue = color(style::rgb(0, 120, 212));
     let mut out = String::from("\r\n");
-    for (i, gear) in GEAR.iter().enumerate() {
-        let square = if i == 8 { " " } else { "█" }.repeat(16);
-        out += &format!("  {blue}{square} {}{gear:<19}", color(p.text));
+    let rows = MARK.len().max(3 + info.len());
+    for i in 0..rows {
+        let mark = MARK.get(i).copied().unwrap_or("");
+        out += &format!("  {}{mark:<19}", color(p.text));
         match i.checked_sub(3).and_then(|n| info.get(n)) { // the text is centred beside the logo
             Some((label, value)) if value.is_empty() => out += &format!("\x1b[1m{}{label}\x1b[0m", color(p.accent)),
             Some((label, value)) => out += &format!("\x1b[1m{}{label}\x1b[0m: {value}", color(p.accent)),
@@ -229,8 +221,13 @@ mod tests {
     #[test]
     fn every_logo_row_is_printed_with_its_text() {
         let out = layout(&[("me@pc".into(), String::new()), ("OS".into(), "Windows".into())], &style::PALS[0]);
-        assert_eq!(out.matches("\r\n").count(), GEAR.len() + 2);
+        assert_eq!(out.matches("\r\n").count(), MARK.len() + 2);
         assert!(out.contains("me@pc") && out.contains("OS\x1b[0m: Windows"));
-        assert!(GEAR.iter().all(|r| r.chars().count() <= 19));
+        assert!(MARK.iter().all(|r| r.chars().count() <= 19));
+        // more info rows than the mark is tall are still printed beside it
+        let many: Vec<_> = (0..12).map(|i| (format!("K{i}"), format!("v{i}"))).collect();
+        let out = layout(&many, &style::PALS[0]);
+        assert_eq!(out.matches("\r\n").count(), 3 + 12 + 2);
+        assert!(out.contains("K11\x1b[0m: v11"));
     }
 }

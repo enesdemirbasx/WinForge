@@ -111,7 +111,8 @@ pub(crate) unsafe fn footer(ui: &Ui, s: &State, hover: Option<usize>) {
     let link = |id: usize| if hot(id) { TEXT } else { LIT };
     let left = DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS;
 
-    ui.text(&format!("WinForge {}", update::current()), [PAD, UP_T, PAD + 130.0, UP_T + LINK_H], 12.0, 400, lerp(DIM, HEAD, 0.15), left);
+    ui.mark(PAD, UP_T + (LINK_H - 16.0) / 2.0, 16.0, lerp(DIM, HEAD, 0.15), HEAD);
+    ui.text(&format!("WinForge {}", update::current()), [PAD + 22.0, UP_T, PAD + 130.0, UP_T + LINK_H], 12.0, 400, lerp(DIM, HEAD, 0.15), left);
     if let Some(v) = update::NEWER.lock().unwrap().clone() {
         ui.text(&tf!("Новая версия {} ›", "New version {} ›", ar: "إصدار جديد {} ›", ja: "新しいバージョン {} ›", pt: "Nova versão {} ›", zh: "新版本 {} ›", es: "Nueva versión {} ›", de: "Neue Version {} ›", fr: "Nouvelle version {} ›", tr: "Yeni sürüm {} kapıda ›", tw: "新版本 {} ›", uk: "Нова версія {} ›", pl: "Nowa wersja {} ›", v), update_box(), 12.0, 600, link(ID_UPDATE), left);
     }

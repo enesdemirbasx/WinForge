@@ -9,6 +9,7 @@
             "hash": "d1323812bd1699fd124299489b5994369d503659c41aad9f275a6cf571c616ca"
         }
     },
+    "icon": "https://raw.githubusercontent.com/enesdemirbasx/WinForge/refs/heads/work/w0-m0/assets/logo/winforge.ico",
     "bin": "WinForge.exe",
     "shortcuts": [["WinForge.exe", "WinForge"]]
 }

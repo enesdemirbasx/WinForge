@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="assets/logo.svg" width="120" alt="WinForge logo">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo/winforge-mark-white.svg">
+    <img src="assets/logo/winforge-mark.svg" width="112" alt="WinForge logo">
+  </picture>
 </p>
 
 <h1 align="center">WinForge</h1>

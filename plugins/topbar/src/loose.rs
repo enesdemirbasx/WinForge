@@ -86,7 +86,7 @@ mod tests {
             r"C:\src\oz\OZ\obj\Release\OZ.exe",
             r"C:\src\tool\target\release\tool.exe",
             r"C:\src\web\node_modules\esbuild\esbuild.exe",
-            r"C:\Users\Me\AppData\Local\Temp\claude\rel-oz\OZ\OZ.exe",
+            r"C:\Users\Me\AppData\Local\Temp\scratch\rel-oz\OZ\OZ.exe",
             r"C:\Windows\Temp\setup.exe",
             r"C:\Users\Me\AppData\Local\Apps\2.0\L00ENO84.XYA\JM3B16X3.KV0\oz.a..tion_9edb\OZ.exe",
             r"D:\$Recycle.Bin\S-1-5-21\$R1.exe",

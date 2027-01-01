@@ -133,27 +133,27 @@ mod tests {
     fn one_icon_pass_lists_the_apps_folder_once() {
         let listing = || vec![
             ("Calculator".to_string(), "Microsoft.WindowsCalculator_8wekyb3d8bbwe!App".to_string()),
-            ("Claude".to_string(), "Claude_pzs8!Claude".to_string()),
+            ("Contoso".to_string(), "Contoso_pzs8!Contoso".to_string()),
             ("Skydive".to_string(), "OpenAI.Codex_pzs8!Skydive".to_string()),
             ("ChatGPT".to_string(), "OpenAI.Codex_pzs8!App".to_string()),
         ];
         let names = |n: &[&str]| n.iter().map(|s| s.to_string()).collect::<Vec<_>>();
         let asks: [(&str, &str, &[&str]); 4] = [
-            ("claude_pzs8", "", &["claude"]),
+            ("contoso_pzs8", "", &["contoso"]),
             ("microsoft.windowscalculator_8wekyb3d8bbwe", "", &[]),
             ("whatsapp_cv1g", "", &[]),
             ("openai.codex_pzs8", "", &[]),
         ];
         let ids: AppIds = RefCell::new(None);
         let unshared: Vec<_> = asks.iter().map(|&(f, known, n)| family_app_id(&ids, f, known, &names(n), listing)).collect();
-        assert_eq!(unshared, [Some("Claude_pzs8!Claude".to_string()), Some("Microsoft.WindowsCalculator_8wekyb3d8bbwe!App".to_string()), None, Some("OpenAI.Codex_pzs8!App".to_string())]);
+        assert_eq!(unshared, [Some("Contoso_pzs8!Contoso".to_string()), Some("Microsoft.WindowsCalculator_8wekyb3d8bbwe!App".to_string()), None, Some("OpenAI.Codex_pzs8!App".to_string())]);
 
         let calls = Cell::new(0);
         let shared = with_app_ids(&ids, || asks.iter().map(|&(f, known, n)| family_app_id(&ids, f, known, &names(n), || { calls.set(calls.get() + 1); listing() })).collect::<Vec<_>>());
         assert_eq!(shared, unshared);
         assert_eq!(calls.get(), 1, "four lookups, one listing");
         assert!(ids.borrow().is_none(), "the pass forgets the listing");
-        family_app_id(&ids, "claude_pzs8", "", &names(&["claude"]), || { calls.set(calls.get() + 1); listing() });
+        family_app_id(&ids, "contoso_pzs8", "", &names(&["contoso"]), || { calls.set(calls.get() + 1); listing() });
         assert_eq!(calls.get(), 2, "after the pass a lookup lists again: apps are installed and removed");
     }
 

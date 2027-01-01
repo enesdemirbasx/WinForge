@@ -1,6 +1,6 @@
 use super::*;
 
-/// "c:\program files\windowsapps\claude_5.1.0.0_x64__pzs8\app\claude.exe" -> ("claude_pzs8", "app\claude.exe"):
+/// "c:\program files\windowsapps\contoso_5.1.0.0_x64__pzs8\app\contoso.exe" -> ("contoso_pzs8", "app\contoso.exe"):
 /// the package family (name + publisher id, the same across versions) and the path inside the package folder.
 pub(crate) fn msix_family(target: &str) -> Option<(String, String)> {
     let l = target.to_lowercase();
@@ -59,7 +59,7 @@ pub(crate) unsafe fn exe_names(exe: &str) -> Vec<String> {
 }
 
 /// A pin of a Store (MSIX) app points into its versioned package folder, which is gone after every app update
-/// ("Windows cannot find ...\Claude_5.11492.5.0_x64__...\claude.exe"). Re-points the .lnk to the installed version.
+/// ("Windows cannot find ...\Contoso_5.11492.5.0_x64__...\contoso.exe"). Re-points the .lnk to the installed version.
 /// Returns the new target (lower-case), None if the target exists or is not in a package.
 pub(crate) unsafe fn fix_msix_pin(lnk: &[u16], target: &str) -> Option<String> {
     if target.is_empty() || std::path::Path::new(target).exists() {

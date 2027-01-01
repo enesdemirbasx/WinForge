@@ -1,7 +1,7 @@
 # Commits and pushes the working tree to origin/main with safety checks.
 #   publish.ps1                 commit everything that changed, push (message made from the changed files)
 #   publish.ps1 -Message "..."  same with your own message
-#   publish.ps1 -Auto           used by the Claude Stop hook: silent when there is nothing to do
+#   publish.ps1 -Auto           used by an editor task on stop: silent when there is nothing to do
 # Refuses (and unstages) when the change contains binaries, logs, big files or something that looks like a secret.
 param([string]$Message, [switch]$Auto)
 $ErrorActionPreference = 'Continue' # git writes CRLF warnings to stderr; exit codes are checked by hand

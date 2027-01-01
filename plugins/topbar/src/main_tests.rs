@@ -610,15 +610,15 @@ mod bar_tests {
 
     #[test]
     fn msix_family_from_package_path() {
-        let f = super::msix_family(r"C:\Program Files\WindowsApps\Claude_5.11492.5.0_x64__pzs8sxrjxfjjc\app\claude.exe");
-        assert_eq!(f, Some(("claude_pzs8sxrjxfjjc".into(), r"app\claude.exe".into())));
+        let f = super::msix_family(r"C:\Program Files\WindowsApps\Contoso_5.11492.5.0_x64__pzs8sxrjxfjjc\app\contoso.exe");
+        assert_eq!(f, Some(("contoso_pzs8sxrjxfjjc".into(), r"app\contoso.exe".into())));
         assert_eq!(super::msix_family(r"C:\Program Files\Steam\steam.exe"), None);
     }
 
     #[test]
-    fn stale_claude_pin_resolves_to_installed_version() {
-        // real system check: skipped where the Claude package is not installed (CI)
-        let old = r"c:\program files\windowsapps\claude_5.11492.5.0_x64__pzs8sxrjxfjjc\app\claude.exe";
+    fn stale_pin_resolves_to_installed_version() {
+        // real system check: skipped where the package is not installed (CI)
+        let old = r"c:\program files\windowsapps\contoso_5.11492.5.0_x64__pzs8sxrjxfjjc\app\contoso.exe";
         let Some((fam, _)) = super::msix_family(old) else { panic!() };
         let mut n = 0u32;
         let mut len = 0u32;
@@ -636,7 +636,7 @@ mod bar_tests {
             windows::core::Interface::cast::<IPersistFile>(&sl).unwrap().Save(windows::core::PCWSTR(super::wide(&tmp.to_string_lossy()).as_ptr()), true).unwrap();
             let lnk = super::wide(&tmp.to_string_lossy());
             let new = super::fix_msix_pin(&lnk, old).expect("re-pointed");
-            assert!(std::path::Path::new(&new).exists() && new.ends_with(r"\app\claude.exe"), "{new}");
+            assert!(std::path::Path::new(&new).exists() && new.ends_with(r"\app\contoso.exe"), "{new}");
             assert_eq!(super::lnk_target(&lnk), new);
         }
         let _ = std::fs::remove_file(&tmp);

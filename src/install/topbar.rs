@@ -163,11 +163,6 @@ pub(crate) fn bar_uninstall() -> Result<(), String> {
         });
     }
     let _ = profile_uninstall();
-    // Claude Code must not keep calling an exe that is about to go. The copy runs as the user (their settings.json).
-    let exe = bar_dir().join("topbar.exe");
-    if exe.is_file() && winforge_common::launch::executable_args(&exe, &["--claude-hooks", "off"]) {
-        std::thread::sleep(std::time::Duration::from_millis(1500)); // shortcut: not awaited, see that it ran if hooks stay behind
-    }
     let exe = bar_dir().join("topbar.exe"); // a killed bar cannot restore the taskbar itself
     let r = if exe.is_file() { run(exe.to_str().unwrap(), &["--restore"]) } else { Ok(()) };
     if !rx_dir().join("rust-explorer.exe").is_file() {

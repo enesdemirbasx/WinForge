@@ -51,7 +51,7 @@ Durum sınıfları (talimat §24):
 
 ## 2. Desteklenmeyen / eksik kalanlar ve gerekçeleri
 
-- **Antigravity status integration (M14)**: Google Antigravity için Claude Code'un hook sistemine benzer
+- **Antigravity status integration (M14)**: Google Antigravity için bir ajan aracının hook sistemine benzer
   belgelenmiş bir durum arayüzü yok. Kullanıcıdan süreç adı sezgisiyle "durum" uydurmak talimatın
   "sahte özellik koyma" kuralına aykırı olurdu; bu yüzden eklenmedi. Alternatif: Antigravity'nin
   belgelenmiş bir CLI/hook arayüzü yayımlandığında `topbar --hook` altyapısı üzerine eklenebilir.

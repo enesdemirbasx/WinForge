@@ -14,7 +14,6 @@ on:
       - '.github/workflows/issue-claim.yml'
       - '.github/workflows/labeler.yml'
       - '.github/workflows/moderation-tests.yml'
-      - '.github/workflows/no-claude-credit.yml'
       - '.github/workflows/store-manifest.yml'
       - 'tests/moderation/**'
   pull_request:

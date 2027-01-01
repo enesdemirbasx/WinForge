@@ -88,7 +88,7 @@ Tarih: 29.12.2026. Kaynak: HuhDept/WinRust v0.9.0 (`b2ee254`) + bu depodaki önc
 | Wallpaper Manager, Live Wallpapers, Wallpaper Engine video | `rust-settings/wall`, `common/src/live_wallpaper.rs`, `rs-wallpaper` | Kısmi (abonelik yok) |
 | Mod Store | `common/src/store`, `mods_rt` | Var |
 | Spotify Widget/Lyrics | `view-bar-spotify`, `rusty-lyrics` | Var |
-| Claude Code Dynamic Island | `topbar` island | Var |
+| Ajan durum kartı (harici araç hook'u) | `topbar` island | Kaldırıldı |
 | Antigravity | — | Yok |
 | Desktop Fences, Fencing, Desktop Tiling | `rust-explorer/fences`, `topbar/tiler` | Var (sheet/folder mirrors kısmi) |
 | Dynamic Island, Oxid Dock | `topbar/src/island`, `desk/dock` | Var |

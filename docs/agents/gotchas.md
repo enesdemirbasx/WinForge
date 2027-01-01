@@ -4,7 +4,7 @@ Things that are not obvious from the code and that cost time or damage a system 
 
 ## HKCU inside a packaged (MSIX) app
 
-If your shell runs inside a packaged app (for example the Claude desktop app), everything it starts, even through UAC, writes HKCU
+If your shell runs inside a packaged app (for example an MSIX app from the Store), everything it starts, even through UAC, writes HKCU
 into a private copy of the registry that the real session never sees. This lost Run keys, `ReplaceExplorer` and folder bindings.
 HKLM is real.
 

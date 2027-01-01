@@ -38,11 +38,8 @@ pub(crate) unsafe fn apply_main_scale(s: f32) -> bool {
 
 pub(super) fn run() {
     unsafe {
-        // `topbar --activate <app id>`: the short-lived helper of an elevated bar (see activate_app); no bar, no hooks
+        // `topbar --activate <app id>`: the short-lived helper of an elevated bar (see activate_app); no bar
         let argv: Vec<String> = winforge_common::launch::args().collect();
-        if crate::agent::command_line(&argv) {
-            return;
-        }
         if let Some(id) = activate_request(&argv) {
             let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
             std::process::exit(if activate_here(id) { 0 } else { 1 }); // the exit code tells whether the app started

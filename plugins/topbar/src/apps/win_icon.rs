@@ -16,7 +16,7 @@ pub(crate) fn is_app_frame(exe: &str) -> bool {
 /// get the host's icon: those keep the window's own icon.
 pub(crate) unsafe fn win_icon(w: HWND, aumid: &str) -> HICON {
     // A window that names its own icon (PKEY_AppUserModel_RelaunchIconResource, as Explorer's taskbar honours) keeps it:
-    // two profiles of one app (Claude Desktop, browser profiles) then look apart, without a pin for each
+    // two profiles of one app (browser profiles, a second account of an app) then look apart, without a pin for each
     let res = win_relaunch_icon(w);
     if !res.is_empty() {
         let ic = cached_exe_icon(&format!("relaunch:{res}"), || relaunch_icon(&res, icon_px()));

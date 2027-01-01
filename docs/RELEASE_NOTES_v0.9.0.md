@@ -5,11 +5,11 @@ ayarlarını ve daha fazlasını Rust ile yazılmış küçük programlarla değ
 
 ## İndirme
 
-- **WinForge Ultimate Installer.exe** — tek dosya: grafik kurulum + tüm bileşenler gömülü (47,7 MB)
+- **WinForge Ultimate Installer.exe** — tek dosya: grafik kurulum + tüm bileşenler gömülü (47,9 MB)
 - **WinForge.exe** — yalnız kurucu (otomatik güncelleme / Scoop için)
 
 SHA-256 (iki dosya aynı derlemedir):
-`d1323812bd1699fd124299489b5994369d503659c41aad9f275a6cf571c616ca`
+`66f55b5bd0b6e441ded53753045abcb02f694433fa659f39f46fdd9a3387e0d2`
 
 > **Kod imzası yok.** SmartScreen ilk açılışta uyarı gösterebilir: **More info → Run anyway**, UAC'de **Evet**.
 

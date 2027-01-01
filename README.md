@@ -24,8 +24,8 @@ Görev çubuğu, dosya yöneticisi, arama, görev yöneticisi, ayarlar ve daha f
 
 | Dosya | Açıklama | Boyut | SHA-256 |
 |---|---|---|---|
-| **[WinForge Ultimate Installer.exe](https://github.com/enesdemirbasx/WinForge/releases/latest)** | Tek dosya: grafik kurulum + tüm bileşenler gömülü | 47,7 MB | `d1323812bd1699fd124299489b5994369d503659c41aad9f275a6cf571c616ca` |
-| **WinForge.exe** | Yalnız kurucu (auto-update / Scoop için) | 47,7 MB | aynı derleme |
+| **[WinForge Ultimate Installer.exe](https://github.com/enesdemirbasx/WinForge/releases/latest)** | Tek dosya: grafik kurulum + tüm bileşenler gömülü | 47,9 MB | `66f55b5bd0b6e441ded53753045abcb02f694433fa659f39f46fdd9a3387e0d2` |
+| **WinForge.exe** | Yalnız kurucu (auto-update / Scoop için) | 47,9 MB | aynı derleme |
 
 > **Kod imzası yok.** Sertifika kullanılmadığı için Windows SmartScreen ilk açılışta
 > *"Windows korumalı bilgisayarınızı korudu"* uyarısı gösterebilir. Dosyayı Windows

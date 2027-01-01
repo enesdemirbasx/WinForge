@@ -100,19 +100,21 @@ pub(super) fn write_opt(name: &str, v: u32, hint: usize) {
     if let Some(d) = appdata_dir() {
         write_opt_in(&d, name, v);
     }
-    reload_topbar(hint);
+    if !reload_topbar(hint) {
+        crate::input::note(t!("Панель не запущена: изменится при следующем запуске", "The bar is not running: this applies on its next start", ar: "الشريط غير مشغّل: يُطبَّق عند تشغيله التالي", ja: "バーは起動していません: 次回の起動時に反映されます", pt: "A barra não está em execução: aplica-se na próxima vez que iniciar", zh: "任务栏未运行：将在下次启动时生效", es: "La barra no está en ejecución: se aplicará en el próximo inicio", de: "Die Leiste läuft nicht: gilt beim nächsten Start", fr: "La barre n’est pas lancée : s’appliquera au prochain démarrage", tr: "Bar çalışmıyor: bir sonraki başlatmada uygulanacak", tw: "工作列未執行：將在下次啟動時生效", ko: "바가 실행 중이 아닙니다: 다음 시작 시 적용됩니다", uk: "Панель не запущено: застосується під час наступного запуску", pl: "Pasek nie jest uruchomiony: zmiana zadziała przy następnym starcie").into());
+    }
 }
 
-pub(crate) fn reload_topbar(hint: usize) {
+/// Tells the running bar that an option file changed. Returns false when the bar window was not found or the
+/// message could not be posted (the file is saved either way and is read at the next bar start).
+pub(crate) fn reload_topbar(hint: usize) -> bool {
     let hw = look::topbar_hwnd();
     if hw.is_null() {
-        return;
+        return false;
     }
     unsafe {
         let msg = RegisterWindowMessageW(wide("WinForgeReloadBarOpts").as_ptr());
-        if msg != 0 {
-            PostMessageW(hw, msg, hint, 0);
-        }
+        msg != 0 && PostMessageW(hw, msg, hint, 0) != 0
     }
 }
 

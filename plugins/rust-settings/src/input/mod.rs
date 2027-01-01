@@ -153,16 +153,14 @@ pub(super) unsafe fn display_or_mute(_hwnd: HWND, op: Op) {
         Op::Pac => unsafe { open_prompt(_hwnd, Prompt::Proxy(true)) },
         Op::DnsCustom => unsafe { open_prompt(_hwnd, Prompt::Dns(net::dns::custom_prefill())) },
         Op::NightSchedule => unsafe { open_prompt(_hwnd, Prompt::NightSchedule) },
-        Op::WinForgeAutoUpdate => {
-            if let Some(on) = winforge_autoupdate_on() {
-                set_winforge_autoupdate(!on);
-            }
-        }
-        Op::WinForgeNotifyOnly => {
-            if let Some(on) = winforge_notify_only_on() {
-                set_winforge_notify_only(!on);
-            }
-        }
+        Op::WinForgeAutoUpdate => match winforge_autoupdate_on() {
+            Some(on) => set_winforge_autoupdate(!on),
+            None => note(t!("WinForge не установлен в Program Files\\WinForge", "WinForge is not installed under Program Files\\WinForge", ar: "WinForge غير مثبت في Program Files\\WinForge", ja: "WinForge は Program Files\\WinForge にインストールされていません", pt: "WinForge não está instalado em Program Files\\WinForge", zh: "WinForge 未安装到 Program Files\\WinForge", es: "WinForge no está instalado en Program Files\\WinForge", de: "WinForge ist nicht unter Program Files\\WinForge installiert", fr: "WinForge n’est pas installé dans Program Files\\WinForge", tr: "WinForge, Program Files\\WinForge altında yüklü değil", tw: "WinForge 未安裝於 Program Files\\WinForge", ko: "WinForge가 Program Files\\WinForge에 설치되어 있지 않습니다", uk: "WinForge не встановлено в Program Files\\WinForge", pl: "WinForge nie jest zainstalowany w Program Files\\WinForge").into()),
+        },
+        Op::WinForgeNotifyOnly => match winforge_notify_only_on() {
+            Some(on) => set_winforge_notify_only(!on),
+            None => note(t!("WinForge не установлен в Program Files\\WinForge", "WinForge is not installed under Program Files\\WinForge", ar: "WinForge غير مثبت في Program Files\\WinForge", ja: "WinForge は Program Files\\WinForge にインストールされていません", pt: "WinForge não está instalado em Program Files\\WinForge", zh: "WinForge 未安装到 Program Files\\WinForge", es: "WinForge no está instalado en Program Files\\WinForge", de: "WinForge ist nicht unter Program Files\\WinForge installiert", fr: "WinForge n’est pas installé dans Program Files\\WinForge", tr: "WinForge, Program Files\\WinForge altında yüklü değil", tw: "WinForge 未安裝於 Program Files\\WinForge", ko: "WinForge가 Program Files\\WinForge에 설치되어 있지 않습니다", uk: "WinForge не встановлено в Program Files\\WinForge", pl: "WinForge nie jest zainstalowany w Program Files\\WinForge").into()),
+        },
         Op::BarFlag(id) => topbar_opts::toggle_flag(id),
         Op::Terminal => {
             use winforge_common::terminal;

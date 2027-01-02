@@ -1,15 +1,15 @@
 {
-    "version": "0.9.0",
+    "version": "0.10.0",
     "description": "WinForge: rebuild parts of Windows with small Rust programs: taskbar, search, file manager, Task Manager and more (fork of WinRust, MIT/Apache-2.0)",
     "homepage": "https://github.com/enesdemirbasx/WinForge",
     "license": "MIT|Apache-2.0",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/enesdemirbasx/WinForge/releases/download/v0.9.0/WinForge.exe",
-            "hash": "66f55b5bd0b6e441ded53753045abcb02f694433fa659f39f46fdd9a3387e0d2"
+            "url": "https://github.com/enesdemirbasx/WinForge/releases/download/v0.10.0/WinForge.exe",
+            "hash": "65f7177902d77362a62ded766e42157683708c517e1b35a319176474147baf10"
         }
     },
     "icon": "https://raw.githubusercontent.com/enesdemirbasx/WinForge/refs/heads/work/w0-m0/assets/logo/winforge.ico",
     "bin": "WinForge.exe",
-    "shortcuts": [["WinForge.exe", "WinForge"]]
+    "shortcuts": [["WinForge.exe", "WinForge"]]]
 }

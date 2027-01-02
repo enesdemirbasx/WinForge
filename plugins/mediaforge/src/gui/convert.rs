@@ -1,4 +1,4 @@
-//! Convert tab: batch conversion of any number of files to one of the 55 supported formats.
+//! Convert tab: batch conversion of any number of files to one of the 56 supported formats.
 use super::controls::*;
 use super::convert_job::{self, Item};
 use super::*;

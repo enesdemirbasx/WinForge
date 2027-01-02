@@ -82,6 +82,7 @@ pub const FORMATS: &[Format] = &[
     f("mka", "mka", "Matroska audio (Opus)", Kind::Audio, Backend::Ffmpeg, &["-vn", "-c:a", "libopus", "-b:a", "128k", "-f", "matroska"]),
     // --- video ---
     f("mp4", "mp4", "MP4 (H.264 / AAC)", Kind::Video, Backend::Ffmpeg, &["-c:v", "libx264", "-preset", "medium", "-crf", "23", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-f", "mp4"]),
+    f("hevc", "mp4", "MP4 (H.265 / HEVC / AAC)", Kind::Video, Backend::Ffmpeg, &["-c:v", "libx265", "-preset", "medium", "-crf", "28", "-tag:v", "hvc1", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-f", "mp4"]),
     f("mkv", "mkv", "Matroska (H.264 / AAC)", Kind::Video, Backend::Ffmpeg, &["-c:v", "libx264", "-preset", "medium", "-crf", "23", "-c:a", "aac", "-b:a", "160k", "-f", "matroska"]),
     f("webm", "webm", "WebM (VP9 / Opus)", Kind::Video, Backend::Ffmpeg, &["-c:v", "libvpx-vp9", "-crf", "32", "-b:v", "0", "-c:a", "libopus", "-b:a", "128k", "-f", "webm"]),
     f("mov", "mov", "QuickTime (H.264 / AAC)", Kind::Video, Backend::Ffmpeg, &["-c:v", "libx264", "-crf", "23", "-c:a", "aac", "-f", "mov"]),

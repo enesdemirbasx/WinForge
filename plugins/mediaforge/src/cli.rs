@@ -129,7 +129,19 @@ pub fn help_text() -> String {
     .join("\r\n")
 }
 
+/// Explorer's right-click verbs run without a console: report a failure in a message box instead of stderr.
+fn alert(e: &str) {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{MB_ICONERROR, MB_OK, MB_SETFOREGROUND, MB_TOPMOST, MessageBoxW};
+    let text: Vec<u16> = format!("{e}\0").encode_utf16().collect();
+    let title: Vec<u16> = "WinForge Media Studio\0".encode_utf16().collect();
+    unsafe {
+        MessageBoxW(std::ptr::null_mut(), text.as_ptr(), title.as_ptr(), MB_OK | MB_ICONERROR | MB_TOPMOST | MB_SETFOREGROUND);
+    }
+}
+
 pub fn run(args: Vec<String>) -> i32 {
+    let alert_errors = args.iter().skip(1).any(|a| a.eq_ignore_ascii_case("--alert"));
+    let args: Vec<String> = args.into_iter().filter(|a| !a.eq_ignore_ascii_case("--alert")).collect();
     let cmd = args.get(1).map(|s| s.to_ascii_lowercase());
     let rest: Vec<String> = args.iter().skip(2).cloned().collect();
     let r = match cmd.as_deref() {
@@ -151,6 +163,9 @@ pub fn run(args: Vec<String>) -> i32 {
         Ok(()) => 0,
         Err(e) => {
             eprintln!("error: {e}");
+            if alert_errors {
+                alert(&e);
+            }
             1
         }
     }

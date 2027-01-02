@@ -49,7 +49,12 @@ fn animated_src(input: &Path) -> bool {
 pub fn convert(input: &Path, dst: &Format, opt: &ConvertOpts, cancel: &AtomicBool, prog: &mut dyn FnMut(f64)) -> Result<PathBuf, String> {
     require_file(input)?;
     prog(0.0);
-    let out = atomic::target(input, opt.out_dir.as_deref(), formats::file_ext(dst), opt.overwrite);
+    // H.265 shares the .mp4 extension with H.264: a suffix keeps both files apart next to the source.
+    let out = if dst.id == "hevc" {
+        atomic::named_target(input, "_h265", opt.out_dir.as_deref(), formats::file_ext(dst), opt.overwrite)
+    } else {
+        atomic::target(input, opt.out_dir.as_deref(), formats::file_ext(dst), opt.overwrite)
+    };
     match dst.backend {
         Backend::Text => {
             let bytes = fs::read(input).map_err(|e| format!("{}: {e}", input.display()))?;

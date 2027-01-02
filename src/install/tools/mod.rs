@@ -2,6 +2,7 @@
 use crate::*;
 
 mod apps;
+mod convert_menu;
 mod wintools;
 
 pub(crate) use apps::*;

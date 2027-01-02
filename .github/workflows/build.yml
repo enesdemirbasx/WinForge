@@ -58,8 +58,26 @@ jobs:
         run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test-wintools-links.ps1
       - name: Clippy and tests
         run: powershell -ExecutionPolicy Bypass -File scripts\check.ps1
+      - name: Name installer and write SHA256SUMS.txt
+        if: github.event_name == 'push' && matrix.artifact == 'WinForge'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target/release/plugin-launcher.exe dist/WinForgeSetup-x64.exe -Force
+          $sha = (Get-FileHash dist/WinForgeSetup-x64.exe -Algorithm SHA256).Hash.ToLower()
+          [IO.File]::WriteAllText("dist/SHA256SUMS.txt", "$sha  WinForgeSetup-x64.exe`n", (New-Object Text.UTF8Encoding $false))
+          Write-Host "SHA-256: $sha"
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && matrix.artifact == 'WinForge'
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            target/release/plugin-launcher.exe
+            dist/WinForgeSetup-x64.exe
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && matrix.artifact != 'WinForge'
         with:
           name: ${{ matrix.artifact }}
           path: target/release/plugin-launcher.exe

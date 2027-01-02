@@ -22,7 +22,12 @@ if (Test-Path $dir) { Remove-Item $dir -Recurse -Force }
 New-Item -ItemType Directory $dir | Out-Null
 $exe = Join-Path $dir 'WinForge.exe'
 Copy-Item "$root\target\release\plugin-launcher.exe" $exe -Force
+# the installer download name (same bytes as WinForge.exe) and a checksum list of every asset
+$setup = Join-Path $dir 'WinForgeSetup-x64.exe'
+Copy-Item "$root\target\release\plugin-launcher.exe" $setup -Force
 $sha = { param($p) (Get-FileHash $p -Algorithm SHA256).Hash.ToLower() }
+$sums = @("$(& $sha $exe)  WinForge.exe", "$(& $sha $setup)  WinForgeSetup-x64.exe")
+[IO.File]::WriteAllText((Join-Path $dir 'SHA256SUMS.txt'), ($sums -join "`n") + "`n", (New-Object Text.UTF8Encoding $false))
 # manifest names are the payload.txt names; the asset gets dots for spaces (GitHub would rename it that way anyway)
 $lines = @('winforge-manifest 1', "version $Version", "$(& $sha $exe) WinForge.exe")
 # only WinForge.exe is attached (the plugins ride inside it); the manifest lists it alone, which the auto-updater accepts

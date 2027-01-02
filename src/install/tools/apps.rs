@@ -160,12 +160,30 @@ pub(crate) fn pu_uninstall() -> Result<(), String> {
     Ok(())
 }
 
-/// Media Studio: file conversion, photo and video editing, background removal. Nothing in Windows is replaced.
+use super::convert_menu::{CONVERT_MENU_KEY, convert_menu_reg, reg_utf16};
+
+fn mv_register_menu() -> Result<(), String> {
+    let exe = mv_dir().join("mediaforge.exe").display().to_string();
+    let f = mv_dir().join("context-menu.reg");
+    fs::write(&f, reg_utf16(&convert_menu_reg(&exe))).map_err(|e| format!("{}: {e}", f.display()))?;
+    let r = run("reg", &["import", &f.display().to_string()]);
+    let _ = fs::remove_file(&f);
+    r
+}
+
+fn mv_unregister_menu() {
+    let _ = run("reg", &["delete", CONVERT_MENU_KEY, "/f"]);
+}
+
+/// Media Studio: file conversion, photo and video editing, background removal. Adds the file right-click menu.
 pub(crate) fn mv_install() -> Result<(), String> {
-    tool_install("mediaforge.exe", &mv_dir(), Some("WinForge Media Studio"))
+    tool_install("mediaforge.exe", &mv_dir(), Some("WinForge Media Studio"))?;
+    mv_register_menu()
 }
 
 pub(crate) fn mv_uninstall() -> Result<(), String> {
+    mv_unregister_menu();
     tool_remove("mediaforge.exe", &mv_dir(), Some("WinForge Media Studio"));
     Ok(())
 }
+

@@ -77,6 +77,7 @@ fn keys_of(st: &State) -> Vec<String> {
     st.items.iter().filter(|i| st.sel.contains(&i.key)).map(|i| i.key.clone()).collect()
 }
 
+#[cfg(test)] // only the tests read the selection back; the UI asks `snapshot()`/`is_selected`
 pub fn selected_keys() -> Vec<String> {
     lock().as_ref().map(keys_of).unwrap_or_default()
 }

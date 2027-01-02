@@ -24,8 +24,10 @@ Görev çubuğu, dosya yöneticisi, arama, görev yöneticisi, ayarlar ve daha f
 
 | Dosya | Açıklama | Boyut | SHA-256 |
 |---|---|---|---|
-| **[WinForge Ultimate Installer.exe](https://github.com/enesdemirbasx/WinForge/releases/latest)** | Tek dosya: grafik kurulum + tüm bileşenler gömülü | 47,9 MB | `66f55b5bd0b6e441ded53753045abcb02f694433fa659f39f46fdd9a3387e0d2` |
-| **WinForge.exe** | Yalnız kurucu (auto-update / Scoop için) | 47,9 MB | aynı derleme |
+| **[WinForgeSetup-x64.exe](https://github.com/enesdemirbasx/WinForge/releases/latest)** | Tek dosya: grafik kurulum + tüm bileşenler (medya stüdyosu dahil) gömülü | 50,0 MB | `65f7177902d77362a62ded766e42157683708c517e1b35a319176474147baf10` |
+| **WinForge.exe** | Aynı baytlar (auto-update / Scoop için) | 50,0 MB | aynı derleme |
+
+Sürümler `SHA256SUMS.txt` dosyasıyla birlikte yayımlanır. Türkçe README: [README_TR.md](README_TR.md) · Değişiklikler: [CHANGELOG.md](CHANGELOG.md).
 
 > **Kod imzası yok.** Sertifika kullanılmadığı için Windows SmartScreen ilk açılışta
 > *"Windows korumalı bilgisayarınızı korudu"* uyarısı gösterebilir. Dosyayı Windows
@@ -34,7 +36,7 @@ Görev çubuğu, dosya yöneticisi, arama, görev yöneticisi, ayarlar ve daha f
 
 ## 🚀 Kurulum
 
-1. Yukarıdaki **WinForge Ultimate Installer.exe** dosyasını indirin ve çift tıklayın.
+1. Yukarıdaki **WinForgeSetup-x64.exe** dosyasını indirin ve çift tıklayın.
 2. SmartScreen uyarısı çıkarsa **More info → Run anyway**; UAC sorarsa **Evet**.
 3. İlk açılışta dil seçilir (English, Русский, Türkçe) ve bileşen kartları gelir.
 4. Kurmak istediğiniz bileşenleri seçin. **"Explorer'ı değiştir"** ayrı ve **varsayılan olarak kapalıdır**.
@@ -69,10 +71,29 @@ yaptığı her değişikliği `C:\ProgramData\WinForge\journal\` altındaki işl
 | **rust-shortcuts** | Klavye kısayolları yönetimi |
 | **rs-wallpaper** | Video ve görsel duvar kâğıdı: çoklu monitör, Wallpaper Engine abonelikleri, hız/ses, oyunda duraklatma |
 | **photoview** | Hızlı fotoğraf görüntüleyici (11 uzantı) |
+| **mediaforge** | **WinForge Media Studio**: dosya dönüştürücü (56 çıktı biçimi), fotoğraf düzenleyici, arka plan silme, video araçları (H.264/H.265) + Explorer sağ tık menüsü **"WinForge ile Dönüştür"** |
 | **view-bar-spotify**, **rusty-lyrics** | Şu an çalan parça çubuğu ve senkron sözler |
 | **wiztree** | Disk alanı ağaç görünümü |
 | **oxid-settings** | Tema ve renk ince ayarları |
 | **reshell** | Alt görev çubuğu / kabuk yardımcıları |
+
+## 🎬 WinForge Media Studio (`mediaforge`)
+
+Tek pencere, dört sekme (ekran görüntüleri `screenshots/` klasöründe):
+
+- **Dönüştür** — 56 çıktı biçimi: görsel (PNG, JPEG, WebP, AVIF, BMP, GIF, TIFF, ICO, TGA, PNM, JPEG XL, QOI, DDS, HDR…),
+  ses (MP3, WAV, FLAC, OGG, Opus, AAC, M4A, WMA, AIFF…), video (MP4 H.264, **MP4 H.265/HEVC**, MKV, WebM, MOV, AVI, GIF…),
+  belge/arşiv. Toplu dönüştürme, işler geçmişi.
+- **Fotoğraf** — döndür, aynala, kırp, yeniden boyutlandır, parlaklık/kontrast/doygunluk, hazır filtreler, bulanıklık/keskinleştirme,
+  metin filigranı; PNG/JPEG/WebP/BMP/ICO kaydet.
+- **Arka Plan** — köşe rengine göre arka plan silme (tolerans, yumuşatma, saydam veya düz renk dolgu).
+- **Video** — bilgi, kesme, kırpma, ölçekleme, hız, döndürme/aynalama, ses seviyesi, harici ses, H.264/H.265 render, ffmpeg filtresi.
+- **Sağ tık menüsü** — eklenti kurulunca her dosyada **"WinForge ile Dönüştür"** alt menüsü: WebP, PNG, JPG,
+  MP4 (H.264), MP4 (H.265/HEVC), MP3, WAV. Komutlar `mediaforge.exe convert "%1" --to <biçim> --alert` çağırır.
+  Windows 11'de klasik menüde ("Diğer seçenekler") görünür. Eklenti kaldırılınca kayıt silinir.
+- Ses/video için sistemde **FFmpeg** (`ffmpeg.exe`, `ffprobe.exe`) gerekir; gömülü değildir.
+- **Henüz yok:** fotoğrafta katman, maske, fırça, seçim, eğriler, renk dengesi, proje dosyası; videoda çok kanallı zaman çizelgesi,
+  geçiş, anahtar kare, metin ve proje dosyası. Ayrıntı: [README_TR.md](README_TR.md#bilinen-sınırlamalar).
 
 Ek yetenekler: **Desktop Fences** (masaüstü çitleri, Sheets, klasör aynaları), **Speed / Gaming Mode / Work Mode**
 performans profilleri (varsayılan kapalı, yalnız bilinen oyunlar ve pil durumunda tetiklenir), **Mod Store**
@@ -93,6 +114,10 @@ performans profilleri (varsayılan kapalı, yalnız bilinen oyunlar ve pil durum
 - **Önce sanal makinede deneyin:** Geliştirme ve ilk testler Hyper-V VM üzerinde yapıldı; ana bilgisayarınızda
   denemeden önce geri dönüş noktası alın.
 - **ARM64 yoktur**; derleme Windows 10/11 x64 içindir.
+- **Bilinen sınırlamalar:** kurucu `requireAdministrator` manifest ile çalışır (normal kullanıcı yetkili `asInvoker` arayüz + ayrı
+  yükseltilmiş yardımcı mimarisi henüz yok); Windows 11'in yeni sağ tık menüsü için paketlenmiş kabuk uzantısı yok;
+  Media Studio'nun katman/maske/eğri ve zaman çizelgesi/anahtar kare özellikleri henüz yoktur. Tam liste: [README_TR.md](README_TR.md#bilinen-sınırlamalar)
+  ve [docs/FINAL_RELEASE_REPORT.md](docs/FINAL_RELEASE_REPORT.md).
 
 ## 🛠️ Kaynaktan derleme
 
@@ -105,7 +130,7 @@ cargo build --release --locked -p plugin-launcher
 ```
 
 `payload.txt` içindeki dosyalar `payload\` klasörüne kopyalanır ve kurucuya gömülür:
-`scripts\build-ultimate.ps1` → `dist\WinForge Ultimate Installer.exe`.
+`scripts\build-ultimate.ps1` → `dist\WinForgeSetup-x64.exe` (+ aynı baytlar `dist\WinForge.exe`).
 Testler: `cargo test --workspace`, `python -X utf8 scripts/check-adr-lines.py`, `python -X utf8 scripts/check-zh-tw.py`.
 
 ## 📄 Lisans
@@ -125,7 +150,7 @@ sürümü değildir ve onunla adı, logosu veya dağıtımı bakımından bir ba
 <summary><b>Türkçe kısa özet</b></summary>
 
 **WinForge**, Windows 11'in görev çubuğunu, dosya yöneticisini, aramasını, görev yöneticisini, ayarlarını ve daha fazlasını
-Rust ile yazılmış küçük programlarla değiştiren tek dosyalık bir kurulum paketidir. **WinForge Ultimate Installer.exe**
+Rust ile yazılmış küçük programlarla değiştiren tek dosyalık bir kurulum paketidir. **WinForgeSetup-x64.exe**
 dosyasını indirip çift tıklayın; SmartScreen uyarısında *Daha fazla bilgi → Yine de çalıştır*, UAC'de *Evet* deyin,
 bileşenleri seçin. Explorer değiştirme seçeneği ayrıdır ve kapalı gelir. Kurulumdan önce geri dönüş noktası alın;
 sorun olursa `Ctrl+Alt+Del → Task Manager → Run new task → explorer.exe` ya da `WinForge Recovery` kısayolu ile dönün.

@@ -1,6 +1,6 @@
 [package]
 name = "plugin-launcher"
-version = "0.9.0"
+version = "0.10.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 
@@ -8,6 +8,10 @@ license = "MIT OR Apache-2.0"
 name = "plugin-launcher"
 path = "src/main.rs"
 test = false # the embedded manifest demands admin: a test exe could not start from a normal shell
+
+[[test]]
+name = "install-convert-menu"
+path = "src/install/tools/convert_menu.rs"
 
 [[test]]
 name = "wintools-links"

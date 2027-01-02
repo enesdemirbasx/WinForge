@@ -1,4 +1,4 @@
-//! MediaForge: file converter (55 formats), photo editor, background remover and video editor.
+//! MediaForge: file converter (56 formats), photo editor, background remover and video editor.
 //! Run with no arguments to open the window; with arguments it behaves as a console tool.
 #![windows_subsystem = "windows"]
 #![allow(unsafe_op_in_unsafe_fn)]

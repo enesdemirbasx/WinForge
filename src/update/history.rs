@@ -122,7 +122,7 @@ mod tests {
         assert_eq!(line.matches('|').count(), 4);
         let back = parse_line(&line).unwrap();
         assert_eq!(back.ts, e.ts);
-        assert_eq!(back.ok, false);
+        assert!(!back.ok);
         assert_eq!(back.note, "HTTP 404 retry later");
         assert!(parse_line("garbage").is_none());
         assert!(parse_line("1|developer|v1|maybe|x").is_none());

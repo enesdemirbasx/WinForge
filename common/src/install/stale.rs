@@ -27,6 +27,7 @@ pub fn component_exe_paths(id: &str) -> Vec<PathBuf> {
         "wintools" => vec![pf.join(r"wintools\wintools.exe")],
         "debloat" => vec![pf.join(r"debloat\debloat.exe")],
         "purge" => vec![pf.join(r"purge\purge.exe")],
+        "mediaforge" => vec![pf.join(r"mediaforge\mediaforge.exe")],
         _ => vec![],
     }
 }
@@ -184,7 +185,7 @@ pub fn restart_stale_component(
                     night_light = crate::reg::get_dword(r"HKCU\Software\WinForge\NightLight", "Kelvin").is_some_and(|k| k > 0).then(|| path.clone());
                     (None, !windows.is_empty())
                 }
-                "oxid-settings.exe" | "photoview.exe" | "debloat.exe" | "purge.exe" => (None, false),
+                "oxid-settings.exe" | "photoview.exe" | "debloat.exe" | "purge.exe" | "mediaforge.exe" => (None, false),
                 _ => (None, true),
             };
             if should_relaunch {

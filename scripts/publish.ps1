@@ -3,14 +3,14 @@
 #   publish.ps1 -Message "..."  same with your own message
 #   publish.ps1 -Auto           used by an editor task on stop: silent when there is nothing to do
 # Refuses (and unstages) when the change contains binaries, logs, big files or something that looks like a secret.
-param([string]$Message, [switch]$Auto)
+param([string]$Message, [switch]$Auto, [string]$Remote = 'origin', [string]$Branch = 'main')
 $ErrorActionPreference = 'Continue' # git writes CRLF warnings to stderr; exit codes are checked by hand
 Set-Location (Split-Path $PSScriptRoot)
 
 function Fail($m) { git reset -q 2>&1 | Out-Null; Write-Host "publish: NOT pushed - $m" -ForegroundColor Yellow; exit 1 }
 
-if ((git remote get-url origin) -notmatch 'github\.com[/:]enesdemirbasx/WinForge') { Fail 'origin is not enesdemirbasx/WinForge' }
-if ((git branch --show-current) -ne 'main') { Fail 'not on main' }
+if ((git remote get-url $Remote) -notmatch 'github\.com[/:]enesdemirbasx/WinForge') { Fail "$Remote is not enesdemirbasx/WinForge" }
+if ((git branch --show-current) -ne $Branch) { Fail "not on $Branch" }
 if (-not (git status --porcelain)) { if (-not $Auto) { Write-Host 'publish: nothing to commit' }; exit 0 }
 
 git add -A 2>&1 | Out-Null
@@ -31,6 +31,6 @@ if (-not $Message) {
 }
 # No Co-Authored-By / assistant attribution: the repo owner asked for that.
 git commit -q -m $Message
-git push -q origin main
+git push -q $Remote $Branch
 if ($LASTEXITCODE) { Fail 'git push failed' }
 Write-Host "publish: pushed - $Message"

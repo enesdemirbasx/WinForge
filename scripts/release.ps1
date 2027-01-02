@@ -4,7 +4,7 @@
 # For the auto-updater (src/update) it also uploads manifest.txt and manifest.sig, signed with the
 # private key in %USERPROFILE%\.winforge\update-signing.key (tools/winforge-sign). Without that key the release stops.
 # Finally it points bucket/winforge.json (Scoop) at the new release.
-param([Parameter(Mandatory)][string]$Version, [string]$Notes)
+param([Parameter(Mandatory)][string]$Version, [string]$Notes, [string]$Remote = 'origin', [string]$Branch = 'main')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 Set-Location $root
@@ -31,12 +31,13 @@ $manifest = Join-Path $dir 'manifest.txt'
 & "$root\target\release\winforge-sign.exe" sign $manifest (Join-Path $dir 'manifest.sig')
 if ($LASTEXITCODE) { throw 'signing failed: is the key in %USERPROFILE%\.winforge\update-signing.key?' }
 $assets = @(Get-ChildItem $dir | ForEach-Object FullName)
-& "$PSScriptRoot\publish.ps1" -Message "Release $Version"
-# publish.ps1 fails without stopping this script (main moved while we built): never tag a commit main does not have
-$remote = "$(git ls-remote origin refs/heads/main)".Split("`t")[0]
-if ($remote -ne (git rev-parse HEAD)) { throw "main on GitHub is not this commit: merge origin/main and run the release again" }
+& "$PSScriptRoot\publish.ps1" -Message "Release $Version" -Remote $Remote -Branch $Branch
+if ($LASTEXITCODE) { throw "publish.ps1 failed; nothing was tagged" }
+# never tag a commit the branch on GitHub does not have
+$remote = "$(git ls-remote $Remote "refs/heads/$Branch")".Split("`t")[0]
+if ($remote -ne (git rev-parse HEAD)) { throw "$Branch on GitHub is not this commit: merge $Remote/$Branch and run the release again" }
 git tag $Version
-git push origin $Version
+git push $Remote $Version
 if ($Notes) {
     # through a file: Windows PowerShell mangles double quotes inside a multi-line argument to a native exe
     $nf = Join-Path $env:TEMP "winforge-notes-$Version.md"
@@ -53,4 +54,4 @@ $json = $json -replace '"version": "[^"]*"', "`"version`": `"$($Version.TrimStar
 $json = $json -replace '/download/v[^/]+/', "/download/$Version/"
 $json = $json -replace '"hash": "[^"]*"', "`"hash`": `"$(& $sha $exe)`""
 [IO.File]::WriteAllText($bucket, $json)
-& "$PSScriptRoot\publish.ps1" -Message "Scoop: $Version"
+& "$PSScriptRoot\publish.ps1" -Message "Scoop: $Version" -Remote $Remote -Branch $Branch

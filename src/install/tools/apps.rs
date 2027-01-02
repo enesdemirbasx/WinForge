@@ -159,3 +159,13 @@ pub(crate) fn pu_uninstall() -> Result<(), String> {
     tool_remove("purge.exe", &pu_dir(), None);
     Ok(())
 }
+
+/// Media Studio: file conversion, photo and video editing, background removal. Nothing in Windows is replaced.
+pub(crate) fn mv_install() -> Result<(), String> {
+    tool_install("mediaforge.exe", &mv_dir(), Some("WinForge Media Studio"))
+}
+
+pub(crate) fn mv_uninstall() -> Result<(), String> {
+    tool_remove("mediaforge.exe", &mv_dir(), Some("WinForge Media Studio"));
+    Ok(())
+}

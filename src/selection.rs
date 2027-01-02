@@ -80,7 +80,7 @@ pub(crate) fn update_action(name: &str, bulk: bool, yes: bool) -> UpdateAction {
 
 /// The tools that replace nothing in Windows: the window installs them without questions.
 pub(crate) fn replaces_nothing(name: &str) -> bool {
-    matches!(name, "wiztree" | "photoview" | "rust-settings")
+    matches!(name, "wiztree" | "photoview" | "mediaforge" | "rust-settings")
 }
 
 /// What the window has picked when it opens: what is installed, and on a system without WinForge the tools that replace nothing.
@@ -149,7 +149,7 @@ mod tests {
             assert!(!preselected(name, false, true), "{name}");
             assert!(preselected(name, true, false), "{name}");
         }
-        for name in ["wiztree", "photoview", "rust-settings"] {
+        for name in ["wiztree", "photoview", "mediaforge", "rust-settings"] {
             assert!(preselected(name, false, true), "{name}");
             assert!(!preselected(name, false, false), "{name}"); // removed on purpose earlier: not picked again
         }

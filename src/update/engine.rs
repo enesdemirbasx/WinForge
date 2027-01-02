@@ -189,7 +189,7 @@ pub(crate) fn check_release(
     }
     let msg = if done.is_empty() { winforge_common::install::up_to_date(&m.version) } else { tf!("{}: обновлено {}", "{}: updated {}", ar: "{}: حُدّث {}", ja: "{}: {} を更新しました", pt: "{}: atualizado {}", zh: "{}：已更新 {}", es: "{}: actualizado {}", de: "{}: {} aktualisiert", fr: "{} : {} mis à jour", tr: "{}: {} güncellendi", tw: "{}：已更新 {}", uk: "{}: оновлено {}", pl: "{}: zaktualizowano {}", m.version, done.join(", ")) };
     if errs.is_empty() {
-        if cfg.only.is_none() {
+        if cfg.only.is_none() && !done.is_empty() {
             fs::write(&vfile, &m.version).map_err(|e| format!("{msg}; version.txt: {e}"))?; // failed files are retried: the version is recorded only when all went through
         }
         Ok(msg)

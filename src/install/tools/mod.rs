@@ -88,6 +88,10 @@ pub(crate) fn db_dir() -> PathBuf {
     program_files().join("debloat")
 }
 
+pub(crate) fn mv_dir() -> PathBuf {
+    program_files().join("mediaforge")
+}
+
 /// Copies `exe` out of the payload into `dir` (an update: the running copy is killed first) and adds the Start Menu shortcut `lnk`.
 pub(crate) fn tool_install(exe: &str, dir: &Path, lnk: Option<&str>) -> Result<(), String> {
     with_payload(&[exe], |d| {

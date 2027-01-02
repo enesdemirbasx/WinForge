@@ -166,13 +166,14 @@ pub fn component_label(id: &str) -> &'static str {
         "wintools" => t!("Блокнот, Калькулятор и др.", "Notepad, Calculator & co.", ar: "المفكرة والحاسبة وغيرها.", ja: "メモ帳、電卓など", pt: "Bloco de Notas, Calculadora e mais", zh: "记事本、计算器等", es: "Bloc de notas, Calculadora y más", de: "Editor, Rechner & Co.", fr: "Bloc-notes, Calculatrice, etc.", tr: "Not Defteri, Hesap Makinesi vb.", tw: "記事本、小算盤等", ko: "메모장, 계산기 등", uk: "Блокнот, Калькулятор та ін.", pl: "Notatnik, Kalkulator i inne"),
         "debloat" => t!("Отключить лишнее", "Debloat", ar: "إزالة الزوائد", ja: "不要な機能をオフ", pt: "Desativar o lixo", zh: "精简优化", es: "Desactivar extras", de: "Entfernen unnötiger Extras", fr: "Allègement", tr: "Gereksizleri kapat", tw: "停用多餘功能", ko: "불필요한 기능 끄기", uk: "Вимкнути зайве", pl: "Debloat"),
         "purge" => t!("Удалить приложения", "Purge", ar: "التطهير", ja: "アプリを削除", pt: "Remover apps", zh: "移除应用", es: "Eliminar apps", de: "Apps entfernen", fr: "Suppression d’apps", tr: "Uygulamaları kaldır", tw: "移除應用程式", ko: "앱 제거", uk: "Видалити програми", pl: "Purge"),
+        "mediaforge" => t!("Медиастудия", "Media Studio", ar: "استوديو الوسائط", ja: "メディア スタジオ", pt: "Estúdio de mídia", zh: "媒体工作室", es: "Estudio multimedia", de: "Medienstudio", fr: "Studio multimédia", tr: "Medya Stüdyosu", tw: "媒體工作室", ko: "미디어 스튜디오", uk: "Медіастудія", pl: "Studio multimediów"),
         _ => "WinForge",
     }
 }
 
 /// Returns `(id, localized label)` for every WinForge component currently installed under `pf` (`%ProgramFiles%`).
 /// Paths must match `src/install/*.rs` (`bar_dir`, `rx_dir`, `files_dir`/`FILES_EXE`, `prog_dir`, `tm_dir`,
-/// `st_dir`, `ks_dir`, `pv_dir`, `wz_dir`, `wt_dir`, `db_dir`, `pu_dir`).
+/// `st_dir`, `ks_dir`, `pv_dir`, `mv_dir`, `wz_dir`, `wt_dir`, `db_dir`, `pu_dir`).
 pub fn installed_components_in(pf: &Path) -> Vec<(&'static str, &'static str)> {
     let checks: &[(&str, &str)] = &[
         ("topbar", r"topbar\topbar.exe"),
@@ -187,6 +188,7 @@ pub fn installed_components_in(pf: &Path) -> Vec<(&'static str, &'static str)> {
         ("wintools", r"wintools\wintools.exe"),
         ("debloat", r"debloat\debloat.exe"),
         ("purge", r"purge\purge.exe"),
+        ("mediaforge", r"mediaforge\mediaforge.exe"),
     ];
     checks
         .iter()

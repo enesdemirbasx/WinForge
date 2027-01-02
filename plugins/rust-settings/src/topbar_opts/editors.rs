@@ -150,10 +150,13 @@ pub(crate) fn run_action(hwnd: HWND, id: u8) -> Option<String> {
                     "topbar-dim-delay.txt", "topbar-no-power.txt", "topbar-primary-only.txt", "topbar-stick.txt",
                     "topbar-second-no-widgets.txt", "topbar-island-all-screens.txt", "topbar-alttab-pointer.txt",
                     "topbar-record-mic.txt", "topbar-start-program.txt", "topbar-flat.txt", "topbar-hide-start-power.txt", "topbar-start-icon.txt",
+                    "topbar-start-win7.txt", "topbar-shot-key.txt", "topbar-system-icons.txt",
                 ] {
                     let _ = std::fs::remove_file(d.join(f));
                 }
             }
+            let _ = winforge_common::settings::try_set_native(false);
+            let _ = winforge_common::desktop::try_set_primary_only(false);
             st::reset_all();
             if !super::enhancements::reset() {
                 reload_topbar(0);

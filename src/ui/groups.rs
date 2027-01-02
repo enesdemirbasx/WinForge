@@ -25,7 +25,7 @@ pub fn group_of(name: &str) -> u8 {
         "rtaskmgr-win32" | "rust-settings" | "rust-shortcuts" | "wiztree" => SYSTEM,
         "debloat" | "purge" => PERFORMANCE,
         "wintools" => TOOLS,
-        "photoview" => UTILITIES,
+        "photoview" | "mediaforge" => UTILITIES,
         _ => EXTENSIONS,
     }
 }
@@ -33,7 +33,7 @@ pub fn group_of(name: &str) -> u8 {
 /// Whether the component runs a process of its own once installed (bar, shell, search, task manager, tools).
 /// Unknown names count as yes: the manager then shows Running or Stopped instead of claiming Installed.
 pub fn is_daemon(name: &str) -> bool {
-    !matches!(name, "rust-shortcuts" | "rust-explorer-app" | "photoview" | "wiztree" | "purge")
+    !matches!(name, "rust-shortcuts" | "rust-explorer-app" | "photoview" | "mediaforge" | "wiztree" | "purge")
 }
 
 #[cfg(test)]
@@ -41,7 +41,7 @@ mod tests {
     use super::*;
 
     fn plugin_names() -> Vec<&'static str> {
-        let table = include_str!("../main.rs").split_once("const PLUGINS").unwrap().1;
+        let table = include_str!("../plugins.rs").split_once("const PLUGINS").unwrap().1;
         table.lines().filter_map(|l| l.trim().strip_prefix("name: ")).map(|n| match n.split(',').next().unwrap() {
             "RUST_EXPLORER" => "rust-explorer",
             quoted => quoted.trim_matches('"'),
@@ -67,5 +67,7 @@ mod tests {
         assert_eq!(group_of("something-new"), EXTENSIONS);
         assert!(is_daemon("topbar") && is_daemon("something-new"));
         assert!(!is_daemon("wiztree") && !is_daemon("purge"));
+        assert_eq!(group_of("mediaforge"), UTILITIES);
+        assert!(!is_daemon("mediaforge"));
     }
 }

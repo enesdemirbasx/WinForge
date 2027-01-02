@@ -199,7 +199,7 @@ pub(super) fn register_watch_task() -> Result<(), String> {
     // On v0.8.8+ `WinForge.exe` itself carries `autoupdate watch`, so removing `WinForge Updater.exe` when
     // `rust-settings` is installed never breaks the scheduled task. Fall back to `WinForge Updater.exe` only
     // when `WinForge.exe` is missing or an older pre-updater release.
-    let self_outdated = fs::read_to_string(version_file()).ok().is_some_and(|s| marker_outdated(&s, current()));
+    let self_outdated = fs::read_to_string(version_file()).ok().is_some_and(|s| marker_outdated(current(), &s));
     let watch_exe = if !i18n::install::settings_installed() && upd_exe.is_file() && (!self_exe().is_file() || self_outdated) {
         upd_exe
     } else {

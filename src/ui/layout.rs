@@ -21,6 +21,7 @@ pub(crate) fn place(name: &str) -> Option<[f32; 4]> {
         "rtaskmgr-win32" => (504.0, 20.0, 210.0, 190.0),
         "photoview" => (730.0, 20.0, 230.0, 160.0),
         "wiztree" => (630.0, 224.0, 180.0, 156.0),
+        "mediaforge" => (414.0, 384.0, 200.0, 68.0),
         "debloat" => (826.0, 194.0, 134.0, 122.0),
         "purge" => (826.0, 330.0, 134.0, 118.0),
         _ => return None,
@@ -34,7 +35,7 @@ mod tests {
 
     /// `name: ..` of every entry of the PLUGINS table.
     fn plugin_names() -> Vec<&'static str> {
-        let table = include_str!("../main.rs").split_once("const PLUGINS").unwrap().1;
+        let table = include_str!("../plugins.rs").split_once("const PLUGINS").unwrap().1;
         let names: Vec<&str> = table.lines().filter_map(|l| l.trim().strip_prefix("name: ")).map(|n| match n.split(',').next().unwrap() {
             "RUST_EXPLORER" => "rust-explorer",
             quoted => quoted.trim_matches('"'),

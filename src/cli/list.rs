@@ -13,7 +13,7 @@ mod tests {
     use super::*;
 
     fn plugin_names() -> Vec<&'static str> {
-        let table = include_str!("../main.rs").split_once("const PLUGINS").unwrap().1;
+        let table = include_str!("../plugins.rs").split_once("const PLUGINS").unwrap().1;
         let names: Vec<&str> = table
             .lines()
             .filter_map(|l| l.trim().strip_prefix("name: "))

@@ -11,5 +11,5 @@
     },
     "icon": "https://raw.githubusercontent.com/enesdemirbasx/WinForge/refs/heads/work/w0-m0/assets/logo/winforge.ico",
     "bin": "WinForge.exe",
-    "shortcuts": [["WinForge.exe", "WinForge"]]]
+    "shortcuts": [["WinForge.exe", "WinForge"]]
 }
